@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.185 · 2026-11-29 · SEGNA UNA PRIVATA (decisione Marco 6 nov, DB private_e_rettifiche_compensi già in produzione; la pagina non l'aveva mai avuta). Nel profilo dello staff che non è segreteria, dentro "Il mio mese · le mie lezioni", bottone SEGNA UNA PRIVATA: tre passi (con chi: ricerca nel portale con cerca_persona_staff oppure "Non è nel portale" con nome libero; quando: giorno non futuro e orari facoltativi; riepilogo con l'importo) e "Sei sicuro?" se si esce a metà. Scrive solo lezioni_private con user_id di chi è loggato; l'importo lo mette il trigger del DB (tariffa dell'allievo, altrimenti 15 €). Dopo il salvataggio il conto e l'elenco del mese si ricaricano. Nessun tasto cancella: per correggere si passa dalla segreteria. CUMULA v3.184. -->
 <!-- KC-BUILD: portale v3.184 · 2026-11-28 · LE MIE LEZIONI (Marco 28 nov, richiesta degli istruttori; DB le_mie_lezioni_2026_11_28). Nel profilo dello staff che non è segreteria il riquadro "Il mio mese" diventa "Il mio mese · le mie lezioni": frecce per scorrere i mesi passati e, sotto la riga del conto, l'elenco giorno per giorno delle PROPRIE lezioni, turni di Sala con Monitor e lezioni private: fatta / non c'eri / non svolta / presenza da segnare / in programma, allievi presenti, assenti e prenotati, e quanto vale ogni riga (con il perché quando vale 0 o 5 € l'ora). RPC le_mie_lezioni(p_mese): ognuno vede solo le sue. Solo lettura, nessuna scrittura nuova. CUMULA v3.183. -->
 <!-- KC-BUILD: portale v3.183 · 2026-11-27 · LE MIE SETTIMANE (Marco 27 nov, caso Emanuele Drizzi, "lo farei per tutti"; DB le_mie_settimane_2026_11_27, kc-settimane.js v1.0, Master v4.80). Nel profilo, sopra "Il mio percorso", il riquadro "Le mie settimane": una riga per settimana (lunedì–domenica, dalla settimana in corso indietro, al massimo 8) con le lezioni (giorno, corso per esteso, ora, presente / assente / prenotata) e i giorni di Sala con Monitor. Solo nel proprio profilo. Tutto calcolato da prenotazioni, presenze segnate e turni del monitor: nessun numero salvato. Lo staff senza lezioni non vede il riquadro. CUMULA v3.182. -->
 <!-- KC-BUILD: portale v3.182 · 2026-11-26 · LA SCHEDA NON BALLA PIU' SU TELEFONO (Marco 26 nov da iPhone: "balla nello schermo"). Sotto i 768 px le linguette Kata / Logbook / Certificazioni (.sec-tog, non la barra di navigazione) passano da 18 a 14 px con meno margine: prima chiedevano 365 px e su iPhone ne restano 343-358, quindi la pagina scorreva di lato. Difetto gia' presente nella v3.180, non nato con la v3.181. Solo CSS, sopra i 768 px nulla cambia. CUMULA v3.181. -->
@@ -6150,8 +6151,127 @@ async function renderMioMeseStaff(){
     +(Number(r.euro_rettifiche)?'<p style="margin:6px 0 0;font-size:13px;color:var(--text2)">Comprende una rettifica di '+Number(r.euro_rettifiche).toLocaleString('it-IT',{style:'currency',currency:'EUR'})+' decisa dalla segreteria.</p>':'')
     +(Number(r.da_confermare)>0?'<p style="margin:8px 0 0;font-size:14px;color:#B45309">'+n(r.da_confermare,'lezione','lezioni')+' ancora senza presenza: valgono 0 finché la segreteria non conferma.</p>':'')
     +(Number(r.non_svolte)>0?'<p style="margin:8px 0 0;font-size:14px;color:var(--text2)">'+n(r.non_svolte,'lezione non svolta','lezioni non svolte')+': la lezione non c’era, non conta come assenza.</p>':'')
+    +'<div id="mms-priv" style="margin-top:14px"></div>'
     +elenco
     +'</div>';
+  mmsPrivRender();
+}
+/* v3.185 — SEGNA UNA PRIVATA (decisione Marco 6 nov, DB private_e_rettifiche_compensi; mai arrivata in pagina fino al 29 nov):
+   l'istruttore segna da solo una lezione privata fuori agenda. Tre passi: con chi, quando, riepilogo. L'importo lo mette il DB
+   (trigger su lezioni_private: tariffa dell'allievo in tariffe_private_allievo, altrimenti 15 €): qui si mostra soltanto.
+   Scrive solo lezioni_private con user_id = chi e' loggato (RLS). Nessun tasto cancella: per correggere si passa dalla segreteria. */
+let mmsPriv=null;
+const MMS_BTN='background:#111;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer';
+const MMS_BTN2='background:#fff;color:#111;border:1px solid rgba(0,0,0,.25);border-radius:10px;padding:12px 16px;font-size:15px;cursor:pointer';
+const MMS_INP='width:100%;box-sizing:border-box;border:1px solid rgba(0,0,0,.25);border-radius:10px;padding:11px 12px;font-size:16px;background:#fff;color:#111';
+function mmsPrivGiorno(iso){const p=String(iso).split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);return MMS_GIORNI[d.getDay()]+' '+d.getDate()+' '+MMS_MESI[d.getMonth()]+' '+d.getFullYear()}
+function mmsPrivApri(){mmsPriv={passo:1,ris:null,persona:null,libero:false,nome:'',data:mmsIso(new Date()),oraI:'',oraF:'',euro:15,errore:'',esci:false,salvo:false};mmsPrivRender()}
+function mmsPrivEsci(){if(!mmsPriv)return;if(mmsPriv.passo==='fatto'||(!mmsPriv.persona&&!mmsPriv.nome)){mmsPriv=null}else{mmsPriv.esci=true}mmsPrivRender()}
+function mmsPrivEsciSi(){mmsPriv=null;mmsPrivRender()}
+function mmsPrivEsciNo(){if(mmsPriv)mmsPriv.esci=false;mmsPrivRender()}
+async function mmsPrivCerca(){
+  if(!mmsPriv)return;const i=document.getElementById('mms-priv-q'),q=i?String(i.value||'').trim():'';
+  mmsPriv.q=q;mmsPriv.errore='';
+  if(q.length<2){mmsPriv.errore='Scrivi almeno due lettere del nome o del cognome.';mmsPriv.ris=null;mmsPrivRender();return}
+  try{const{data,error}=await sb.rpc('cerca_persona_staff',{p_q:q});if(error)throw error;mmsPriv.ris=data||[]}
+  catch(e){console.warn('[privata cerca]',e.message||e);mmsPriv.ris=null;mmsPriv.errore='La ricerca non ha funzionato. Riprova.'}
+  mmsPrivRender();
+}
+async function mmsPrivScegli(i){
+  if(!mmsPriv||!mmsPriv.ris||!mmsPriv.ris[i])return;const r=mmsPriv.ris[i];
+  mmsPriv.persona={id:r.persona_id,nome:((r.nome||'')+' '+(r.cognome||'')).trim()};mmsPriv.libero=false;mmsPriv.nome='';mmsPriv.euro=15;
+  try{const t=await sb.from('tariffe_private_allievo').select('euro').eq('persona_id',r.persona_id).maybeSingle();if(!t.error&&t.data&&t.data.euro!=null)mmsPriv.euro=Number(t.data.euro)}catch(e){}
+  mmsPriv.passo=2;mmsPriv.errore='';mmsPrivRender();
+}
+function mmsPrivLibero(){if(!mmsPriv)return;mmsPriv.libero=true;mmsPriv.ris=null;mmsPriv.errore='';mmsPrivRender()}
+function mmsPrivLiberoOk(){
+  if(!mmsPriv)return;const i=document.getElementById('mms-priv-nome'),v=i?String(i.value||'').trim():'';
+  if(v.length<3){mmsPriv.errore='Scrivi nome e cognome dell’allievo.';mmsPrivRender();return}
+  mmsPriv.nome=v;mmsPriv.persona=null;mmsPriv.euro=15;mmsPriv.passo=2;mmsPriv.errore='';mmsPrivRender();
+}
+function mmsPrivQuando(){
+  if(!mmsPriv)return;const g=id=>{const e=document.getElementById(id);return e?String(e.value||'').trim():''};
+  const d=g('mms-priv-data'),a=g('mms-priv-oi'),b=g('mms-priv-of'),oggi=mmsIso(new Date());
+  mmsPriv.data=d;mmsPriv.oraI=a;mmsPriv.oraF=b;mmsPriv.errore='';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d))mmsPriv.errore='Scegli il giorno della lezione.';
+  else if(d>oggi)mmsPriv.errore='La lezione si segna dopo averla fatta: scegli oggi o un giorno passato.';
+  else if(a&&b&&b<=a)mmsPriv.errore='L’ora di fine deve essere dopo l’ora di inizio.';
+  else if(!a&&b)mmsPriv.errore='Metti anche l’ora di inizio, oppure lascia vuote tutte e due.';
+  if(!mmsPriv.errore)mmsPriv.passo=3;
+  mmsPrivRender();
+}
+function mmsPrivIndietro(){if(!mmsPriv)return;mmsPriv.errore='';if(mmsPriv.passo===3)mmsPriv.passo=2;else if(mmsPriv.passo===2){mmsPriv.passo=1;mmsPriv.ris=null}mmsPrivRender()}
+async function mmsPrivSalva(){
+  if(!mmsPriv||mmsPriv.salvo||!user)return;mmsPriv.salvo=true;mmsPriv.errore='';mmsPrivRender();
+  const riga={user_id:user.id,data:mmsPriv.data,ora_inizio:mmsPriv.oraI||null,ora_fine:mmsPriv.oraF||null};
+  if(mmsPriv.persona)riga.persona_id=mmsPriv.persona.id;else riga.allievo_nome=mmsPriv.nome;
+  try{
+    const{data,error}=await sb.from('lezioni_private').insert(riga).select('euro,data').single();
+    if(error)throw error;
+    const p=String(mmsPriv.data).split('-').map(Number);
+    mmsPriv={passo:'fatto',chi:mmsPriv.persona?mmsPriv.persona.nome:mmsPriv.nome,data:mmsPriv.data,euro:data&&data.euro!=null?Number(data.euro):mmsPriv.euro};
+    mmsMese=new Date(p[0],p[1]-1,1);
+    renderMioMeseStaff(); // ricarica il conto e l'elenco: la privata compare nel suo giorno
+  }catch(e){
+    console.warn('[privata salva]',e.message||e);
+    if(mmsPriv){mmsPriv.salvo=false;mmsPriv.errore='Non sono riuscito a salvare. Riprova; se continua, dillo alla segreteria.'}
+    mmsPrivRender();
+  }
+}
+function mmsPrivRender(){
+  const el=document.getElementById('mms-priv');if(!el)return;
+  const eur=x=>Number(x||0).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+  if(!mmsPriv){el.innerHTML='<button type="button" style="'+MMS_BTN+';width:100%" onclick="mmsPrivApri()">SEGNA UNA PRIVATA</button>'
+    +'<p style="margin:6px 0 0;font-size:13px;color:var(--text2);line-height:1.4">Per le lezioni private fuori dall’agenda. Quelle già in agenda non vanno segnate qui.</p>';return}
+  const m=mmsPriv,box='border:1px solid rgba(0,0,0,.15);border-radius:12px;padding:14px;background:#FAFAF7';
+  const err=m.errore?'<p style="margin:10px 0 0;font-size:14px;color:#B91C1C">'+escapeHtml(m.errore)+'</p>':'';
+  if(m.passo==='fatto'){
+    el.innerHTML='<div style="'+box+'"><p style="margin:0;font-size:15px;color:#15803D;font-weight:600">✓ Privata segnata · entra nei compensi del mese</p>'
+      +'<p style="margin:6px 0 12px;font-size:14px;color:var(--text2)">Lezione privata con '+escapeHtml(m.chi)+' · '+mmsPrivGiorno(m.data)+' · '+eur(m.euro)+'</p>'
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" style="'+MMS_BTN+'" onclick="mmsPrivApri()">SEGNANE UN’ALTRA</button>'
+      +'<button type="button" style="'+MMS_BTN2+'" onclick="mmsPrivEsciSi()">Chiudi</button></div>'
+      +'<p style="margin:10px 0 0;font-size:13px;color:var(--text2)">Hai sbagliato? Dillo alla segreteria.</p></div>';return}
+  if(m.esci){
+    el.innerHTML='<div style="'+box+'"><p style="margin:0 0 12px;font-size:15px"><b>Sei sicuro?</b> La privata non è ancora salvata: se esci non entra nei compensi.</p>'
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" style="'+MMS_BTN+'" onclick="mmsPrivEsciNo()">NO, CONTINUO</button>'
+      +'<button type="button" style="'+MMS_BTN2+'" onclick="mmsPrivEsciSi()">Sì, esco</button></div></div>';return}
+  const testa=(n,t)=>'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><div style="font-size:15px;font-weight:600">'+t+'</div>'
+    +'<div style="font-size:13px;color:var(--text2)">passo '+n+' di 3</div></div>';
+  const chi=m.persona?m.persona.nome:m.nome;
+  let h='';
+  if(m.passo===1){
+    h=testa(1,'Con chi hai fatto la privata?');
+    if(!m.libero){
+      h+='<div style="display:flex;gap:8px"><input id="mms-priv-q" type="text" autocomplete="off" placeholder="Nome o cognome" value="'+escapeHtml(m.q||'')+'" style="'+MMS_INP+'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();mmsPrivCerca()}">'
+        +'<button type="button" style="'+MMS_BTN+'" onclick="mmsPrivCerca()">CERCA</button></div>';
+      if(m.ris){
+        h+=m.ris.length?'<div style="margin-top:10px">'+m.ris.map((r,i)=>'<button type="button" style="'+MMS_BTN2+';display:block;width:100%;text-align:left;margin-top:6px" onclick="mmsPrivScegli('+i+')">'+escapeHtml(((r.nome||'')+' '+(r.cognome||'')).trim())+'</button>').join('')+'</div>'
+          :'<p style="margin:10px 0 0;font-size:14px;color:var(--text2)">Nessuno con questo nome nel portale.</p>';
+      }
+      h+='<p style="margin:12px 0 0;font-size:14px"><a href="#" onclick="mmsPrivLibero();return false" style="color:#111;text-decoration:underline">Non è nel portale</a></p>';
+    }else{
+      h+='<input id="mms-priv-nome" type="text" autocomplete="off" placeholder="Nome e cognome dell’allievo" value="'+escapeHtml(m.nome||'')+'" style="'+MMS_INP+'">'
+        +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" style="'+MMS_BTN+'" onclick="mmsPrivLiberoOk()">AVANTI</button>'
+        +'<button type="button" style="'+MMS_BTN2+'" onclick="mmsPriv.libero=false;mmsPriv.errore=\'\';mmsPrivRender()">Cerca nel portale</button></div>';
+    }
+  }else if(m.passo===2){
+    h=testa(2,'Quando?')
+      +'<p style="margin:0 0 10px;font-size:14px;color:var(--text2)">Lezione privata con <b>'+escapeHtml(chi)+'</b></p>'
+      +'<label style="display:block;font-size:14px;margin-bottom:4px" for="mms-priv-data">Giorno</label>'
+      +'<input id="mms-priv-data" type="date" max="'+mmsIso(new Date())+'" value="'+escapeHtml(m.data||'')+'" style="'+MMS_INP+'">'
+      +'<div style="display:flex;gap:10px;margin-top:10px"><div style="flex:1"><label style="display:block;font-size:14px;margin-bottom:4px" for="mms-priv-oi">Dalle (facoltativo)</label><input id="mms-priv-oi" type="time" value="'+escapeHtml(m.oraI||'')+'" style="'+MMS_INP+'"></div>'
+      +'<div style="flex:1"><label style="display:block;font-size:14px;margin-bottom:4px" for="mms-priv-of">Alle (facoltativo)</label><input id="mms-priv-of" type="time" value="'+escapeHtml(m.oraF||'')+'" style="'+MMS_INP+'"></div></div>'
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" style="'+MMS_BTN+'" onclick="mmsPrivQuando()">AVANTI</button>'
+      +'<button type="button" style="'+MMS_BTN2+'" onclick="mmsPrivIndietro()">Indietro</button></div>';
+  }else{
+    h=testa(3,'Controlla e salva')
+      +'<p style="margin:0;font-size:16px;line-height:1.5">Lezione privata con <b>'+escapeHtml(chi)+'</b><br>'+mmsPrivGiorno(m.data)+(m.oraI?' · '+escapeHtml(m.oraI)+(m.oraF?'–'+escapeHtml(m.oraF):''):'')+'<br><b>'+eur(m.euro)+'</b></p>'
+      +'<p style="margin:8px 0 0;font-size:13px;color:var(--text2);line-height:1.4">L’importo lo decide la tariffa dell’allievo: se non è giusto lo corregge la segreteria.</p>'
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button type="button" style="'+MMS_BTN+(m.salvo?';opacity:.5':'')+'"'+(m.salvo?' disabled':'')+' onclick="mmsPrivSalva()">'+(m.salvo?'SALVO…':'SALVA')+'</button>'
+      +'<button type="button" style="'+MMS_BTN2+'" onclick="mmsPrivIndietro()">Indietro</button></div>';
+  }
+  el.innerHTML='<div style="'+box+'">'+h+err
+    +'<p style="margin:12px 0 0;font-size:14px"><a href="#" onclick="mmsPrivEsci();return false" style="color:#111;text-decoration:underline">Esci senza segnare</a></p></div>';
 }
 /* v3.151 — IL MIO PERCORSO (consegna 31 ott 2026, decisioni di Marco): la traccia del progresso promessa sul sito.
    Dall'alto: I miei Kata (dai video gia' letti per la sezione Kata, kataVids: validati, in attesa, da migliorare con il
