@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.189 · 2026-11-30 · NON C'ERA LEZIONE CON LA REGOLA SCRITTA (Marco 30 nov: lezione senza allievi = 5 €/ora solo se l'istruttore era in Accademia; se non c'era, lezione non svolta, 0 €). Segreteria → Da sistemare → Presenze da confermare: NON C'ERA LEZIONE non è più mai "suggerito"; senza prenotazioni nessun bottone è suggerito; spiegazione dei bottoni e conferma dicono la regola. Solo testi e suggerimento, nessuna modifica al DB. CUMULA v3.188 (sotto). -->
 <!-- KC-BUILD: portale v3.188 · 2026-11-30 · PRIVATE E RETTIFICHE IN SEGRETERIA ONLINE INSIEME AI BUONI REGALO (Marco 30 nov: "risolviamo i conflitti e chiudiamo le PR aperte"). Unisce la v3.186 (PR #188, Private e rettifiche in Segreteria, rimasta aperta per un conflitto sulla sola riga di versione) con la v3.187 (Buoni regalo in Segreteria). Nessuna riga di codice cambiata rispetto alle due versioni: le due parti toccano punti diversi della pagina. Nessuna modifica al DB. CUMULA v3.187 e v3.186 (sotto). -->
 <!-- KC-BUILD: portale v3.187 · 2026-11-30 · BUONI REGALO IN SEGRETERIA (decisioni Marco 30 nov, DB buoni_regalo, stripe-worker v3.103). Numero 3.187 e non 3.186: la 3.186 e' gia' presa dalla PR aperta "Private e rettifiche in Segreteria". Console Segreteria, solo staff_segreteria e staff_creator (alPuo, come le altre tessere): tessera "🎁 Buoni regalo" in "Da fare oggi" con il numero dei buoni ATTIVI e interruttore "🎁 Buoni regalo". Al tocco l'elenco da buoni_regalo_lista() (RPC che rifiuta chi non e' staff): codice · per chi · da chi (nome, telefono, email) · comprato il · situazione (attivo fino al … / usato, lezione del … / scaduto il … / annullato) e il messaggio se c'e'. Ricerca per codice o nome; tocco sul codice = copiato. SOLO LETTURA: nessun bottone che scrive (annullare o prolungare un buono e' il passo successivo). CUMULA v3.185. -->
 <!-- KC-BUILD: portale v3.186 · 2026-11-29 · PRIVATE E RETTIFICHE IN SEGRETERIA (decisione Marco 6 nov, completata il 29 nov su sua richiesta). Segreteria → 🗓 Turni → Costi staff del mese: (1) due colonne nuove prima di Totale, "Private" (numero · euro) e "Rettifiche", anche nella riga Totale staff e nel CSV: ora le colonne tornano con il Totale. (2) Sezione "Lezioni private del mese" da lezioni_private (solo le private fuori agenda): per creator e segreteria "+ SEGNA UNA PRIVATA PER UN ISTRUTTORE" (chi, con chi dal portale o nome libero, giorno, orari, importo diverso facoltativo, nota), CORREGGI e ANNULLA con motivo obbligatorio (stato annullata: resta in elenco, esce dai compensi, mai cancellata). L'importo lo mette il trigger del DB se non scritto. (3) Sezione "Rettifiche del mese" da compensi_rettifiche, sola lettura. Nessuna modifica al DB. CUMULA v3.185. -->
@@ -13896,9 +13897,9 @@ function dsRiga(r,i){
   let az='';
   if(r.tipo==='presenza_mancante'){
     const sug=dsSugNonSvolta(r),tag=' <span class="al-sugg">suggerito</span>'; // v3.152
-    az=b('presente','PRESENTE'+(sug?'':tag),!sug,'Era alla lezione: viene contata nei compensi')
+    az=b('presente','PRESENTE'+(sug?'':tag),!sug,'Era in Accademia in quell’ora, anche senza allievi: viene contata nei compensi (5 €/ora se non c’erano allievi)')
     +b('assente','ASSENTE',false,'Non c’era: la lezione non gli viene pagata')+b('sostituisci','SOSTITUISCI',false,'C’era un’altra persona al suo posto')
-    +b('non_svolta','NON C’ERA LEZIONE'+(sug?tag:''),sug,(sug?'Nessuna prenotazione per questa lezione. ':'')+'Nessun allievo o corso non attivo: non è un’assenza, non si paga e non cerca il sostituto');
+    +b('non_svolta','NON C’ERA LEZIONE',false,(sug?'Nessuna prenotazione per questa lezione. ':'')+'Nessun allievo? Chiedi all’istruttore se era in Accademia: se c’era, PRESENTE (5 €/ora). NON C’ERA LEZIONE solo se l’istruttore non c’era: vale 0 €. Non è un’assenza e non cerca il sostituto'); // v3.189 mai suggerito: lo sa solo l'istruttore se c'era
   }
   else if(r.tipo==='turno_da_chiudere')az=b('chiudi','CHIUDI TURNO',true,'Scrivi a che ora è finito: le ore entrano nei compensi');
   else if(r.tipo==='ruolo_da_verificare')az=b('togli','TOGLI',true,'Il monitor non conduce lezioni: lo togli da questa')
@@ -13970,7 +13971,7 @@ async function dsAzione(az,i){
   }
   if(az==='non_svolta'){ // v3.152 tutta la lezione, nessun sostituto, 0 €
     kcGuida({titolo:'Sei sicuro? Non c’era lezione',
-      succede:[`La lezione ${lq} risulta <b>non svolta</b> per tutti gli istruttori segnati`,'Non è un’assenza, non si paga e non cerca il sostituto'],
+      succede:[`La lezione ${lq} risulta <b>non svolta</b> per tutti gli istruttori segnati`,'Non è un’assenza, non si paga e non cerca il sostituto','<b>Solo se l’istruttore non era in Accademia.</b> Se c’era, anche senza allievi, torna indietro e metti PRESENTE: vale 5 €/ora'],
       ok:'Sì, non c’era lezione',annulla:'No, torna indietro',
       azione:async()=>{const{data,error}=await sb.rpc('impegno_presenza',{p_impegno_id:r.impegno_id,p_azione:'non_svolta'});if(error)throw error;return data;},
       dopo:d=>{const n=Number(d&&d.impegni_aggiornati||0);return `Fatto: lezione segnata come non svolta (${n} ${n===1?'istruttore':'istruttori'}). Il portale è già a posto.`},
