@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.191 · 2026-11-30 · BUONI REGALO PER TUTTE LE PRIME LEZIONI IN SEGRETERIA (decisioni Marco 30 nov, stripe-worker v3.105, DB Buono_regalo_tutte_le_prime): nell'elenco "🎁 Buoni regalo" ogni buono mostra in testa il nome completo della lezione (Prima Lezione Adulti / Giovani (18–24) / Ragazzi (12–17) / Bambini (6–11), dal campo prodotto che buoni_regalo_lista() restituisce già; senza prodotto = Adulti, come il DB) e sopra l'elenco un filtro per lezione accanto alla ricerca; la ricerca trova anche il nome della lezione. Titolo "Buoni regalo · Prime Lezioni". Sempre SOLO LETTURA, nessuna modifica al DB. CUMULA v3.190. -->
 <!-- KC-BUILD: portale v3.190 · 2026-11-30 · LISTA KATA v3 + DESCRIZIONI — decisione di Marco, 30 nov 2026 (KataClimb_Lista_Kata_v3, Kata_Descrizioni_v0_1). (1) KN: nuova tabella dei 33 nomi (nuovi l'11 Sviluppo dell'Immaginario, il 26 Manovre base su materassi, il 28 Manovre base su corda; il 2 diventa L'Atterraggio; Buddy Check passa dal 33 al 27; via Test Progressivo in Parete, Mini-Caduta Tecnica, Ammortizzamento del Volo). (2) KD nuovo, subito dopo KN: descrizione breve di ogni Kata, mostrata sotto il nome nella scheda (riga .kdesc a tutta larghezza sotto nome e video, piu' piccola e tenue, va a capo, testo con escape: cosi' sul telefono i riquadri dei video non si stringono) SOLO sui Kata aperti (stessa regola di kataVisibile); sui Kata col lucchetto solo il nome. Mai sul sito pubblico: per questo NON si mostra nemmeno nella griglia DEMO della landing del portale (demo-kata-grid), che vede chiunque senza accesso. (3) CT: open 1-7 e 12-16, advance 8-11 con extra '+ ripasso' (via 'Prep. Kata 27'), intro 17-29, evo 30-33. (4) KATA_PER_CORSO uguale a CT; essence 1-10 e 12-16 (senza l'11, decisione Marco 30 nov); intensivi e tappe (decisioni di Marco, 30 nov sera): Intensivo Open come Essence-K 1-10 e 12-16, Intro Lead e Legami-K 17-19 piu' 26 e 28, Intro Belay e Custode-K 20-29, Evo 27 e 30-33, Fly-K tutti da 1 a 33. (5) Formato del Kata dappertutto dove si mostra (griglia, finestra di caricamento, video, festa della certificazione, spostamento video, avvisi, Il mio percorso): "K28 · Manovre base su corda" con kataNome(k), nel blocco condiviso subito dopo KD; KN resta solo il nome. Nella griglia tolto il quadratino col numero (.knum): il numero e' gia' in "K28 ·" e non va ripetuto; lo stato resta nel colore della scheda, nella ✓ e nelle coppe. Blocchi KN, KD, CT, KATA_PER_CORSO identici byte per byte fra kata.html e portale.html. Va online INSIEME allo SQL di rinumerazione di kata_videos.kata_num. Upload, validazione, slot e durate invariati. Numero 3.190: la 3.188 e la 3.189 sono gia' su dev (private e rettifiche, NON C'ERA LEZIONE). CUMULA v3.189. -->
 <!-- KC-BUILD: portale v3.189 · 2026-11-30 · NON C'ERA LEZIONE CON LA REGOLA SCRITTA (Marco 30 nov: lezione senza allievi = 5 €/ora solo se l'istruttore era in Accademia; se non c'era, lezione non svolta, 0 €). Segreteria → Da sistemare → Presenze da confermare: NON C'ERA LEZIONE non è più mai "suggerito"; senza prenotazioni nessun bottone è suggerito; spiegazione dei bottoni e conferma dicono la regola. Solo testi e suggerimento, nessuna modifica al DB. CUMULA v3.188 (sotto). -->
 <!-- KC-BUILD: portale v3.188 · 2026-11-30 · PRIVATE E RETTIFICHE IN SEGRETERIA ONLINE INSIEME AI BUONI REGALO (Marco 30 nov: "risolviamo i conflitti e chiudiamo le PR aperte"). Unisce la v3.186 (PR #188, Private e rettifiche in Segreteria, rimasta aperta per un conflitto sulla sola riga di versione) con la v3.187 (Buoni regalo in Segreteria). Nessuna riga di codice cambiata rispetto alle due versioni: le due parti toccano punti diversi della pagina. Nessuna modifica al DB. CUMULA v3.187 e v3.186 (sotto). -->
@@ -2002,11 +2003,19 @@ fill="#1d4ed8" stroke="none">
         .bg-msg{font-style:italic;color:var(--text2);font-size:13.5px}
         .bg-dato{color:var(--text2)}
         .bg-dato a{color:var(--text)}
+        .bg-lez{font-size:14px;font-weight:800;color:var(--text);margin-top:6px}
         </style>
         <div class="sc-sez">
-          <h3 class="sc-h3">🎁 Buoni regalo · Prima Lezione Adulti <span id="bg-n" class="sc-conta"></span></h3>
+          <h3 class="sc-h3">🎁 Buoni regalo · Prime Lezioni <span id="bg-n" class="sc-conta"></span></h3>
           <p class="al-guida" style="margin:0">Solo lettura. Tocca un codice per copiarlo. Annullare o prolungare un buono non si fa ancora da qui: scrivi a Marco.</p>
           <input id="bg-cerca" class="input" placeholder="🔍 Cerca per codice o nome…" style="margin-top:12px;font-size:14px;padding:10px 14px" oninput="bgDisegna()">
+          <select id="bg-lezione" class="input" style="margin-top:8px;font-size:14px;padding:10px 14px" onchange="bgDisegna()" aria-label="Filtra per lezione">
+            <option value="">Tutte le lezioni</option>
+            <option value="prima_lezione">Prima Lezione Adulti</option>
+            <option value="prima_lezione_giovani">Prima Lezione Giovani (18–24)</option>
+            <option value="prima_lezione_ragazzi">Prima Lezione Ragazzi (12–17)</option>
+            <option value="prima_lezione_bambini">Prima Lezione Bambini (6–11)</option>
+          </select>
         </div>
         <div id="bg-msg"></div>
         <div id="bg-lista" class="sc-sez"></div>
@@ -13753,6 +13762,9 @@ async function segOggiCarica(){
    staff_segreteria e staff_creator (alPuo). situazione = attivo | usato | scaduto | annullato
    (lo "scaduto" lo calcola la RPC). Nessuna scrittura. */
 let bgDati=null;
+// v3.191 nome completo della lezione dal prodotto del buono (senza prodotto = Adulti, come il DB)
+const BG_LEZIONE={prima_lezione:'Prima Lezione Adulti',prima_lezione_giovani:'Prima Lezione Giovani (18–24)',prima_lezione_ragazzi:'Prima Lezione Ragazzi (12–17)',prima_lezione_bambini:'Prima Lezione Bambini (6–11)'};
+function bgProdotto(b){return BG_LEZIONE[b.prodotto]?b.prodotto:'prima_lezione';}
 const BG_MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 function bgData(v){
   if(!v)return '';
@@ -13797,17 +13809,19 @@ async function bgCarica(){
 function bgDisegna(){
   const el=document.getElementById('bg-lista');if(!el||!bgDati)return;
   const q=(document.getElementById('bg-cerca')?.value||'').trim().toLowerCase();
-  const L=bgDati.filter(b=>!q||[b.codice,b.per_nome,b.per_cognome,b.da_nome,b.da_cognome].join(' ').toLowerCase().includes(q));
+  const lez=document.getElementById('bg-lezione')?.value||'';
+  const L=bgDati.filter(b=>(!lez||bgProdotto(b)===lez)&&(!q||[b.codice,b.per_nome,b.per_cognome,b.da_nome,b.da_cognome,BG_LEZIONE[bgProdotto(b)]].join(' ').toLowerCase().includes(q)));
   const nA=bgDati.filter(b=>b.situazione==='attivo').length;
   document.getElementById('bg-n').textContent=`${nA} attiv${nA===1?'o':'i'} · ${bgDati.length} in tutto`;
-  if(!L.length){el.innerHTML=`<div class="sc-sub">${bgDati.length?'Nessun buono con questa ricerca.':'Ancora nessun buono regalo.'}</div>`;return;}
+  if(!L.length){el.innerHTML=`<div class="sc-sub">${bgDati.length?'Nessun buono con questa ricerca o per questa lezione.':'Ancora nessun buono regalo.'}</div>`;return;}
   el.innerHTML=L.map(b=>{
     const da=[b.da_nome,b.da_cognome].filter(Boolean).join(' ')||'—';
     const tel=b.da_telefono?` · <a href="tel:${escHtml(String(b.da_telefono).replace(/[^\d+]/g,''))}">${escHtml(b.da_telefono)}</a>`:'';
     const mail=b.da_email?` · <a href="mailto:${escHtml(b.da_email)}">${escHtml(b.da_email)}</a>`:'';
     return `<div class="bg-riga">
       <div class="bg-testa"><button type="button" class="bg-cod" data-cod="${escHtml(b.codice)}" title="Tocca per copiare">${escHtml(b.codice)}</button><span class="bg-sit ${escHtml(b.situazione)}">${escHtml(bgSituazione(b))}</span></div>
-      <div style="margin-top:6px"><b>Per</b> ${escHtml([b.per_nome,b.per_cognome].filter(Boolean).join(' '))}</div>
+      <div class="bg-lez">${escHtml(BG_LEZIONE[bgProdotto(b)])}</div>
+      <div style="margin-top:2px"><b>Per</b> ${escHtml([b.per_nome,b.per_cognome].filter(Boolean).join(' '))}</div>
       <div class="bg-dato"><b style="color:var(--text)">Da</b> ${escHtml(da)}${tel}${mail}</div>
       <div class="bg-dato">Comprato il ${escHtml(bgData(b.acquistato_il))}${b.importo_eur!=null?' · '+escHtml(String(b.importo_eur).replace('.',','))+' €':''}</div>
       ${b.messaggio?`<div class="bg-msg">«${escHtml(b.messaggio)}»</div>`:''}
