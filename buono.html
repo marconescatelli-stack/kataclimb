@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- KC-BUILD: buono v1 · 2026-11-30 · BUONO REGALO PRIMA LEZIONE ADULTI (decisioni Marco 30 nov, stripe-worker v3.103, DB buoni_regalo). Pagina senza login e noindex, fuori dalla sitemap: ci arriva chi regala dal bottone "Apri il buono da stampare" della mail. buono.html?c=<codice> chiede a GET /buono-verifica e disegna la cartolina dei voucher di Marco rifatta in HTML (1568×735, campo di colore al 57% e foto a destra): versione "Buon Natale" rossa #9b1313 con i due pacchi (buoni comprati dal 1 dicembre al 6 gennaio, campo grafica del Worker) oppure "Un regalo per te" blu #346db3. Nome, codice e data sono testo vero: nome scritto a mano (Reenie Beanie, l'originale Karumbi non è su Google Fonts) che si rimpicciolisce da solo se è lungo, titoli e codice in Anton, testo in DM Sans, QR disegnato in pagina con kc-qrcode.js verso inizia.html?buono=<codice>. Data di validità dal DB, mai scritta qui. Codice usato, scaduto, annullato o non trovato: il testo di inizia.html, niente cartolina. Stampa: la cartolina in orizzontale su una pagina, colori di fondo stampati, niente bottoni né banner. Nessuna scrittura sul DB. -->
+<!-- KC-BUILD: buono v1.1 · 2026-11-30 · SOTTO LA CARTOLINA "Codice: <codice>" (tocco = copiato) e "Vale per una lezione entro il <data>" in testo normale, 16 px, nascosti in stampa: sul telefono la cartolina rimpicciolita non basta per leggere il codice. CUMULA buono v1 · BUONO REGALO PRIMA LEZIONE ADULTI (decisioni Marco 30 nov, stripe-worker v3.103, DB buoni_regalo). Pagina senza login e noindex, fuori dalla sitemap: ci arriva chi regala dal bottone "Apri il buono da stampare" della mail. buono.html?c=<codice> chiede a GET /buono-verifica e disegna la cartolina dei voucher di Marco rifatta in HTML (1568×735, campo di colore al 57% e foto a destra): versione "Buon Natale" rossa #9b1313 con i due pacchi (buoni comprati dal 1 dicembre al 6 gennaio, campo grafica del Worker) oppure "Un regalo per te" blu #346db3. Nome, codice e data sono testo vero: nome scritto a mano (Reenie Beanie, l'originale Karumbi non è su Google Fonts) che si rimpicciolisce da solo se è lungo, titoli e codice in Anton, testo in DM Sans, QR disegnato in pagina con kc-qrcode.js verso inizia.html?buono=<codice>. Data di validità dal DB, mai scritta qui. Codice usato, scaduto, annullato o non trovato: il testo di inizia.html, niente cartolina. Stampa: la cartolina in orizzontale su una pagina, colori di fondo stampati, niente bottoni né banner. Nessuna scrittura sul DB. -->
 <html lang="it">
 <head>
 <meta charset="UTF-8">
@@ -53,6 +53,10 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#fff;co
 .regalo .c-kc{right:2.7cqw;top:1.2cqw;width:7.4cqw;height:5.6cqw;padding:.4cqw}
 
 /* ── sotto la cartolina ── */
+/* v1.1 — codice e data ripetuti in testo normale: sul telefono la cartolina è troppo piccola per leggerli */
+.leggibile{margin:18px auto 0;max-width:520px;text-align:center;font-size:16px;line-height:1.6;color:#0A0A0A}
+.l-cod{font-family:'Anton',sans-serif;font-size:22px;letter-spacing:.04em;background:#F4F4F5;color:#0A0A0A;border:2px solid #0A0A0A;border-radius:8px;padding:2px 12px;cursor:pointer;vertical-align:middle}
+.l-copiato{font-size:14px;color:#15803D;font-weight:700;min-height:20px}
 .azioni{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:20px 0 10px}
 .btn{display:inline-block;padding:13px 22px;border-radius:8px;font-family:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;border:2px solid #0A0A0A}
 .btn-scuro{background:#0A0A0A;color:#fff}
@@ -75,7 +79,7 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#fff;co
 @media print{
   body{background:#fff}
   .pagina{max-width:none;padding:0}
-  .azioni,.indirizzo,.intro,.linea,#kc-consent{display:none !important}
+  .azioni,.indirizzo,.intro,.linea,.leggibile,#kc-consent{display:none !important}
   .cartolina{box-shadow:none;border-radius:0;break-inside:avoid;page-break-inside:avoid}
 }
 </style>
@@ -112,6 +116,12 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#fff;co
       </div>
       <img class="c-rcc" src="/img/buono/rcc.png" alt="Accademia RCC">
       <img class="c-kc" src="/img/buono/kataclimb.jpg" alt="KataClimb">
+    </div>
+
+    <div class="leggibile">
+      <div>Codice: <button type="button" id="l-cod" class="l-cod" title="Tocca per copiare"></button></div>
+      <div id="l-copiato" class="l-copiato" aria-live="polite"></div>
+      <div id="l-entro"></div>
     </div>
 
     <div class="azioni">
@@ -197,6 +207,16 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#fff;co
     $('c-cod').textContent = codice;
     $('c-entro').textContent = 'Vale per una lezione entro il ' + dataLettere(r.valido_fino);
     $('btn-prenota').href = '/inizia.html?buono=' + encodeURIComponent(codice);
+    $('l-cod').textContent = codice;
+    $('l-entro').textContent = 'Vale per una lezione entro il ' + dataLettere(r.valido_fino);
+    $('l-cod').onclick = function(){
+      var fatto = function(){ $('l-copiato').textContent = 'Codice copiato'; setTimeout(function(){ $('l-copiato').textContent = ''; }, 2500); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(codice).then(fatto, function(){ $('l-copiato').textContent = 'Copia non riuscita: scrivilo a mano.'; });
+      } else {
+        $('l-copiato').textContent = 'Copia non riuscita: scrivilo a mano.';
+      }
+    };
     document.title = 'Buono regalo per ' + (r.per_nome || '') + ' · Prima Lezione Adulti · Accademia RCC';
 
     try{
