@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- KC-BUILD: regala v1.1 · 2026-11-30 · CHIAREZZA (Marco 30 nov): in cima i tre passi di come funziona; passo 1 "A chi vuoi fare il regalo?" (parole di Marco), passo 2 "Tu che regali" con etichette "Il tuo…"; detto chiaro che il buono arriva a chi regala, che lo consegna lui. Nessuna modifica alla logica. -->
 <!-- KC-BUILD: regala v1 · 2026-11-30 · REGALA LA PRIMA LEZIONE ADULTI (decisioni Marco 30 nov, stripe-worker v3.103, DB buoni_regalo). Pagina senza login, noindex per ora (si toglie quando parte la promozione), fuori dalla sitemap. Tre passi, uno alla volta: (1) per chi è: nome, cognome, messaggio facoltativo fino a 200 caratteri con contatore, e la riga sui 18 anni con il rimando a WhatsApp per bambini e ragazzi; (2) i tuoi dati: nome, cognome, email, telefono ("Il buono arriva a questa email"); (3) riepilogo con "Come funziona" e la validità letta da GET /buono-info (mai scritta qui), bottone "Paga 25 € e ricevi il buono" → POST /create-checkout-session prodotto buono_prima_lezione → Stripe. Prima del redirect InitiateCheckout (Pixel, se c'è il consenso) e l'email e il nome di chi riceve in sessionStorage per la schermata finale. ?fatto=1: "Buono pagato. Te lo abbiamo mandato a …". ?cancelled=1: banner come inizia.html. /buono-info che non risponde: bottone spento e frase per riprovare. Uscire a metà con dati scritti: il browser chiede "Sei sicuro?". Errori del Worker mostrati con la loro frase, via kcAvvisi. Prezzo e data dal Worker. Nessuna scrittura sul DB. -->
 <html lang="it">
 <head>
@@ -58,6 +59,10 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
 .come b.t{display:block;font-size:15px;margin-bottom:6px}
 .come ul{list-style:none;font-size:15px;line-height:1.6}
 .come li::before{content:"• "}
+.come ol{margin:0;padding-left:20px;font-size:15px;line-height:1.6}
+.come ol li::before{content:none}
+.come ol li{margin-bottom:4px}
+.aiuto{font-size:15px;color:var(--ink2);margin:-6px 0 14px;line-height:1.5}
 .errore-box{display:none;margin:0 0 12px;padding:10px 12px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:var(--r);font-size:14px;color:#991B1B;font-weight:500}
 .errore-box.show{display:block}
 .kc-avviso-wa{margin-top:6px}
@@ -140,19 +145,29 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
     <h1>Regala la Prima Lezione</h1>
     <p class="sotto">Un'ora in Accademia RCC col metodo KataClimb. Chi la riceve sceglie il giorno.</p>
 
+    <div class="come" id="come-inizio">
+      <b class="t">Come funziona</b>
+      <ol>
+        <li>Scrivi il nome di chi riceve il regalo e paghi online 25 €.</li>
+        <li>Il buono arriva <b>a te</b>, alla tua email, con il suo nome sopra: lo stampi o glielo inoltri quando vuoi.</li>
+        <li>Chi lo riceve sceglie il giorno e prenota con il codice del buono, senza pagare.</li>
+      </ol>
+    </div>
+
     <form id="modulo" novalidate autocomplete="on">
       <!-- PASSO 1 -->
       <section class="passo on" data-passo="1">
         <div class="passi">Passo 1 di 3</div>
-        <h2>Per chi è</h2>
+        <h2>A chi vuoi fare il regalo?</h2>
+        <p class="aiuto">Nome e cognome della persona a cui lo regali: li scriviamo sul buono.</p>
         <div class="riga2">
           <div class="campo" data-campo="per_nome">
-            <label for="per_nome">Nome</label>
+            <label for="per_nome">Nome di chi riceve</label>
             <input id="per_nome" type="text" autocomplete="off" maxlength="60">
             <div class="err-campo">Scrivi il nome di chi riceve il buono.</div>
           </div>
           <div class="campo" data-campo="per_cognome">
-            <label for="per_cognome">Cognome</label>
+            <label for="per_cognome">Cognome di chi riceve</label>
             <input id="per_cognome" type="text" autocomplete="off" maxlength="60">
             <div class="err-campo">Scrivi il cognome di chi riceve il buono.</div>
           </div>
@@ -174,30 +189,31 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       <!-- PASSO 2 -->
       <section class="passo" data-passo="2">
         <div class="passi">Passo 2 di 3</div>
-        <h2>I tuoi dati</h2>
+        <h2>Tu che regali</h2>
+        <p class="aiuto">Qui vanno i tuoi dati, non quelli di chi riceve. Il buono arriva a te: glielo consegni tu.</p>
         <div class="riga2">
           <div class="campo" data-campo="da_nome">
-            <label for="da_nome">Nome</label>
+            <label for="da_nome">Il tuo nome</label>
             <input id="da_nome" type="text" autocomplete="given-name" maxlength="60">
             <div class="err-campo">Scrivi il tuo nome.</div>
           </div>
           <div class="campo" data-campo="da_cognome">
-            <label for="da_cognome">Cognome</label>
+            <label for="da_cognome">Il tuo cognome</label>
             <input id="da_cognome" type="text" autocomplete="family-name" maxlength="60">
             <div class="err-campo">Scrivi il tuo cognome.</div>
           </div>
         </div>
         <div class="campo" data-campo="da_email">
-          <label for="da_email">Email</label>
+          <label for="da_email">La tua email</label>
           <input id="da_email" type="email" autocomplete="email" inputmode="email" maxlength="200">
           <div class="err-campo">Scrivi un'email valida: il buono arriva lì.</div>
         </div>
         <div class="campo" data-campo="da_telefono">
-          <label for="da_telefono">Telefono</label>
+          <label for="da_telefono">Il tuo telefono</label>
           <input id="da_telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="40">
           <div class="err-campo">Scrivi un numero di telefono (almeno 6 cifre).</div>
         </div>
-        <p class="nota" style="margin-top:0">Il buono arriva a questa email.</p>
+        <p class="nota" style="margin-top:0">Il buono arriva a questa email. A chi lo riceve non mandiamo niente: glielo dai tu, stampato o inoltrato.</p>
         <div class="azioni">
           <button type="button" class="btn btn-chiaro" data-indietro="1">Indietro</button>
           <button type="button" class="btn btn-scuro" data-avanti="3">Avanti</button>
@@ -217,7 +233,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
           <b class="t">Come funziona</b>
           <ul>
             <li id="r-paghi">paghi online</li>
-            <li>ricevi subito per mail il buono con il codice, da stampare o inoltrare</li>
+            <li id="r-arriva">il buono arriva subito a te, per email: lo stampi o lo inoltri a chi lo riceve</li>
             <li>chi lo riceve sceglie il giorno e prenota con il codice, senza pagare</li>
             <li id="r-valido">vale per una lezione entro …</li>
           </ul>
@@ -277,6 +293,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
 
   // ── passi ──
   function vaiA(n){
+    var ci = $('come-inizio'); if(ci) ci.style.display = (Number(n) === 1 ? '' : 'none');
     document.querySelectorAll('.passo').forEach(function(s){ s.classList.toggle('on', s.dataset.passo === String(n)); });
     if(n === 3) riempiRiepilogo();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -329,6 +346,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
     var prezzo = info ? info.prezzo_eur : null;
     $('r-prod').textContent = 'Buono regalo · Prima Lezione Adulti' + (prezzo != null ? ' · ' + euro(prezzo) : '');
     $('r-per').textContent = 'Per ' + val('per_nome') + ' ' + val('per_cognome') + ', da ' + val('da_nome') + ' ' + val('da_cognome');
+    $('r-arriva').textContent = 'il buono arriva subito a te, a ' + val('da_email') + ': lo stampi o lo inoltri a ' + val('per_nome');
     var msg = $('messaggio').value.trim();
     $('r-msg').textContent = msg ? '«' + msg + '»' : '';
   }
