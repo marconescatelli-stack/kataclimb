@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+<!-- KC-BUILD: monitor v3.61 · 2026-11-30 · LISTA KATA v3 (decisione di Marco, 30 nov 2026): KATA_PRIMA_LEZIONE con la mappa v2 -> v3 (11-15 diventano 12-16) e i nomi come KN del portale (il 2 diventa L'Atterraggio). Niente descrizioni qui. CUMULA v3.60. -->
 <!-- KC-BUILD: monitor v3.60 · 2026-11-06 · CARICA I KATA (Marco 6 nov, richiesta di un istruttore): ?u=&da=oggi&pid= apre direttamente la persona, ← Torna e la freccia riportano alla sua scheda su Oggi, con upload in corso si chiede prima di uscire. Tema scuro di Oggi (fondo #141414, tessere #1E1E1E, verde #30D158 con testo scuro: #5B8C5A non arriva a 4.5:1), testi min 13px. Tessere a 2 video (kataStato: Da fare, Memoria, Validazione in attesa, Da rifare, Validato) al posto di 0/5; il foglio dal basso ha REGISTRA ORA e DALLA GALLERIA. openUpload rimette CARICA sul bottone (restava la rotella del caricamento precedente). Upload, durate, ruoli, rifai e calcolo dello slot non cambiano. Nessun SQL. CUMULA v3.59. -->
 <!-- KC-BUILD: monitor v3.59 · 2026-11-02 · VIDEO KATA: MEMORIA 20 s, VALIDAZIONE 15 s (decisione Marco 2 nov: chi impara deve poter caricare, chi certifica deve essere immediato). KATA_MAX_DURATION unica → KATA_MAX_DURATION_MEMORIA 20 / KATA_MAX_DURATION_VALIDAZIONE 15 + kataMaxDur(slot). Nient'altro. + controllo durata nel browser, scritta slot 1–2 invece di /5. CUMULA v3.58 (sotto). -->
 <!-- KC-BUILD: monitor v3.58 · 2026-10-21 · SCUOLE F1 METÀ B (consegna Claude 20 ott): la ricerca allievo esclude i profili role referente_scuola (il referente della scuola non e' un allievo). Nient'altro. CUMULA v3.57 (sotto). -->
@@ -215,22 +216,23 @@ const CFG = {
 };
 
 /* ═══════════════════════════════════════════════════════════
-   COSTANTI KATA — Lista Kata v2 (vedi KataClimb_Lista_Kata_v2.md)
+   COSTANTI KATA — Lista Kata v3 (vedi KataClimb_Lista_Kata_v3.md, 30 nov 2026)
    12 Kata della prima lezione = soglia 1 (parziale, 7) + soglia 2 (5)
+   v3: numeri riportati con la mappa v2 -> v3 (11-15 diventano 12-16), nomi come KN.
    ═══════════════════════════════════════════════════════════ */
 const KATA_PRIMA_LEZIONE = [
   {n:1,  name:'Il Pronti'},
-  {n:2,  name:'Atterraggio'},
+  {n:2,  name:"L'Atterraggio"},
   {n:3,  name:'Il Gradino'},
   {n:4,  name:'Lo Scorrere'},
   {n:5,  name:'Il Piombo'},
   {n:6,  name:"Blocco dell'Asse"},
   {n:7,  name:"Angolo d'Incidenza in Parete"},
-  {n:11, name:'Appendersi (Fiducia)'},
-  {n:12, name:'Andare su Corda'},
-  {n:13, name:'Altalena'},
-  {n:14, name:'Progressione Appendersi Alto'},
-  {n:15, name:'Pendoli'},
+  {n:12, name:'Appendersi (Fiducia)'},
+  {n:13, name:'Andare su Corda'},
+  {n:14, name:'Altalena'},
+  {n:15, name:'Progressione Appendersi Alto'},
+  {n:16, name:'Pendoli'},
 ];
 
 const ROLES_CAN_UPLOAD = ['creator','admin','maestro','istruttore','istruttore_tutor','istruttore_senior','istruttore_jr','assistente','monitor','segreteria'];
