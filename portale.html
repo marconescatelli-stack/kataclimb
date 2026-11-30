@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.187 · 2026-11-30 · BUONI REGALO IN SEGRETERIA (decisioni Marco 30 nov, DB buoni_regalo, stripe-worker v3.103). Numero 3.187 e non 3.186: la 3.186 e' gia' presa dalla PR aperta "Private e rettifiche in Segreteria". Console Segreteria, solo staff_segreteria e staff_creator (alPuo, come le altre tessere): tessera "🎁 Buoni regalo" in "Da fare oggi" con il numero dei buoni ATTIVI e interruttore "🎁 Buoni regalo". Al tocco l'elenco da buoni_regalo_lista() (RPC che rifiuta chi non e' staff): codice · per chi · da chi (nome, telefono, email) · comprato il · situazione (attivo fino al … / usato, lezione del … / scaduto il … / annullato) e il messaggio se c'e'. Ricerca per codice o nome; tocco sul codice = copiato. SOLO LETTURA: nessun bottone che scrive (annullare o prolungare un buono e' il passo successivo). CUMULA v3.185. -->
 <!-- KC-BUILD: portale v3.185 · 2026-11-29 · SEGNA UNA PRIVATA (decisione Marco 6 nov, DB private_e_rettifiche_compensi già in produzione; la pagina non l'aveva mai avuta). Nel profilo dello staff che non è segreteria, dentro "Il mio mese · le mie lezioni", bottone SEGNA UNA PRIVATA: tre passi (con chi: ricerca nel portale con cerca_persona_staff oppure "Non è nel portale" con nome libero; quando: giorno non futuro e orari facoltativi; riepilogo con l'importo) e "Sei sicuro?" se si esce a metà. Scrive solo lezioni_private con user_id di chi è loggato; l'importo lo mette il trigger del DB (tariffa dell'allievo, altrimenti 15 €). Dopo il salvataggio il conto e l'elenco del mese si ricaricano. Nessun tasto cancella: per correggere si passa dalla segreteria. CUMULA v3.184. -->
 <!-- KC-BUILD: portale v3.184 · 2026-11-28 · LE MIE LEZIONI (Marco 28 nov, richiesta degli istruttori; DB le_mie_lezioni_2026_11_28). Nel profilo dello staff che non è segreteria il riquadro "Il mio mese" diventa "Il mio mese · le mie lezioni": frecce per scorrere i mesi passati e, sotto la riga del conto, l'elenco giorno per giorno delle PROPRIE lezioni, turni di Sala con Monitor e lezioni private: fatta / non c'eri / non svolta / presenza da segnare / in programma, allievi presenti, assenti e prenotati, e quanto vale ogni riga (con il perché quando vale 0 o 5 € l'ora). RPC le_mie_lezioni(p_mese): ognuno vede solo le sue. Solo lettura, nessuna scrittura nuova. CUMULA v3.183. -->
 <!-- KC-BUILD: portale v3.183 · 2026-11-27 · LE MIE SETTIMANE (Marco 27 nov, caso Emanuele Drizzi, "lo farei per tutti"; DB le_mie_settimane_2026_11_27, kc-settimane.js v1.0, Master v4.80). Nel profilo, sopra "Il mio percorso", il riquadro "Le mie settimane": una riga per settimana (lunedì–domenica, dalla settimana in corso indietro, al massimo 8) con le lezioni (giorno, corso per esteso, ora, presente / assente / prenotata) e i giorni di Sala con Monitor. Solo nel proprio profilo. Tutto calcolato da prenotazioni, presenze segnate e turni del monitor: nessun numero salvato. Lo staff senza lezioni non vede il riquadro. CUMULA v3.182. -->
@@ -1773,6 +1774,7 @@ fill="#1d4ed8" stroke="none">
           <button type="button" class="seg-t" id="seg-t-ds" onclick="segMostra('dasistemare')"><span class="seg-t-et">⚠ Da sistemare</span><span class="seg-t-n">…</span><span class="seg-t-sub"></span></button>
           <button type="button" class="seg-t" id="seg-t-paga" onclick="dsVaiCosti()"><span class="seg-t-et">💶 Da pagare</span><span class="seg-t-n">…</span><span class="seg-t-sub"></span><span class="seg-t-conf" id="seg-t-paga-conf" hidden></span></button>
           <button type="button" class="seg-t" id="seg-t-cr" onclick="segMostra('crediti')" style="display:none"><span class="seg-t-et">💶 Da incassare</span><span class="seg-t-n">…</span><span class="seg-t-sub"></span><span class="seg-t-rit" id="seg-t-cr-rit" hidden></span></button>
+          <button type="button" class="seg-t" id="seg-t-buoni" onclick="segMostra('buoni')" style="display:none"><span class="seg-t-et">🎁 Buoni regalo</span><span class="seg-t-n">…</span><span class="seg-t-sub"></span></button>
         </div>
       </div>
 
@@ -1785,6 +1787,7 @@ fill="#1d4ed8" stroke="none">
         <button id="seg-sw-dasistemare" onclick="segMostra('dasistemare')" style="display:none">⚠ Da sistemare <span id="seg-ds-badge"></span></button>
         <button id="seg-sw-allineamento" onclick="segMostra('allineamento')" style="display:none">🔄 Allineamento <span id="seg-all-badge"></span></button>
         <button id="seg-sw-crediti" onclick="segMostra('crediti')" style="display:none">💶 Da incassare</button>
+        <button id="seg-sw-buoni" onclick="segMostra('buoni')" style="display:none">🎁 Buoni regalo</button>
       </div>
 
       <!-- v3.137 — Turni e presenze staff, Metà C (codice nel blocco TURNI E PRESENZE STAFF) -->
@@ -1970,6 +1973,28 @@ fill="#1d4ed8" stroke="none">
         </div>
         <div id="cr-msg"></div>
         <div id="cr-lista"></div>
+      </div>
+
+      <!-- v3.187 — Buoni regalo, solo lettura (codice nel blocco BUONI REGALO) -->
+      <div id="seg-buoni-wrap" class="hidden">
+        <style>
+        .bg-riga{padding:12px 0;border-top:1px solid var(--border);font-size:14px;line-height:1.5;color:var(--text)}
+        .bg-riga:first-child{border-top:none}
+        .bg-testa{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+        .bg-cod{font-family:ui-monospace,Menlo,monospace;font-size:15px;font-weight:800;letter-spacing:.04em;background:var(--bg2,#F4F4F5);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 9px;cursor:pointer}
+        .bg-sit{font-size:13.5px;font-weight:700}
+        .bg-sit.attivo{color:#15803D}.bg-sit.usato{color:var(--text2)}.bg-sit.scaduto{color:#B45309}.bg-sit.annullato{color:#DC2626}
+        .bg-msg{font-style:italic;color:var(--text2);font-size:13.5px}
+        .bg-dato{color:var(--text2)}
+        .bg-dato a{color:var(--text)}
+        </style>
+        <div class="sc-sez">
+          <h3 class="sc-h3">🎁 Buoni regalo · Prima Lezione Adulti <span id="bg-n" class="sc-conta"></span></h3>
+          <p class="al-guida" style="margin:0">Solo lettura. Tocca un codice per copiarlo. Annullare o prolungare un buono non si fa ancora da qui: scrivi a Marco.</p>
+          <input id="bg-cerca" class="input" placeholder="🔍 Cerca per codice o nome…" style="margin-top:12px;font-size:14px;padding:10px 14px" oninput="bgDisegna()">
+        </div>
+        <div id="bg-msg"></div>
+        <div id="bg-lista" class="sc-sez"></div>
       </div>
 
       <!-- v3.144 — Allineamento con il foglio della segreteria (codice nel blocco ALLINEAMENTO PRIMA NOTA) -->
@@ -11291,7 +11316,7 @@ async function scApriDoc(docId,btn){
 /* ── Interruttore Persone / Scuole nella Segreteria ── */
 function segMostra(quale){
   if(kcG){kcGuidaEsci(()=>segMostra(quale));return;} // v3.145
-  const scuole=quale==='scuole',turni=quale==='turni',manovra=quale==='manovra',allin=quale==='allineamento',dasis=quale==='dasistemare',cred=quale==='crediti',altro=scuole||turni||manovra||allin||dasis||cred;
+  const scuole=quale==='scuole',turni=quale==='turni',manovra=quale==='manovra',allin=quale==='allineamento',dasis=quale==='dasistemare',cred=quale==='crediti',buoni=quale==='buoni',altro=scuole||turni||manovra||allin||dasis||cred||buoni;
   if(altro&&!document.getElementById('seg-lead-detail').classList.contains('hidden')&&typeof closeLeadDetail==='function')closeLeadDetail();
   document.getElementById('seg-scuole-wrap').classList.toggle('hidden',!scuole);
   document.getElementById('seg-turni-wrap').classList.toggle('hidden',!turni); // v3.137
@@ -11299,6 +11324,7 @@ function segMostra(quale){
   document.getElementById('seg-allineamento-wrap').classList.toggle('hidden',!allin); // v3.144
   document.getElementById('seg-dasistemare-wrap').classList.toggle('hidden',!dasis); // v3.147
   document.getElementById('seg-crediti-wrap').classList.toggle('hidden',!cred); // v3.149
+  document.getElementById('seg-buoni-wrap').classList.toggle('hidden',!buoni); // v3.187
   document.getElementById('seg-lead-list-wrap').style.display=altro?'none':'';
   if(altro)document.getElementById('seg-lead-detail').classList.add('hidden');
   document.getElementById('seg-sw-persone').classList.toggle('on',!altro);
@@ -11308,7 +11334,9 @@ function segMostra(quale){
   document.getElementById('seg-sw-allineamento').classList.toggle('on',allin);
   document.getElementById('seg-sw-dasistemare').classList.toggle('on',dasis);
   document.getElementById('seg-sw-crediti').classList.toggle('on',cred);
+  document.getElementById('seg-sw-buoni').classList.toggle('on',buoni); // v3.187
   if(scuole){scChiudiScheda();scCaricaTutto();}
+  if(buoni)return bgCarica(); // v3.187
   if(allin)return alCaricaTutto(); // v3.144
   if(dasis)return dsCarica(); // v3.147
   if(cred)return crCarica(); // v3.149
@@ -13529,7 +13557,80 @@ async function segOggiCarica(){
   box.style.display=alPuo()?'':'none';
   const sw=document.getElementById('seg-sw-dasistemare');if(sw)sw.style.display=alPuo()?'':'none';
   if(!alPuo())return;
-  await Promise.all([alCaricaBadge(),dsCaricaConto(),dsCaricaPaga(),crCaricaConto()]);
+  await Promise.all([alCaricaBadge(),dsCaricaConto(),dsCaricaPaga(),crCaricaConto(),bgCaricaConto()]);
+}
+
+/* ── v3.187 BUONI REGALO (solo lettura) ──
+   buoni_regalo_lista(): RPC SECURITY DEFINER che rifiuta chi non e' staff; qui la vedono solo
+   staff_segreteria e staff_creator (alPuo). situazione = attivo | usato | scaduto | annullato
+   (lo "scaduto" lo calcola la RPC). Nessuna scrittura. */
+let bgDati=null;
+const BG_MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+function bgData(v){
+  if(!v)return '';
+  const iso=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v));
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);return m?`${+m[3]} ${BG_MESI[+m[2]-1]} ${m[1]}`:'';
+}
+function bgSituazione(b){
+  switch(b.situazione){
+    case 'attivo':return 'attivo fino al '+bgData(b.valido_fino);
+    case 'usato':return b.data_lezione?'usato, lezione del '+bgData(b.data_lezione):'usato il '+bgData(b.usato_il);
+    case 'scaduto':return 'scaduto il '+bgData(b.valido_fino);
+    case 'annullato':return 'annullato';
+    default:return b.situazione||'—';
+  }
+}
+async function bgLeggi(){
+  const{data,error}=await sb.rpc('buoni_regalo_lista');
+  if(error)throw error;
+  bgDati=data||[];return bgDati;
+}
+function bgConto(L){
+  const t=document.getElementById('seg-t-buoni');if(!t)return;
+  if(L===null){dsTessera('seg-t-buoni','—','','Non riesco a leggere ora');return;}
+  const n=L.filter(b=>b.situazione==='attivo').length;
+  dsTessera('seg-t-buoni',String(n),'',n===1?'attivo, da usare':'attivi, da usare');
+}
+async function bgCaricaConto(){
+  const t=document.getElementById('seg-t-buoni'),sw=document.getElementById('seg-sw-buoni');
+  if(t)t.style.display=alPuo()?'':'none';
+  if(sw)sw.style.display=alPuo()?'':'none';
+  if(!alPuo())return;
+  try{bgConto(await bgLeggi());}
+  catch(e){console.warn('[buoni regalo] conto:',e.message||e);bgConto(null);}
+}
+async function bgCarica(){
+  if(!alPuo())return;
+  scMsg('bg-msg','');
+  document.getElementById('bg-lista').innerHTML='<div class="sc-sub">Carico i buoni…</div>';
+  try{const L=await bgLeggi();bgConto(L);bgDisegna();}
+  catch(e){console.warn('[buoni regalo]',e.message||e);document.getElementById('bg-lista').innerHTML='';scMsg('bg-msg','Non riesco a leggere i buoni regalo in questo momento: riprova tra un minuto.');}
+}
+function bgDisegna(){
+  const el=document.getElementById('bg-lista');if(!el||!bgDati)return;
+  const q=(document.getElementById('bg-cerca')?.value||'').trim().toLowerCase();
+  const L=bgDati.filter(b=>!q||[b.codice,b.per_nome,b.per_cognome,b.da_nome,b.da_cognome].join(' ').toLowerCase().includes(q));
+  const nA=bgDati.filter(b=>b.situazione==='attivo').length;
+  document.getElementById('bg-n').textContent=`${nA} attiv${nA===1?'o':'i'} · ${bgDati.length} in tutto`;
+  if(!L.length){el.innerHTML=`<div class="sc-sub">${bgDati.length?'Nessun buono con questa ricerca.':'Ancora nessun buono regalo.'}</div>`;return;}
+  el.innerHTML=L.map(b=>{
+    const da=[b.da_nome,b.da_cognome].filter(Boolean).join(' ')||'—';
+    const tel=b.da_telefono?` · <a href="tel:${escHtml(String(b.da_telefono).replace(/[^\d+]/g,''))}">${escHtml(b.da_telefono)}</a>`:'';
+    const mail=b.da_email?` · <a href="mailto:${escHtml(b.da_email)}">${escHtml(b.da_email)}</a>`:'';
+    return `<div class="bg-riga">
+      <div class="bg-testa"><button type="button" class="bg-cod" data-cod="${escHtml(b.codice)}" title="Tocca per copiare">${escHtml(b.codice)}</button><span class="bg-sit ${escHtml(b.situazione)}">${escHtml(bgSituazione(b))}</span></div>
+      <div style="margin-top:6px"><b>Per</b> ${escHtml([b.per_nome,b.per_cognome].filter(Boolean).join(' '))}</div>
+      <div class="bg-dato"><b style="color:var(--text)">Da</b> ${escHtml(da)}${tel}${mail}</div>
+      <div class="bg-dato">Comprato il ${escHtml(bgData(b.acquistato_il))}${b.importo_eur!=null?' · '+escHtml(String(b.importo_eur).replace('.',','))+' €':''}</div>
+      ${b.messaggio?`<div class="bg-msg">«${escHtml(b.messaggio)}»</div>`:''}
+      ${b.note?`<div class="bg-dato">Nota: ${escHtml(b.note)}</div>`:''}
+    </div>`;
+  }).join('');
+  el.querySelectorAll('.bg-cod').forEach(btn=>btn.onclick=async()=>{
+    const c=btn.dataset.cod;
+    try{await navigator.clipboard.writeText(c);toast('Codice '+c+' copiato');}
+    catch(e){toast('Copia non riuscita: il codice è '+c);}
+  });
 }
 function dsConto(n){
   const b=document.getElementById('seg-ds-badge');if(b)b.textContent=n?String(n):'';

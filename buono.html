@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<!-- KC-BUILD: buono v1.1 · 2026-11-30 · SOTTO LA CARTOLINA "Codice: <codice>" (tocco = copiato) e "Vale per una lezione entro il <data>" in testo normale, 16 px, nascosti in stampa: sul telefono la cartolina rimpicciolita non basta per leggere il codice. CUMULA buono v1 · BUONO REGALO PRIMA LEZIONE ADULTI (decisioni Marco 30 nov, stripe-worker v3.103, DB buoni_regalo). Pagina senza login e noindex, fuori dalla sitemap: ci arriva chi regala dal bottone "Apri il buono da stampare" della mail. buono.html?c=<codice> chiede a GET /buono-verifica e disegna la cartolina dei voucher di Marco rifatta in HTML (1568×735, campo di colore al 57% e foto a destra): versione "Buon Natale" rossa #9b1313 con i due pacchi (buoni comprati dal 1 dicembre al 6 gennaio, campo grafica del Worker) oppure "Un regalo per te" blu #346db3. Nome, codice e data sono testo vero: nome scritto a mano (Reenie Beanie, l'originale Karumbi non è su Google Fonts) che si rimpicciolisce da solo se è lungo, titoli e codice in Anton, testo in DM Sans, QR disegnato in pagina con kc-qrcode.js verso inizia.html?buono=<codice>. Data di validità dal DB, mai scritta qui. Codice usato, scaduto, annullato o non trovato: il testo di inizia.html, niente cartolina. Stampa: la cartolina in orizzontale su una pagina, colori di fondo stampati, niente bottoni né banner. Nessuna scrittura sul DB. -->
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Buono regalo · Prima Lezione Adulti · Accademia RCC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;700&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#fff;color:#0A0A0A;-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.5}
+.pagina{max-width:1100px;margin:0 auto;padding:20px 14px 40px}
+
+/* ── la cartolina: 1568×735, tutto in cqw (1cqw = 15,68 px dell'originale) ── */
+.cartolina{position:relative;width:100%;aspect-ratio:1568/735;container-type:inline-size;overflow:hidden;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.18);color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cartolina.natale{background:#9b1313}
+.cartolina.regalo{background:#346db3}
+.c-foto{position:absolute;top:0;right:0;width:43%;height:100%;object-fit:cover;object-position:center top}
+/* altezze prese dalle due anteprime approvate (y in px dell'originale / 15,68) */
+.c-campo{position:absolute;top:0;left:0;width:57%;height:100%}
+.c-campo > div{position:absolute;left:2.5cqw;right:2.5cqw}
+.c-titolo{top:1.6cqw;font-family:'Anton',sans-serif;font-size:9.4cqw;line-height:1.15;letter-spacing:.01em;white-space:nowrap;text-transform:uppercase}
+.c-valido{top:13.0cqw;font-family:'Anton',sans-serif;font-size:2.45cqw;line-height:1.2;letter-spacing:.01em}
+.c-cosa{top:16.9cqw;font-size:1.8cqw;line-height:1.45;max-width:46cqw}
+.c-cosa b{font-weight:700}
+.c-nome{top:22.3cqw;font-family:'Reenie Beanie',cursive;font-size:6.8cqw;line-height:1.05;white-space:nowrap}
+.c-da{top:29.4cqw;font-size:1.3cqw;line-height:1.3}
+.c-msg{top:31.4cqw;font-size:1.2cqw;line-height:1.35;max-width:44cqw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;opacity:.95}
+/* Natale: tutto un po' più in basso, come nell'anteprima */
+.natale .c-valido{top:14.6cqw}
+.natale .c-cosa{top:18.5cqw}
+.natale .c-nome{top:24.0cqw}
+.natale .c-da{top:31.0cqw}
+.natale .c-msg{top:32.9cqw}
+.c-piede{position:absolute;left:2.45cqw;bottom:1.95cqw;display:flex;align-items:flex-end;gap:1.3cqw}
+.c-qr{width:8.4cqw;height:8.4cqw;background:#fff;border-radius:.55cqw;padding:.65cqw;flex-shrink:0}
+.c-qr svg{display:block;width:100%;height:100%}
+.c-cod-et{font-size:1.3cqw;line-height:1.2}
+.c-cod{font-family:'Anton',sans-serif;font-size:2.9cqw;line-height:1.15;letter-spacing:.03em}
+.c-entro,.c-prenota{font-size:1.3cqw;line-height:1.45}
+.c-prenota b{font-weight:700}
+.c-pacco{position:absolute;pointer-events:none}
+.c-pacco.p1{width:33.2cqw;left:34.6cqw;top:22.3cqw}
+.c-pacco.p2{width:24.2cqw;left:79.3cqw;top:-8.1cqw}
+.c-rcc{position:absolute;height:5.6cqw;width:auto}
+.c-kc{position:absolute;background:#fff;object-fit:contain}
+.natale .c-rcc{left:52cqw;top:28.4cqw;height:5.4cqw}
+.natale .c-kc{right:1.7cqw;bottom:1.6cqw;width:11.3cqw;height:8.4cqw;padding:.6cqw}
+.regalo .c-rcc{right:1.4cqw;bottom:2.1cqw;height:5.3cqw}
+.regalo .c-kc{right:2.7cqw;top:1.2cqw;width:7.4cqw;height:5.6cqw;padding:.4cqw}
+
+/* ── sotto la cartolina ── */
+/* v1.1 — codice e data ripetuti in testo normale: sul telefono la cartolina è troppo piccola per leggerli */
+.leggibile{margin:18px auto 0;max-width:520px;text-align:center;font-size:16px;line-height:1.6;color:#0A0A0A}
+.l-cod{font-family:'Anton',sans-serif;font-size:22px;letter-spacing:.04em;background:#F4F4F5;color:#0A0A0A;border:2px solid #0A0A0A;border-radius:8px;padding:2px 12px;cursor:pointer;vertical-align:middle}
+.l-copiato{font-size:14px;color:#15803D;font-weight:700;min-height:20px}
+.azioni{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:20px 0 10px}
+.btn{display:inline-block;padding:13px 22px;border-radius:8px;font-family:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;border:2px solid #0A0A0A}
+.btn-scuro{background:#0A0A0A;color:#fff}
+.btn-chiaro{background:#fff;color:#0A0A0A}
+.indirizzo{text-align:center;font-size:14px;color:#404040;margin-top:6px}
+.linea{height:4px;background:#9b1313;border-radius:2px;margin:0 0 18px}
+.linea.regalo{background:#346db3}
+.intro{font-size:15px;color:#404040;margin:0 0 14px;text-align:center}
+
+.stato{max-width:520px;margin:30px auto;padding:22px 20px;border:2px solid #0A0A0A;border-radius:10px;text-align:center}
+.stato h1{font-size:20px;font-weight:700;margin-bottom:10px}
+.stato p{font-size:15px;color:#404040;margin-bottom:14px}
+.stato .btn{margin-top:4px}
+.carico{text-align:center;padding:40px 0;font-size:15px;color:#404040}
+.nascosto{display:none}
+
+@media (max-width:600px){ .pagina{padding:14px 8px 32px} }
+
+@page{size:A4 landscape;margin:10mm}
+@media print{
+  body{background:#fff}
+  .pagina{max-width:none;padding:0}
+  .azioni,.indirizzo,.intro,.linea,.leggibile,#kc-consent{display:none !important}
+  .cartolina{box-shadow:none;border-radius:0;break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="pagina">
+  <div id="carico" class="carico">Apro il buono…</div>
+
+  <div id="ok" class="nascosto">
+    <div id="linea" class="linea"></div>
+    <p class="intro">Il buono regalo della Prima Lezione Adulti: stampalo oppure salvalo in PDF e mandalo.</p>
+
+    <div id="cartolina" class="cartolina">
+      <img class="c-foto" src="/img/buono/foto.jpg" alt="Due allievi in parete all'Accademia RCC">
+      <img class="c-pacco p1 solo-natale" src="/img/buono/fiocco.png" alt="">
+      <img class="c-pacco p2 solo-natale" src="/img/buono/fiocco.png" alt="">
+      <div class="c-campo">
+        <div id="c-titolo" class="c-titolo"></div>
+        <div class="c-valido">VOUCHER REGALO VALIDO PER:</div>
+        <div class="c-cosa">Prima Lezione Adulti in Accademia RCC, metodo <b>KataClimb</b></div>
+        <div id="c-nome" class="c-nome"></div>
+        <div id="c-da" class="c-da"></div>
+        <div id="c-msg" class="c-msg"></div>
+      </div>
+      <div class="c-piede">
+        <div id="c-qr" class="c-qr" aria-label="Codice QR per prenotare"></div>
+        <div>
+          <div class="c-cod-et">Codice</div>
+          <div id="c-cod" class="c-cod"></div>
+          <div id="c-entro" class="c-entro"></div>
+          <div class="c-prenota">Prenota su <b>kataclimb.com/inizia.html</b></div>
+        </div>
+      </div>
+      <img class="c-rcc" src="/img/buono/rcc.png" alt="Accademia RCC">
+      <img class="c-kc" src="/img/buono/kataclimb.jpg" alt="KataClimb">
+    </div>
+
+    <div class="leggibile">
+      <div>Codice: <button type="button" id="l-cod" class="l-cod" title="Tocca per copiare"></button></div>
+      <div id="l-copiato" class="l-copiato" aria-live="polite"></div>
+      <div id="l-entro"></div>
+    </div>
+
+    <div class="azioni">
+      <button type="button" id="btn-stampa" class="btn btn-scuro">Stampa o salva in PDF</button>
+      <a id="btn-prenota" class="btn btn-chiaro" href="/inizia.html">Prenota adesso</a>
+    </div>
+    <div class="indirizzo">Accademia RCC · Via Cassia 1634, La Storta, Roma</div>
+  </div>
+
+  <div id="ko" class="stato nascosto">
+    <h1 id="ko-titolo">Buono regalo · Prima Lezione Adulti</h1>
+    <p id="ko-testo"></p>
+    <a class="btn btn-scuro" href="https://wa.me/393318743953" target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+  </div>
+</div>
+
+<script src="/kc-qrcode.js"></script>
+<script>
+(function(){
+  'use strict';
+  var WORKER_URL = 'https://stripe-worker.marconescatelli.workers.dev';
+  var MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+
+  function $(id){ return document.getElementById(id); }
+  // 'AAAA-MM-GG' del DB → "28 febbraio 2027" (la data la decide il DB, qui si scrive soltanto)
+  function dataLettere(iso){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? (+m[3]) + ' ' + MESI[+m[2] - 1] + ' ' + m[1] : '';
+  }
+
+  // Stessi testi di inizia.html per i buoni che non si possono usare.
+  function testoMotivo(r){
+    var d = dataLettere(r.valido_fino);
+    switch(r.motivo){
+      case 'non_trovato': return 'Questo codice non risulta. Controlla di averlo scritto come sul buono, per esempio KC-7HQM-2XRD. Se è giusto, scrivici su WhatsApp.';
+      case 'usato':       return 'Con questo buono è già stata prenotata una lezione. Se non l\'hai prenotata tu, scrivici su WhatsApp.';
+      case 'scaduto':     return d ? 'Questo buono valeva fino al ' + d + '. Scrivici su WhatsApp: vediamo insieme come usarlo.'
+                                   : 'Questo buono è scaduto. Scrivici su WhatsApp: vediamo insieme come usarlo.';
+      case 'annullato':   return 'Questo buono è stato annullato. Scrivici su WhatsApp.';
+      default:            return 'Non riusciamo ad aprire il buono in questo momento. Riprova tra un minuto o scrivici su WhatsApp.';
+    }
+  }
+  function mostraKo(r){
+    $('carico').classList.add('nascosto');
+    $('ko-testo').textContent = testoMotivo(r || {});
+    $('ko').classList.remove('nascosto');
+  }
+
+  // Rimpicciolisce il testo finché sta nella sua larghezza (nome lungo, titolo).
+  function adatta(el, limite, minimoCqw){
+    var cq = parseFloat(getComputedStyle(el).fontSize);
+    var w = $('cartolina').clientWidth / 100;
+    var cqw = cq / w, giri = 0;
+    while(el.scrollWidth > limite() + 1 && cqw > minimoCqw && giri < 60){
+      cqw -= 0.15; giri++;
+      el.style.fontSize = cqw.toFixed(2) + 'cqw';
+    }
+    if(el.scrollWidth > limite() + 1){ el.style.whiteSpace = 'normal'; }
+  }
+  function adattaTutto(){
+    ['c-titolo','c-nome'].forEach(function(id){
+      var el = $(id);
+      el.style.fontSize = ''; el.style.whiteSpace = '';
+      adatta(el, function(){ return el.clientWidth; }, id === 'c-titolo' ? 5 : 3.4);
+    });
+  }
+
+  function disegna(r){
+    var codice = r.codice;
+    var linkPrenota = 'https://kataclimb.com/inizia.html?buono=' + encodeURIComponent(codice);
+    var parametri = new URLSearchParams(location.search);
+    var grafica = parametri.get('grafica');
+    if(grafica !== 'natale' && grafica !== 'regalo') grafica = r.grafica === 'natale' ? 'natale' : 'regalo';
+
+    var c = $('cartolina');
+    c.classList.add(grafica);
+    $('linea').classList.toggle('regalo', grafica === 'regalo');
+    document.querySelectorAll('.solo-natale').forEach(function(el){ el.style.display = grafica === 'natale' ? '' : 'none'; });
+    $('c-titolo').textContent = grafica === 'natale' ? 'BUON NATALE' : 'UN REGALO PER TE';
+    $('c-nome').textContent = ((r.per_nome || '') + ' ' + (r.per_cognome || '')).trim();
+    $('c-da').textContent = r.da_nome ? 'da ' + r.da_nome : '';
+    $('c-msg').textContent = r.messaggio || '';
+    $('c-cod').textContent = codice;
+    $('c-entro').textContent = 'Vale per una lezione entro il ' + dataLettere(r.valido_fino);
+    $('btn-prenota').href = '/inizia.html?buono=' + encodeURIComponent(codice);
+    $('l-cod').textContent = codice;
+    $('l-entro').textContent = 'Vale per una lezione entro il ' + dataLettere(r.valido_fino);
+    $('l-cod').onclick = function(){
+      var fatto = function(){ $('l-copiato').textContent = 'Codice copiato'; setTimeout(function(){ $('l-copiato').textContent = ''; }, 2500); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(codice).then(fatto, function(){ $('l-copiato').textContent = 'Copia non riuscita: scrivilo a mano.'; });
+      } else {
+        $('l-copiato').textContent = 'Copia non riuscita: scrivilo a mano.';
+      }
+    };
+    document.title = 'Buono regalo per ' + (r.per_nome || '') + ' · Prima Lezione Adulti · Accademia RCC';
+
+    try{
+      var qr = window.qrcode(0, 'M');
+      qr.addData(linkPrenota);
+      qr.make();
+      $('c-qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    }catch(e){ console.warn('QR non disegnato', e); $('c-qr').style.display = 'none'; }
+
+    $('carico').classList.add('nascosto');
+    $('ok').classList.remove('nascosto');
+    var rifai = function(){ adattaTutto(); };
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(rifai); else setTimeout(rifai, 300);
+    rifai();
+    window.addEventListener('resize', rifai);
+    window.addEventListener('beforeprint', rifai);
+    window.addEventListener('afterprint', rifai);
+  }
+
+  $('btn-stampa').onclick = function(){ window.print(); };
+
+  var codice = (new URLSearchParams(location.search).get('c') || '').trim();
+  if(!codice){ mostraKo({ motivo: 'non_trovato' }); return; }
+  fetch(WORKER_URL + '/buono-verifica?codice=' + encodeURIComponent(codice))
+    .then(function(res){ return res.json().catch(function(){ return { ok:false, motivo:'errore' }; }); })
+    .then(function(r){ if(r && r.ok && r.codice) disegna(r); else mostraKo(r); })
+    .catch(function(e){ console.error('buono-verifica', e); mostraKo({ motivo: 'errore' }); });
+})();
+</script>
+</body>
+</html>
