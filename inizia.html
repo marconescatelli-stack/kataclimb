@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- KC-BUILD: inizia v23 · 2026-11-30 · buono regalo (decisioni Marco 30 nov, stripe-worker v3.103, DB buoni_regalo). Sotto il calendario "Hai un buono regalo?" apre il campo codice con "Usa il buono"; con ?buono=<codice> nell'indirizzo il codice si verifica da solo all'apertura (GET /buono-verifica). Codice valido = MODALITA' BUONO: fascia in alto "🎁 Buono regalo per <nome> · vale per una lezione entro <data>" con "togli il buono"; le date dopo valido_fino restano in lista spente con "Oltre la validità del buono"; niente selettore del numero di persone (una persona sola); nome e cognome gia' scritti dal buono (modificabili), email e telefono da inserire, Termini come sempre; niente prezzo, bottone "Prenota con il buono" e sotto "Lezione già pagata con il buono regalo."; nella nota di disdetta tolta la frase sui 25 € non rimborsabili. Invio a POST /buono-riscatta dopo gli stessi controlli di oggi (motivoNonPrenotabile prima del fetch) piu' la data entro la validita'; esito ok = conferma nella pagina "Prenotato. <data> · <ora> · con <istruttore>. Ti abbiamo mandato la conferma a <email>." SENZA evento Purchase. Ogni motivo del Worker (non_trovato, usato, scaduto, annullato, oltre_scadenza, lezione_piena, gia_prenotato, altri) ha la sua frase, con il link WhatsApp dove serve ("scrivici su WhatsApp", stesso link della pagina); testi qui e non in kc-avvisi.js, che non cambia (niente bump di ?v=). La validita' arriva dal Worker, mai scritta qui. SENZA BUONO LA PAGINA E' LA v22: stessi rami di checkout, stesso payload, stesso tracking; renderOccorrenze, motivoNonPrenotabile e i due rami di pagamento non sono toccati, si aggiunge solo un ramo in testa al submit attivo solo col buono. CUMULA v22. -->
 <!-- KC-BUILD: inizia v22 · 2026-10-09 · AUDIT GIRO 2, DICITURA ENTITA': "La tua prima lezione di KataClimb" -> "La tua prima lezione col metodo KataClimb, in Accademia RCC" nel titolo dell'hero, nella meta description e in og:title/twitter:title (che mantengono "· 25 €"). Nient'altro. CUMULA inizia v21 · 2026-09-21 · DATA PASSATA: VIA TUTTE LE CARD DI IERI, NON UNA SOLA (rilievo R6 della code review del branch claude/finestre-e-porting-avvisi, vale identico qui perche' allineaCard e' lo stesso codice). Il caso che genera 'passata' e' la pagina rimasta aperta oltre la mezzanotte: in quel momento sono stantie TUTTE le card del giorno prima, non solo quella su cui si e' cliccato. Con card.remove() se ne toglieva una, si chiudeva il modale, se ne apriva un'altra dello stesso giorno e si sbatteva contro lo stesso stop: esattamente il whack-a-mole che allineaCard era nata per evitare sul taglio. Ora togliCardPassate() rimuove ogni card con data-data-lezione minore di oggi. Il ramo 'taglio' resta invariato: li' la card negata e' una sola e si spegne col motivo, non sparisce. Nessuna altra riga toccata: payload, endpoint, tracking e posizione delle guardie prima del fetch restano identici. CUMULA v20 · 2026-09-21 · GUARDIE AL PAGAMENTO (due difetti trovati dalla code review della PR #13, live qui dal 18 set). (A) NESSUN RICONTROLLO AL CHECKOUT: il taglio delle 4 ore era valutato solo quando la griglia veniva disegnata, cioe' una volta sola all'avvio. Pagina aperta a mezzogiorno, slot delle 20:00 scelto, pagamento alle 19:30: partiva un checkout vero per una lezione che iniziava fra mezz'ora. (B) DATA PASSATA: pagina lasciata aperta oltre la mezzanotte, la lezione di ieri restava cliccabile e pagabile. Rimedio, portato da sumisura v13: CUTOFF_OGGI_MIN passa a costante di modulo (era dentro il blocco occorrenze) e i DUE rami di checkout, singolo e submitGruppo, chiamano motivoNonPrenotabile(modalCtx) PRIMA del fetch — sono return anticipati, il motivo va in #modal-error che e' nel modale aperto e quindi visibile in quel momento. Il contesto del modale porta ora anche ora_inizio (data-ora-inizio sul bottone SCEGLI): serve SOLO al controllo, NON entra nel payload al Worker, che resta identico byte per byte, come endpoint e tracking. Testi: cutoff_oggi dal registro per il taglio (ore lette da CUTOFF_OGGI_MIN/60, mai scritte a mano), frase propria per la data passata; kc-avvisi.js NON toccato, nessun bump di ?v=. + BANNER PAUSA AGOSTO legato alla pausa vera: la condizione era solo 'esistono date dal 1 set in poi', vera per qualsiasi data futura, quindi 'Ad agosto l'Accademia e' in pausa' restava acceso tutto l'anno. Ora si aggiunge isoDate(new Date()) <= CHIUSURA_AL: una riga. + DOPO CODE REVIEW: (a) il motivo nel modale non passa piu' da showError, che scrive con textContent e lasciava la via d'uscita WhatsApp di cutoff_oggi come testo morto: ora mostraStop() passa da kcAvvisi.mostra, che il link lo costruisce (CSS .kc-avviso-wa gia' presente). (b) allineaCard() spegne nella griglia la card appena rifiutata — badge CHIUSO, SCEGLI disabilitato, riga del motivo sotto; se la data e' passata la card sparisce. Senza, la griglia disegnata una volta sola all'avvio continuava a mostrarla DISPONIBILE e chi aveva appena letto 'scegli un'altra data' ci sbatteva di nuovo contro. (c) portata da sumisura v13 anche la GUARDIA SUL RANGE VUOTO: se una chiusura copre tutta la finestra (i giorni chiusi la consumano senza proporsi) calcolaRange() torna [], range[0].iso andava in TypeError e si finiva nel box rosso d'errore tecnico invece del messaggio neutro. + FINESTRA 14 GIORNI DI REGOLA (decisione Marco 21 set): la riga const finestra = (isoDate(oggi) <= '2026-09-15') ? 14 : 7 diventa const finestra = 14, senza data di scadenza — il 16 settembre la finestra sarebbe tornata a 7 da sola. Il numero sta SOLO in quella costante: il titolo del calendario non e' piu' una scelta fra due frasi scritte a mano ma si costruisce da li' (`Prossimi ${finestra} giorni.`, con lo stesso valore scritto anche nell'<h2 id="cal-titolo"> come ripiego, visto che il modulo e' deferred), e la riga B3 sotto il calendario legge gia' finestraGiorni. Ripuliti due commenti che descrivevano il comportamento con numeri vecchi: 'raccoglie 7 giorni-finestra' (era 7 anche quando la finestra era 14) e 'Tetto di sicurezza: 60 iterazioni' (il codice dice 90). Oggi continua a NON consumare la finestra: entra fuori dal ciclo. Col 21 set l'ultima data proposta e' lunedi' 5 ottobre. inizia-dopo resta a 21 giorni. NON toccati: prezzi, query, conteggi, tracking, altri testi. CUMULA v19 · 2026-09-18 · CENSIMENTO AVVISI, BLOCCO B (una cosa negata si mostra SPENTA con il motivo, mai nascosta): (B2) sotto il badge ESAURITO compare la frase del registro 'Esaurito. Scegli un'altra data.'; (B3) sotto il calendario una riga dice perche' le date finiscono li', con i giorni letti dalla finestra che calcolaRange usa davvero, mai riscritti a mano. Nuove regole CSS .slot-nota / .regola-finestra / .btn-choose:disabled (13px, colore leggibile, mai grigio chiaro sui dati operativi) e .slot-card a flex-wrap per far stare la riga del motivo sotto la card. Tutto dietro if(window.kcAvvisi): senza registro la pagina si comporta come prima. NON toccati conteggi, checkout, tracking, query. (B1) lo slot di OGGI oltre il taglio delle 4 ore non sparisce piu' dal calendario: resta in lista spento, badge CHIUSO, bottone disabilitato e sotto la frase cutoff_oggi con le ore lette da CUTOFF_OGGI_MIN. Gli slot gia' iniziati restano nascosti: non c'e' piu' niente da dire. CUMULA v18 · 2026-09-18 · REGISTRO AVVISI v2 (Censimento Avvisi v0.2, blocco A): kc-avvisi.js passa a v2 con i testi ratificati per agenda, landing, minori, kata e pagine di servizio, il compilatore di segnaposto testo(codice, valori) e daErroreRpc(), che raccoglie in un punto solo la catena di traduzione dei RAISE di prenota_corso / disdici_corso. Qui cambia SOLO il numero di versione del tag, da ?v=1 a ?v=2: obbligatorio perche' sw.js serve i .js cache-first e senza questo i telefoni gia' passati di qui continuerebbero a eseguire il registro vecchio. Nessuna altra riga di questa pagina e' toccata. CUMULA v17 · 2026-09-18 · REGISTRO UNICO DEGLI AVVISI (kc-avvisi v1, punti B5b e A14 del Censimento Avvisi): nuovo file di radice kc-avvisi.js agganciato con un tag script src="/kc-avvisi.js?v=2" prima dello script principale — il ?v= e' OBBLIGATORIO perche' sw.js serve i .js cache-first e va alzato a ogni modifica del registro. I tre rami che parlano col Worker (checkout SINGOLO, checkout GRUPPO, INVIO RICHIESTA) non leggono piu' da soli errBody/data: passano da kcAvvisi.daRisposta / daEccezione e scrivono con kcAvvisi.mostra, cosi' i codici tecnici (stripe_session_failed, rpc_gruppo_failed, gruppo_non_creato, price_id ... non configurato, 500 a corpo vuoto) diventano una frase con la via d'uscita WhatsApp e l'errore vero resta in console per noi. Anche la sessione Stripe senza url passa da errore_pagamento_nostro invece del vecchio 'URL pagamento non ricevuto'. TENUTA: ogni aggancio e' dietro if(window.kcAvvisi), se il file non si carica la pagina si comporta ESATTAMENTE come prima. Aggiunte solo le due regole CSS .kc-avviso-wa (riga WhatsApp, eredita i 13px e il colore del box errore). NON toccati: validazioni del modulo, calcolaRange, checkout, tracking, Worker, DB. CUMULA v16 · 2026-09-18 · ERRORE 409 LEGGIBILE (difetto B4 del Censimento Avvisi): la gestione errore leggeva solo errBody.error, quindi chi riprovava a prenotare la stessa lezione vedeva la parola tecnica nuda 'gia_prenotato'. Ora legge errBody.message (la frase umana che il Worker gia' manda) con fallback su errBody.error. Allineati entrambi i rami che avevano il difetto: checkout SINGOLO e 'Invio richiesta' (form-info). Nessun testo nuovo, nessuna logica toccata: due righe in tutto. Il ramo GRUPPO era gia' corretto in partenza, come inizia-minori e inizia-famiglia. RESTA APERTO B5b: i codici che il Worker manda senza campo message (price_id non configurato, stripe_session_failed, rpc_gruppo_failed, gruppo_non_creato) arrivano ancora nudi e vanno tradotti dal registro avvisi. CUMULA v15 · 2026-09-18 · OGGI PRENOTABILE: calcolaRange propone anche il giorno corrente (non consuma la finestra), con taglio a 4 ore dall'inizio dello slot (CUTOFF_OGGI_MIN=240). Prima il calendario partiva da domani e chi voleva venire la sera stessa non vedeva lo slot. NIENT'ALTRO toccato. CUMULA v14 · 2026-09-07 · RIMANDO FACOLTATIVO AL CORSO SENIOR nel modale di prenotazione: prima riga del blocco .grp-privata, accanto ai rimandi minori e lezione privata. E una informazione, NON una deviazione del flusso: prezzo, date, slot e regole della Prima Lezione restano identici agli adulti, nessuna logica toccata. Il link porta alla pagina del Corso Senior KataClimb sul sito Accademia (target _blank). CUMULA v13 · 2026-09-03 · LUNEDI SOLO 7 SETTEMBRE: lo slot Prima Lezione Adulti del lunedi 20:00 vale SOLO per lun 7 set (dal 14 quello slot diventa Corso Open KataClimb) — il calendario esclude le occorrenze del lunedi con data > 2026-09-07 (condizione hardcoded nel blocco occorrenze, stesso pattern della pausa estiva; diventa inerte dopo l'archiviazione DB dello slot, da rimuovere in un bump futuro). NIENT'ALTRO toccato. CUMULA v12 · 2026-08-31 · FIX CONTEGGI RLS PRE-CAMPAGNA (migration rpc_conteggi_prima_lezione_pubblici live): caricaConteggi leggeva prenotazioni_prima_lezione direttamente da anon ma RLS torna 0 righe, quindi ogni data risultava SEMPRE DISPONIBILE anche a slot pieno (badge ESAURITO mai scattato, rischio pagamento 25 euro senza prenotazione, alert doppione al webhook come unica rete). Ora RPC aggregata pubblica conteggi_prima_lezione(p_dal,p_al) — solo slot_id/data/occupati, zero dati personali — stati allineati al trigger enforce_slot_capacity (fix concorrenza in pari data: FOR UPDATE + esclusione cancellate/scadute + UNIQUE parziale per riprenotare dopo cancellazione). NIENT'ALTRO toccato. CUMULA v11 · 2026-08-07 · FINESTRA ESTESA A 2 SETTIMANE FINO AL 15 SET: calcolaRange raccoglie 14 giorni-finestra + titolo calendario dinamico ('Due settimane di date utili' / 'Prossimi 7 giorni') se oggi <= 2026-09-15, poi torna DA SOLO a 7 (nessun secondo deploy necessario). Tetto iterazioni 60->90 per sicurezza col salto di agosto. NIENT'ALTRO toccato: checkout gruppo 1-6, tracking, giorni_chiusi invariati. CUMULA v10 · 2026-08-03 · SCHEDE KATA 01/02/03 riscritte dai testi ORIGINALI di Marco (le precedenti erano copy inventato — "imbrago, nodi" / "spinta dalle gambe" fuori linguaggio KataClimb, vedi Brief Bonifica Lista Kata). Stesso copy già live su sumisura.html v7. Campagna Meta ferma al momento della modifica. NIENT'ALTRO toccato: finestra 7gg, checkout, tracking invariati. CUMULA v9 · 2026-07-20 · PAUSA AGOSTO: calendario salta 1–31 ago e aggancia settembre (calcolaRange avanza a finestra piena, la pausa non consuma i giorni) + banner riapertura 1° settembre; messaggio vuoto reso neutro. CUMULA v8 · 2026-07-14 · MINORI->PAGINA DEDICATA: il blocco 'privata/minori -> WhatsApp' ora manda i 6-17 anni a /inizia-minori.html (WhatsApp resta solo per la privata). CUMULA v7 · 2026-07-13 · FASCIA ADULTI: la query slot filtra .eq('fascia','adulti') — gli slot Prima Lezione minori (bambini/ragazzi, cantiere inizia-minori) NON devono comparire qui a 25€. CUMULA v6 · 2026-06-25 · CONSENT->checkout: i fetch /create-checkout-session (singolo+gruppo) inviano consent ('yes' se kc_consent=granted, altrimenti 'no') -> stripe-worker v3.62 salta il Purchase CAPI se consent='no' (GDPR). Ripartito dal live con la logica giorni_chiusi (festivita') INTATTA. CUMULA v5 · 2026-06-17 · FIX getUTM(): intestazione funzione persa nel refactor v4 -> return orfano -> SyntaxError -> script intero morto -> spinner date infinito. Ripristinato 'function getUTM(){ const p = new URLSearchParams(window.location.search); ...}'. CUMULA v4 · 2026-06-16 · GRUPPO 1-6 persone: selettore "Quante persone?" + blocchi profilo per partecipante + bottone N×25€ + privata/minori→WhatsApp. Invia partecipanti[] al Worker se 2+; singolo (1 persona) INVARIATO. · v3 2026-06-13 · Link "← Torna" SOLO per navigazione interna (referrer kataclimb.com, no fbclid/utm): il funnel ads resta sigillato, chi arriva dal calendario/portale ha la via del ritorno. · form-info allineato a kc-lead v1.1+ / RPC v2: event_id condiviso + fbp/fbc/consent per dedup CAPI server-side (no doppio conteggio Lead). form-prenota/checkout/video INVARIATI. -->
 <html lang="it">
 <head>
@@ -386,6 +387,28 @@ body{
   border-radius:50%; animation:spin .8s linear infinite;
 }
 
+/* v23 — buono regalo */
+.buono-fascia{display:none;position:sticky;top:0;z-index:50;background:#fff;border-bottom:3px solid #9b1313;padding:10px 16px;font-size:15px;line-height:1.4}
+.buono-fascia.show{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.buono-fascia b{font-weight:800}
+.buono-fascia button{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:var(--r);padding:7px 12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.buono-box{margin:22px auto 0;max-width:460px;text-align:center}
+.buono-apri{background:none;border:none;font-family:inherit;font-size:15px;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
+.buono-form{display:none;margin-top:10px;gap:8px;flex-wrap:wrap;justify-content:center}
+.buono-form.show{display:flex}
+.buono-form input{flex:1;min-width:180px;border:2px solid var(--border2);border-radius:var(--r);padding:11px 13px;font-family:inherit;font-size:16px;text-transform:uppercase;letter-spacing:.04em}
+.buono-form input:focus{outline:none;border-color:var(--ink)}
+.buono-form button{background:var(--ink);color:#fff;border:none;border-radius:var(--r);padding:11px 18px;font-family:inherit;font-size:14px;font-weight:900;cursor:pointer}
+.buono-form button:disabled{background:#525252;cursor:not-allowed}
+.buono-err{display:none;margin-top:10px;padding:10px 12px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:var(--r);font-size:14px;color:#991B1B;text-align:left}
+.buono-err.show{display:block}
+.buono-riga{display:none;font-size:13px;color:var(--ink2);text-align:right;margin-top:8px;font-weight:600}
+body.con-buono .buono-riga{display:block}
+body.con-buono .grp-pick{display:none}
+body.con-buono .cancel-note .solo-pagato{display:none}
+.cancel-note .solo-buono{display:none}
+body.con-buono .cancel-note .solo-buono{display:inline}
+
 @media(min-width:768px){
   body{font-size:17px}
   .hero{padding:48px 32px 56px}
@@ -475,6 +498,11 @@ body{
   }catch(e){}
 })();
 </script>
+
+<div id="buono-fascia" class="buono-fascia" role="status">
+  <span id="buono-fascia-testo"></span>
+  <button type="button" id="btn-togli-buono">togli il buono</button>
+</div>
 
 <div id="cancel-banner" class="cancel-banner">
   Hai annullato il pagamento. Puoi riprovare quando vuoi scegliendo una data qui sotto.
@@ -570,6 +598,14 @@ body{
     <div class="empty"><span class="loader"></span>Carico le date disponibili…</div>
   </div>
   <div id="regola-finestra" class="regola-finestra"></div>
+  <div id="buono-box" class="buono-box">
+    <button type="button" class="buono-apri" id="btn-apri-buono">🎁 Hai un buono regalo?</button>
+    <form id="buono-form" class="buono-form" novalidate>
+      <input id="buono-codice" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KC-XXXX-XXXX" aria-label="Codice del buono regalo" maxlength="40">
+      <button type="submit" id="btn-usa-buono">Usa il buono</button>
+    </form>
+    <div id="buono-err" class="buono-err" role="alert"></div>
+  </div>
 </section>
 
 <section class="gallery">
@@ -677,7 +713,7 @@ body{
       <div class="cancel-note">
         Devi disdire o spostare la lezione? Scrivici su WhatsApp al
         <a href="https://wa.me/393318743953" target="_blank" rel="noopener">+39 331 874 3953</a>
-        almeno 8 ore prima. Sotto le 8 ore o in caso di assenza, i 25€ non sono rimborsabili.
+        almeno 8 ore prima.<span class="solo-pagato"> Sotto le 8 ore o in caso di assenza, i 25€ non sono rimborsabili.</span><span class="solo-buono"> Se non avvisi almeno 8 ore prima o non ti presenti, la lezione del buono è persa.</span>
       </div>
 
       <div class="modal-error" id="modal-error"></div>
@@ -686,6 +722,7 @@ body{
         <button type="button" class="btn-close-modal" id="btn-modal-close">Annulla</button>
         <button type="submit" class="btn-pay" id="btn-pay">Paga e prenota · 25€</button>
       </div>
+      <div class="buono-riga">Lezione già pagata con il buono regalo.</div>
     </form>
   </div>
 </div>
@@ -1094,6 +1131,7 @@ body{
 
   function aggiornaBottone(){
     const btn = document.getElementById('btn-pay');
+    if(buono){ btn.textContent = 'Prenota con il buono'; return; }   // v23: niente prezzo col buono
     const tot = nPersone * 25;
     btn.textContent = nPersone === 1
       ? 'Paga e prenota · 25€'
@@ -1113,8 +1151,9 @@ body{
     document.getElementById('modal-slot-summary').innerHTML =
       `<strong>${ctx.label}</strong>Prima Lezione · 25€`;
     document.getElementById('modal-error').classList.remove('show');
+    if(buono) preparaModalBuono(ctx);   // v23
     document.getElementById('modal').classList.add('show');
-    setTimeout(() => document.getElementById('f-nome').focus(), 100);
+    setTimeout(() => document.getElementById(buono ? 'f-email' : 'f-nome').focus(), 100);
   }
   function chiudiModal(){
     document.getElementById('modal').classList.remove('show');
@@ -1140,6 +1179,12 @@ body{
   document.getElementById('form-prenota').addEventListener('submit', async (e) => {
     e.preventDefault();
     if(!modalCtx) return;
+
+    // ===== v23 RAMO BUONO REGALO — attivo solo con un buono verificato; senza, si prosegue come v22 =====
+    if(buono){
+      await submitBuono();
+      return;
+    }
 
     // ===== RAMO GRUPPO (2+ persone) — il singolo resta sotto, invariato =====
     if(nPersone >= 2){
@@ -1425,9 +1470,239 @@ body{
     }
   });
 
+  // ═════════════════════════════════════════════════════════════════════
+  // v23 — BUONO REGALO PRIMA LEZIONE ADULTI (stripe-worker v3.103)
+  // Tutto qui sotto si attiva solo quando un codice e' stato verificato dal Worker.
+  // La validita' arriva da /buono-verifica: mai scritta in questa pagina.
+  // ═════════════════════════════════════════════════════════════════════
+  let buono = null;     // { codice, per_nome, per_cognome, da_nome, valido_fino, valido_fino_label }
+  let griglia = null;   // { occorrenze, counts } dell'ultimo disegno del calendario
+
+  function buonoDataLettere(iso){
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? `${+m[3]} ${MESI_LUNGHI[+m[2]-1]} ${m[1]}` : '';
+  }
+
+  // Una frase per ogni motivo del Worker: dice il problema e cosa fare.
+  function buonoAvviso(motivo, validoFino){
+    const d = buonoDataLettere(validoFino || (buono && buono.valido_fino));
+    switch(motivo){
+      case 'non_trovato':    return { whatsapp:true,  testo:'Questo codice non risulta. Controlla di averlo scritto come sul buono, per esempio KC-7HQM-2XRD. Se è giusto, scrivici su WhatsApp.' };
+      case 'usato':          return { whatsapp:true,  testo:'Con questo buono è già stata prenotata una lezione. Se non l\'hai prenotata tu, scrivici su WhatsApp.' };
+      case 'scaduto':        return { whatsapp:true,  testo: d ? `Questo buono valeva fino al ${d}. Scrivici su WhatsApp: vediamo insieme come usarlo.`
+                                                              : 'Questo buono è scaduto. Scrivici su WhatsApp: vediamo insieme come usarlo.' };
+      case 'annullato':      return { whatsapp:true,  testo:'Questo buono è stato annullato. Scrivici su WhatsApp.' };
+      case 'oltre_scadenza': return { whatsapp:false, testo: d ? `Il buono vale per le lezioni entro il ${d}: scegli un giorno entro quella data.`
+                                                              : 'Il buono non vale per questa data: scegli un giorno più vicino.' };
+      case 'lezione_piena':  return { whatsapp:false, testo:'Questa lezione si è appena riempita. Scegli un altro giorno: il tuo buono è ancora valido.' };
+      case 'gia_prenotato':  return { whatsapp:true,  testo:'Risulti già prenotato per questo giorno. Il tuo buono è ancora valido: scegli un altro giorno o scrivici su WhatsApp.' };
+      default:               return { whatsapp:true,  testo:'La prenotazione non è riuscita e il tuo buono è ancora valido. Riprova tra un minuto o scrivici su WhatsApp.' };
+    }
+  }
+  function mostraAvvisoIn(el, avviso){
+    el.innerHTML = '';
+    if(window.kcAvvisi) window.kcAvvisi.mostra(el, avviso);
+    else el.textContent = avviso.testo;
+    el.classList.add('show');
+  }
+
+  function mostraErroreBuono(avviso){
+    document.getElementById('buono-form').classList.add('show');
+    mostraAvvisoIn(document.getElementById('buono-err'), avviso);
+  }
+
+  async function verificaBuono(codice){
+    const btn = document.getElementById('btn-usa-buono');
+    const err = document.getElementById('buono-err');
+    err.classList.remove('show');
+    btn.disabled = true;
+    btn.textContent = 'Controllo…';
+    try{
+      const res = await fetch(`${WORKER_URL}/buono-verifica?codice=${encodeURIComponent(codice)}`);
+      const r = await res.json().catch(() => ({}));
+      if(r && r.ok && r.codice){ attivaBuono(r); return; }
+      mostraErroreBuono(buonoAvviso(r && r.motivo, r && r.valido_fino));
+    }catch(e){
+      console.error('buono-verifica:', e);
+      mostraErroreBuono({ whatsapp:true, testo:'Non riusciamo a controllare il buono in questo momento. Riprova tra un minuto o scrivici su WhatsApp.' });
+    }finally{
+      btn.disabled = false;
+      btn.textContent = 'Usa il buono';
+    }
+  }
+
+  function attivaBuono(r){
+    buono = r;
+    document.body.classList.add('con-buono');
+    document.getElementById('buono-fascia-testo').innerHTML = '';
+    const t = document.getElementById('buono-fascia-testo');
+    t.append('🎁 ');
+    const b = document.createElement('b'); b.textContent = `Buono regalo per ${r.per_nome || ''}`.trim(); t.append(b);
+    t.append(` · vale per una lezione entro ${r.valido_fino_label || buonoDataLettere(r.valido_fino)}`);
+    document.getElementById('buono-fascia').classList.add('show');
+    document.getElementById('buono-box').style.display = 'none';
+    nPersone = 1;
+    document.querySelectorAll('.grp-chip').forEach(c => c.classList.toggle('on', c.dataset.n === '1'));
+    renderPartecipanti();
+    applicaBuonoAllaGriglia();
+    const picker = document.querySelector('.picker');
+    if(picker) picker.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function togliBuono(){
+    buono = null;
+    document.body.classList.remove('con-buono');
+    document.getElementById('buono-fascia').classList.remove('show');
+    document.getElementById('buono-box').style.display = '';
+    document.getElementById('buono-form').classList.remove('show');
+    document.getElementById('buono-err').classList.remove('show');
+    document.getElementById('buono-codice').value = '';
+    try{
+      const u = new URL(location.href);
+      if(u.searchParams.has('buono')){ u.searchParams.delete('buono'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
+    }catch(e){}
+    if(document.getElementById('modal').classList.contains('show')) chiudiModal();
+    aggiornaBottone();
+    if(griglia) renderOccorrenze(griglia.occorrenze, griglia.counts);   // la griglia torna quella della v22
+  }
+
+  // Le date oltre la validita' restano in lista, spente, con il motivo.
+  function applicaBuonoAllaGriglia(){
+    if(!buono || !buono.valido_fino) return;
+    document.querySelectorAll('.btn-choose[data-data-lezione]').forEach(btn => {
+      if(btn.dataset.dataLezione <= buono.valido_fino) return;
+      const card = btn.closest('.slot-card');
+      if(!card || card.classList.contains('oltre-buono')) return;
+      card.classList.add('full', 'oltre-buono');
+      btn.disabled = true;
+      const badge = card.querySelector('.slot-badge');
+      if(badge){ badge.className = 'slot-badge full'; badge.textContent = 'OLTRE IL BUONO'; }
+      const nota = document.createElement('div');
+      nota.className = 'slot-nota';
+      nota.textContent = 'Oltre la validità del buono.';
+      card.appendChild(nota);
+    });
+  }
+
+  function preparaModalBuono(ctx){
+    document.getElementById('modal-slot-summary').innerHTML = '';
+    const s = document.createElement('strong'); s.textContent = ctx.label;
+    document.getElementById('modal-slot-summary').append(s, 'Prima Lezione Adulti · con il buono regalo');
+    const n = document.getElementById('f-nome'), c = document.getElementById('f-cognome');
+    if(!n.value) n.value = buono.per_nome || '';
+    if(!c.value) c.value = buono.per_cognome || '';
+    aggiornaBottone();
+  }
+
+  async function submitBuono(){
+    const nome     = document.getElementById('f-nome').value.trim();
+    const cognome  = document.getElementById('f-cognome').value.trim();
+    const email    = document.getElementById('f-email').value.trim();
+    const telefono = document.getElementById('f-telefono').value.trim();
+    const terms    = document.getElementById('f-terms').checked;
+
+    if(!nome || !cognome){ showError('Inserisci nome e cognome.'); return; }
+    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showError('Inserisci una email valida.'); return; }
+    if(!telefono || telefono.length < 6){ showError('Inserisci un numero di telefono valido.'); return; }
+    if(!terms){ showError('Devi accettare i Termini della Prima Lezione.'); return; }
+
+    const stop = motivoNonPrenotabile(modalCtx);   // gli stessi controlli di oggi, prima del POST
+    if(stop){ mostraStop(stop.avviso); allineaCard(modalCtx, stop.motivo); return; }
+    if(buono.valido_fino && modalCtx.data_lezione > buono.valido_fino){
+      mostraAvvisoIn(document.getElementById('modal-error'), buonoAvviso('oltre_scadenza'));
+      return;
+    }
+
+    const btn = document.getElementById('btn-pay');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="field-spinner"></span> Prenoto…';
+    document.getElementById('modal-error').classList.remove('show');
+
+    try{
+      const res = await fetch(`${WORKER_URL}/buono-riscatta`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({
+          codice:       buono.codice,
+          slot_id:      modalCtx.slot_id,
+          data_lezione: modalCtx.data_lezione,
+          nome, cognome, email, telefono,
+          accept_terms: true,
+          consent:      (localStorage.getItem('kc_consent') === 'granted' ? 'yes' : 'no'),
+        }),
+      });
+      const r = await res.json().catch(() => ({}));
+      if(!res.ok || !r.ok){
+        const motivo = r.motivo || (res.status === 409 ? r.error : null);
+        if(res.status === 400 && r.error && !r.motivo){
+          // controlli del modulo dal Worker: frase gia' leggibile
+          mostraAvvisoIn(document.getElementById('modal-error'),
+            window.kcAvvisi ? window.kcAvvisi.daRisposta(res.status, r) : { testo:r.error, whatsapp:false });
+        } else {
+          mostraAvvisoIn(document.getElementById('modal-error'), buonoAvviso(motivo, r.valido_fino));
+        }
+        if(motivo === 'lezione_piena'){
+          const b = document.querySelector(`.btn-choose[data-slot-id="${modalCtx.slot_id}"][data-data-lezione="${modalCtx.data_lezione}"]`);
+          const card = b && b.closest('.slot-card');
+          if(card){ card.classList.add('full'); b.disabled = true; const bg = card.querySelector('.slot-badge'); if(bg){ bg.className = 'slot-badge full'; bg.textContent = 'ESAURITO'; } }
+        }
+        btn.disabled = false;
+        aggiornaBottone();
+        return;
+      }
+      // Prenotato: conferma nella pagina. Nessun evento Purchase (contato al pagamento del buono).
+      const quando = [r.data_label || modalCtx.label, r.ora_label].filter(Boolean).join(' · ');
+      const box = document.querySelector('#modal .modal');
+      box.innerHTML =
+        '<h3>Prenotato. <span class="accent">Ci vediamo in parete</span>.</h3>' +
+        '<div class="slot-summary"><strong></strong><span id="ok-riga"></span></div>' +
+        '<p id="ok-mail" style="font-size:15px;line-height:1.5;margin:0 0 8px"></p>' +
+        '<p style="font-size:14px;line-height:1.5;color:var(--ink2);margin:0 0 8px">Lezione già pagata con il buono regalo. Porta vestiti comodi e calzini: scarpette e materiale li forniamo noi.</p>' +
+        '<div class="modal-actions"><button type="button" class="btn-pay" id="btn-ok-chiudi">Chiudi</button></div>';
+      box.querySelector('.slot-summary strong').textContent = quando + (r.istruttore ? ` · con ${r.istruttore}` : '');
+      box.querySelector('#ok-riga').textContent = 'Prima Lezione Adulti · Accademia RCC';
+      box.querySelector('#ok-mail').textContent = r.avviso
+        ? `Sei in agenda. Se la mail di conferma non arriva a ${email} entro qualche minuto, scrivici su WhatsApp al +39 331 874 3953.`
+        : `Ti abbiamo mandato la conferma a ${email}.`;
+      // il modulo non c'e' piu': un tocco fuori dalla finestra non deve passare da chiudiModal
+      const bg = document.getElementById('modal');
+      const bgNuovo = bg.cloneNode(true);
+      bg.replaceWith(bgNuovo);
+      const vai = () => { location.href = '/inizia.html'; };
+      bgNuovo.addEventListener('click', (ev) => { if(ev.target === bgNuovo) vai(); });
+      document.getElementById('btn-ok-chiudi').onclick = vai;
+      buono = null;
+    }catch(err){
+      console.error('buono-riscatta:', err);
+      mostraAvvisoIn(document.getElementById('modal-error'), buonoAvviso('errore'));
+      btn.disabled = false;
+      aggiornaBottone();
+    }
+  }
+
+  function avviaBuono(){
+    document.getElementById('btn-apri-buono').onclick = () => {
+      document.getElementById('buono-form').classList.add('show');
+      document.getElementById('buono-codice').focus();
+    };
+    document.getElementById('buono-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const c = document.getElementById('buono-codice').value.trim();
+      if(!c){ mostraErroreBuono({ whatsapp:false, testo:'Scrivi il codice che trovi sul buono, per esempio KC-7HQM-2XRD.' }); return; }
+      verificaBuono(c);
+    });
+    document.getElementById('btn-togli-buono').onclick = togliBuono;
+    const daIndirizzo = (new URLSearchParams(location.search).get('buono') || '').trim();
+    if(daIndirizzo){
+      document.getElementById('buono-codice').value = daIndirizzo;
+      verificaBuono(daIndirizzo);
+    }
+  }
+
   async function init(){
     caricaVideo();
     maybeShowCancelBanner();
+    avviaBuono();   // v23: ?buono=<codice> si verifica da solo
 
     try {
       await caricaGiorniChiusi();
@@ -1491,6 +1766,8 @@ body{
       const counts = await caricaConteggi(slotIds, dal, al);
 
       renderOccorrenze(occorrenze, counts);
+      griglia = { occorrenze, counts };   // v23: per ridisegnarla quando si toglie il buono
+      applicaBuonoAllaGriglia();
 
       // kc-avvisi v2 — B3: perche' il calendario finisce li'.
       if(window.kcAvvisi && finestraGiorni){
