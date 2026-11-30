@@ -48,13 +48,7 @@ $f$;
 REVOKE ALL ON FUNCTION public.persone_di_interesse() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.persone_di_interesse() TO authenticated;
 
--- Primo elenco, dalle note di Marco sulle schede (registro 7 ago 2026 + 19 nov).
-INSERT INTO public.persone_interesse (persona_id, attenzione, creato_da) VALUES
- ('f7fde33c-273f-4bd6-bd92-f88440f4522f', 'Corda solo con un monitor presente in sala. Senza monitor in sala, niente corda.', '27b04151-93a7-4ecc-824c-fe337cc631a6'),
- ('b2ba738f-8425-4189-8544-ede582f505f2', 'Su corda ha bisogno di assistenza. In sala è autonomo.', '27b04151-93a7-4ecc-824c-fe337cc631a6'),
- ('6c8f9865-04ca-42f0-b365-cff91a5efb63', 'Su corda ha bisogno di assistenza. In sala è autonoma.', '27b04151-93a7-4ecc-824c-fe337cc631a6'),
- ('67da0051-8a53-4d1b-9878-42f5ec664507', 'Meglio con un monitor vicino. Non è certificata per la corda.', '27b04151-93a7-4ecc-824c-fe337cc631a6'),
- ('9329d043-60d1-45f5-a424-85c539c105bd', 'Autonomo in sala. Non su corda.', '27b04151-93a7-4ecc-824c-fe337cc631a6'),
- ('8b57a389-7072-49c7-934d-a3b59b010c70', 'Non indipendente né in sala né su corda: va seguita.', '27b04151-93a7-4ecc-824c-fe337cc631a6'),
- ('a3eb832c-1206-4898-b437-d140d39984e0', 'Non indipendente né in sala né su corda: va seguito.', '27b04151-93a7-4ecc-824c-fe337cc631a6')
-ON CONFLICT DO NOTHING;
+-- Primo elenco: le righe con le persone e le note di attenzione NON stanno in questo file.
+-- Il repo è pubblico: i dati delle persone restano solo nel database (decisione di Marco, 30 nov 2026).
+-- L'elenco è stato caricato nel database il 30 nov 2026 (7 persone, dalle note di Marco del 19 nov).
+-- Per aggiungere o ritirare una persona si lavora dal database, mai da qui.
