@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- KC-BUILD: regala v1.2 · 2026-11-30 · IL BUONO IN PAGINA (Marco 30 nov: "faglielo vedere che buono gli mandiamo"): in cima la cartolina del buono, stessa grafica di buono.html (rossa di Natale dal 1 dic al 6 gen, blu il resto dell'anno), con scritto ESEMPIO; nome, "da" e messaggio si scrivono sulla cartolina mentre si compila. Solo aspetto, nessuna modifica alla logica. -->
+<!-- KC-BUILD: regala v1.1 · 2026-11-30 · CHIAREZZA (Marco 30 nov): in cima i tre passi di come funziona; passo 1 "A chi vuoi fare il regalo?" (parole di Marco), passo 2 "Tu che regali" con etichette "Il tuo…"; detto chiaro che il buono arriva a chi regala, che lo consegna lui. Nessuna modifica alla logica. -->
 <!-- KC-BUILD: regala v1 · 2026-11-30 · REGALA LA PRIMA LEZIONE ADULTI (decisioni Marco 30 nov, stripe-worker v3.103, DB buoni_regalo). Pagina senza login, noindex per ora (si toglie quando parte la promozione), fuori dalla sitemap. Tre passi, uno alla volta: (1) per chi è: nome, cognome, messaggio facoltativo fino a 200 caratteri con contatore, e la riga sui 18 anni con il rimando a WhatsApp per bambini e ragazzi; (2) i tuoi dati: nome, cognome, email, telefono ("Il buono arriva a questa email"); (3) riepilogo con "Come funziona" e la validità letta da GET /buono-info (mai scritta qui), bottone "Paga 25 € e ricevi il buono" → POST /create-checkout-session prodotto buono_prima_lezione → Stripe. Prima del redirect InitiateCheckout (Pixel, se c'è il consenso) e l'email e il nome di chi riceve in sessionStorage per la schermata finale. ?fatto=1: "Buono pagato. Te lo abbiamo mandato a …". ?cancelled=1: banner come inizia.html. /buono-info che non risponde: bottone spento e frase per riprovare. Uscire a metà con dati scritti: il browser chiede "Sei sicuro?". Errori del Worker mostrati con la loro frase, via kcAvvisi. Prezzo e data dal Worker. Nessuna scrittura sul DB. -->
 <html lang="it">
 <head>
@@ -11,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;700&family=Reenie+Beanie&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#0A0A0A; --ink2:#404040; --border:#E5E5E5; --border2:#D4D4D4; --bg2:#F4F4F5;
@@ -58,6 +61,10 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
 .come b.t{display:block;font-size:15px;margin-bottom:6px}
 .come ul{list-style:none;font-size:15px;line-height:1.6}
 .come li::before{content:"• "}
+.come ol{margin:0;padding-left:20px;font-size:15px;line-height:1.6}
+.come ol li::before{content:none}
+.come ol li{margin-bottom:4px}
+.aiuto{font-size:15px;color:var(--ink2);margin:-6px 0 14px;line-height:1.5}
 .errore-box{display:none;margin:0 0 12px;padding:10px 12px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:var(--r);font-size:14px;color:#991B1B;font-weight:500}
 .errore-box.show{display:block}
 .kc-avviso-wa{margin-top:6px}
@@ -69,6 +76,48 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
 .fatto h2{font-size:22px;font-weight:900;margin-bottom:10px}
 .fatto p{font-size:16px;margin-bottom:10px}
 .foot{margin-top:36px;text-align:center;font-size:13px;color:var(--ink2);line-height:1.6}
+/* ── la cartolina: 1568×735, tutto in cqw (1cqw = 15,68 px dell'originale) ── */
+.cartolina{position:relative;width:100%;aspect-ratio:1568/735;container-type:inline-size;overflow:hidden;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.18);color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cartolina.natale{background:#9b1313}
+.cartolina.regalo{background:#346db3}
+.c-foto{position:absolute;top:0;right:0;width:43%;height:100%;object-fit:cover;object-position:center top}
+/* altezze prese dalle due anteprime approvate (y in px dell'originale / 15,68) */
+.c-campo{position:absolute;top:0;left:0;width:57%;height:100%}
+.c-campo > div{position:absolute;left:2.5cqw;right:2.5cqw}
+.c-titolo{top:1.6cqw;font-family:'Anton',sans-serif;font-size:9.4cqw;line-height:1.15;letter-spacing:.01em;white-space:nowrap;text-transform:uppercase}
+.c-valido{top:13.0cqw;font-family:'Anton',sans-serif;font-size:2.45cqw;line-height:1.2;letter-spacing:.01em}
+.c-cosa{top:16.9cqw;font-size:1.8cqw;line-height:1.45;max-width:46cqw}
+.c-cosa b{font-weight:700}
+.c-nome{top:22.3cqw;font-family:'Reenie Beanie',cursive;font-size:6.8cqw;line-height:1.05;white-space:nowrap}
+.c-da{top:29.4cqw;font-size:1.3cqw;line-height:1.3}
+.c-msg{top:31.4cqw;font-size:1.2cqw;line-height:1.35;max-width:44cqw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;opacity:.95}
+/* Natale: tutto un po' più in basso, come nell'anteprima */
+.natale .c-valido{top:14.6cqw}
+.natale .c-cosa{top:18.5cqw}
+.natale .c-nome{top:24.0cqw}
+.natale .c-da{top:31.0cqw}
+.natale .c-msg{top:32.9cqw}
+.c-piede{position:absolute;left:2.45cqw;bottom:1.95cqw;display:flex;align-items:flex-end;gap:1.3cqw}
+.c-qr{width:8.4cqw;height:8.4cqw;background:#fff;border-radius:.55cqw;padding:.65cqw;flex-shrink:0}
+.c-qr svg{display:block;width:100%;height:100%}
+.c-cod-et{font-size:1.3cqw;line-height:1.2}
+.c-cod{font-family:'Anton',sans-serif;font-size:2.9cqw;line-height:1.15;letter-spacing:.03em}
+.c-entro,.c-prenota{font-size:1.3cqw;line-height:1.45}
+.c-prenota b{font-weight:700}
+.c-pacco{position:absolute;pointer-events:none}
+.c-pacco.p1{width:33.2cqw;left:34.6cqw;top:22.3cqw}
+.c-pacco.p2{width:24.2cqw;left:79.3cqw;top:-8.1cqw}
+.c-rcc{position:absolute;height:5.6cqw;width:auto}
+.c-kc{position:absolute;background:#fff;object-fit:contain}
+.natale .c-rcc{left:52cqw;top:28.4cqw;height:5.4cqw}
+.natale .c-kc{right:1.7cqw;bottom:1.6cqw;width:11.3cqw;height:8.4cqw;padding:.6cqw}
+.regalo .c-rcc{right:1.4cqw;bottom:2.1cqw;height:5.3cqw}
+.regalo .c-kc{right:2.7cqw;top:1.2cqw;width:7.4cqw;height:5.6cqw;padding:.4cqw}
+
+.cartolina{font-family:'DM Sans',sans-serif;margin:0 0 8px}
+.c-esempio{position:absolute;left:58.2cqw;top:1.2cqw;background:#fff;color:#111;font-family:'Anton',sans-serif;font-size:2.2cqw;letter-spacing:.08em;padding:.4cqw 1.4cqw;border-radius:.6cqw;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.c-nome.vuoto{opacity:.75}
+.anteprima-et{font-size:14px;color:var(--ink2);margin:0 0 18px;line-height:1.45}
 </style>
 <!-- ═══ Meta Pixel + consenso GDPR · KataClimb (KC-PIXEL v1), come inizia.html ═══ -->
 <script>
@@ -140,19 +189,55 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
     <h1>Regala la Prima Lezione</h1>
     <p class="sotto">Un'ora in Accademia RCC col metodo KataClimb. Chi la riceve sceglie il giorno.</p>
 
+    <div id="cartolina" class="cartolina" aria-label="Esempio del buono regalo">
+      <img class="c-foto" src="/img/buono/foto.jpg" alt="Due allievi in parete all'Accademia RCC">
+      <img class="c-pacco p1 solo-natale" src="/img/buono/fiocco.png" alt="">
+      <img class="c-pacco p2 solo-natale" src="/img/buono/fiocco.png" alt="">
+      <div class="c-campo">
+        <div id="c-titolo" class="c-titolo"></div>
+        <div class="c-valido">VOUCHER REGALO VALIDO PER:</div>
+        <div class="c-cosa">Prima Lezione Adulti in Accademia RCC, metodo <b>KataClimb</b></div>
+        <div id="c-nome" class="c-nome vuoto">il suo nome qui</div>
+        <div id="c-da" class="c-da"></div>
+        <div id="c-msg" class="c-msg"></div>
+      </div>
+      <div class="c-piede">
+        <div>
+          <div class="c-cod-et">Codice</div>
+          <div class="c-cod">KC-XXXX-XXXX</div>
+          <div id="c-entro" class="c-entro"></div>
+          <div class="c-prenota">Prenota su <b>kataclimb.com/inizia.html</b></div>
+        </div>
+      </div>
+      <img class="c-rcc" src="/img/buono/rcc.png" alt="Accademia RCC">
+      <img class="c-kc" src="/img/buono/kataclimb.jpg" alt="KataClimb">
+      <div class="c-esempio">ESEMPIO</div>
+    </div>
+    <p class="anteprima-et">Questo è il buono che ricevi: mentre compili ci scriviamo il suo nome e il tuo messaggio. Il codice vero arriva dopo il pagamento.</p>
+
+    <div class="come" id="come-inizio">
+      <b class="t">Come funziona</b>
+      <ol>
+        <li>Scrivi il nome di chi riceve il regalo e paghi online 25 €.</li>
+        <li>Il buono arriva <b>a te</b>, alla tua email, con il suo nome sopra: lo stampi o glielo inoltri quando vuoi.</li>
+        <li>Chi lo riceve sceglie il giorno e prenota con il codice del buono, senza pagare.</li>
+      </ol>
+    </div>
+
     <form id="modulo" novalidate autocomplete="on">
       <!-- PASSO 1 -->
       <section class="passo on" data-passo="1">
         <div class="passi">Passo 1 di 3</div>
-        <h2>Per chi è</h2>
+        <h2>A chi vuoi fare il regalo?</h2>
+        <p class="aiuto">Nome e cognome della persona a cui lo regali: li scriviamo sul buono.</p>
         <div class="riga2">
           <div class="campo" data-campo="per_nome">
-            <label for="per_nome">Nome</label>
+            <label for="per_nome">Nome di chi riceve</label>
             <input id="per_nome" type="text" autocomplete="off" maxlength="60">
             <div class="err-campo">Scrivi il nome di chi riceve il buono.</div>
           </div>
           <div class="campo" data-campo="per_cognome">
-            <label for="per_cognome">Cognome</label>
+            <label for="per_cognome">Cognome di chi riceve</label>
             <input id="per_cognome" type="text" autocomplete="off" maxlength="60">
             <div class="err-campo">Scrivi il cognome di chi riceve il buono.</div>
           </div>
@@ -174,30 +259,31 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       <!-- PASSO 2 -->
       <section class="passo" data-passo="2">
         <div class="passi">Passo 2 di 3</div>
-        <h2>I tuoi dati</h2>
+        <h2>Tu che regali</h2>
+        <p class="aiuto">Qui vanno i tuoi dati, non quelli di chi riceve. Il buono arriva a te: glielo consegni tu.</p>
         <div class="riga2">
           <div class="campo" data-campo="da_nome">
-            <label for="da_nome">Nome</label>
+            <label for="da_nome">Il tuo nome</label>
             <input id="da_nome" type="text" autocomplete="given-name" maxlength="60">
             <div class="err-campo">Scrivi il tuo nome.</div>
           </div>
           <div class="campo" data-campo="da_cognome">
-            <label for="da_cognome">Cognome</label>
+            <label for="da_cognome">Il tuo cognome</label>
             <input id="da_cognome" type="text" autocomplete="family-name" maxlength="60">
             <div class="err-campo">Scrivi il tuo cognome.</div>
           </div>
         </div>
         <div class="campo" data-campo="da_email">
-          <label for="da_email">Email</label>
+          <label for="da_email">La tua email</label>
           <input id="da_email" type="email" autocomplete="email" inputmode="email" maxlength="200">
           <div class="err-campo">Scrivi un'email valida: il buono arriva lì.</div>
         </div>
         <div class="campo" data-campo="da_telefono">
-          <label for="da_telefono">Telefono</label>
+          <label for="da_telefono">Il tuo telefono</label>
           <input id="da_telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="40">
           <div class="err-campo">Scrivi un numero di telefono (almeno 6 cifre).</div>
         </div>
-        <p class="nota" style="margin-top:0">Il buono arriva a questa email.</p>
+        <p class="nota" style="margin-top:0">Il buono arriva a questa email. A chi lo riceve non mandiamo niente: glielo dai tu, stampato o inoltrato.</p>
         <div class="azioni">
           <button type="button" class="btn btn-chiaro" data-indietro="1">Indietro</button>
           <button type="button" class="btn btn-scuro" data-avanti="3">Avanti</button>
@@ -217,7 +303,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
           <b class="t">Come funziona</b>
           <ul>
             <li id="r-paghi">paghi online</li>
-            <li>ricevi subito per mail il buono con il codice, da stampare o inoltrare</li>
+            <li id="r-arriva">il buono arriva subito a te, per email: lo stampi o lo inoltri a chi lo riceve</li>
             <li>chi lo riceve sceglie il giorno e prenota con il codice, senza pagare</li>
             <li id="r-valido">vale per una lezione entro …</li>
           </ul>
@@ -277,6 +363,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
 
   // ── passi ──
   function vaiA(n){
+    var ci = $('come-inizio'); if(ci) ci.style.display = (Number(n) === 1 ? '' : 'none');
     document.querySelectorAll('.passo').forEach(function(s){ s.classList.toggle('on', s.dataset.passo === String(n)); });
     if(n === 3) riempiRiepilogo();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -319,6 +406,36 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
   });
   $('messaggio').addEventListener('input', function(){ $('conta').textContent = $('messaggio').value.length + ' / 200'; });
 
+  // ── v1.2 — la cartolina d'esempio: stessa grafica di buono.html, si riempie mentre si compila ──
+  (function(){
+    var oggi = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Rome' }));
+    var m = oggi.getMonth() + 1, g = oggi.getDate();
+    var natale = (m === 12) || (m === 1 && g <= 6);   // stessa regola del buono vero
+    var c = $('cartolina');
+    c.classList.add(natale ? 'natale' : 'regalo');
+    document.querySelectorAll('.solo-natale').forEach(function(el){ el.style.display = natale ? '' : 'none'; });
+    $('c-titolo').textContent = natale ? 'BUON NATALE' : 'UN REGALO PER TE';
+    function adatta(el, minimoCqw){
+      el.style.fontSize = ''; el.style.whiteSpace = '';
+      var w = c.clientWidth / 100; if(!w) return;
+      var cqw = parseFloat(getComputedStyle(el).fontSize) / w, giri = 0;
+      while(el.scrollWidth > el.clientWidth + 1 && cqw > minimoCqw && giri < 60){ cqw -= 0.15; giri++; el.style.fontSize = cqw.toFixed(2) + 'cqw'; }
+      if(el.scrollWidth > el.clientWidth + 1) el.style.whiteSpace = 'normal';
+    }
+    function aggiorna(){
+      var nome = (val('per_nome') + ' ' + val('per_cognome')).trim();
+      $('c-nome').textContent = nome || 'il suo nome qui';
+      $('c-nome').classList.toggle('vuoto', !nome);
+      $('c-da').textContent = val('da_nome') ? 'da ' + val('da_nome') : '';
+      $('c-msg').textContent = val('messaggio');
+      adatta($('c-titolo'), 5); adatta($('c-nome'), 3.4);
+    }
+    ['per_nome','per_cognome','da_nome','messaggio'].forEach(function(id){ $(id).addEventListener('input', aggiorna); });
+    window.addEventListener('resize', aggiorna);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(aggiorna);
+    aggiorna();
+  })();
+
   // "Sei sicuro?" se si esce a metà con qualcosa di scritto
   window.addEventListener('beforeunload', function(e){
     if(!toccato || inUscitaVersoStripe) return;
@@ -329,6 +446,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
     var prezzo = info ? info.prezzo_eur : null;
     $('r-prod').textContent = 'Buono regalo · Prima Lezione Adulti' + (prezzo != null ? ' · ' + euro(prezzo) : '');
     $('r-per').textContent = 'Per ' + val('per_nome') + ' ' + val('per_cognome') + ', da ' + val('da_nome') + ' ' + val('da_cognome');
+    $('r-arriva').textContent = 'il buono arriva subito a te, a ' + val('da_email') + ': lo stampi o lo inoltri a ' + val('per_nome');
     var msg = $('messaggio').value.trim();
     $('r-msg').textContent = msg ? '«' + msg + '»' : '';
   }
@@ -354,6 +472,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       var b = document.createElement('b'); b.textContent = dataLettere(r.valido_fino); $('r-valido').appendChild(b);
       $('btn-paga').textContent = 'Paga ' + euro(r.prezzo_eur) + ' e ricevi il buono';
       $('btn-paga').disabled = false;
+      $('c-entro').textContent = 'Vale per una lezione entro il ' + dataLettere(r.valido_fino);
     })
     .catch(function(e){ console.warn(e); senzaInfo(); });
 
