@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- KC-BUILD: regala v1.3 · 2026-11-30 · SCELTA DELLA GRAFICA (Marco 30 nov: "non scegliamo noi per le persone"): sotto la cartolina due bottoni, Natale (rosso) e Regalo o compleanno (blu); la cartolina cambia al tocco e la scelta parte col pagamento nel campo grafica (stripe-worker v3.104, colonna buoni_regalo.grafica). Senza scelta resta la regola per data. -->
 <!-- KC-BUILD: regala v1.2 · 2026-11-30 · IL BUONO IN PAGINA (Marco 30 nov: "faglielo vedere che buono gli mandiamo"): in cima la cartolina del buono, stessa grafica di buono.html (rossa di Natale dal 1 dic al 6 gen, blu il resto dell'anno), con scritto ESEMPIO; nome, "da" e messaggio si scrivono sulla cartolina mentre si compila. Solo aspetto, nessuna modifica alla logica. -->
 <!-- KC-BUILD: regala v1.1 · 2026-11-30 · CHIAREZZA (Marco 30 nov): in cima i tre passi di come funziona; passo 1 "A chi vuoi fare il regalo?" (parole di Marco), passo 2 "Tu che regali" con etichette "Il tuo…"; detto chiaro che il buono arriva a chi regala, che lo consegna lui. Nessuna modifica alla logica. -->
 <!-- KC-BUILD: regala v1 · 2026-11-30 · REGALA LA PRIMA LEZIONE ADULTI (decisioni Marco 30 nov, stripe-worker v3.103, DB buoni_regalo). Pagina senza login, noindex per ora (si toglie quando parte la promozione), fuori dalla sitemap. Tre passi, uno alla volta: (1) per chi è: nome, cognome, messaggio facoltativo fino a 200 caratteri con contatore, e la riga sui 18 anni con il rimando a WhatsApp per bambini e ragazzi; (2) i tuoi dati: nome, cognome, email, telefono ("Il buono arriva a questa email"); (3) riepilogo con "Come funziona" e la validità letta da GET /buono-info (mai scritta qui), bottone "Paga 25 € e ricevi il buono" → POST /create-checkout-session prodotto buono_prima_lezione → Stripe. Prima del redirect InitiateCheckout (Pixel, se c'è il consenso) e l'email e il nome di chi riceve in sessionStorage per la schermata finale. ?fatto=1: "Buono pagato. Te lo abbiamo mandato a …". ?cancelled=1: banner come inizia.html. /buono-info che non risponde: bottone spento e frase per riprovare. Uscire a metà con dati scritti: il browser chiede "Sei sicuro?". Errori del Worker mostrati con la loro frase, via kcAvvisi. Prezzo e data dal Worker. Nessuna scrittura sul DB. -->
@@ -117,6 +118,13 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
 .cartolina{font-family:'DM Sans',sans-serif;margin:0 0 8px}
 .c-esempio{position:absolute;left:58.2cqw;top:1.2cqw;background:#fff;color:#111;font-family:'Anton',sans-serif;font-size:2.2cqw;letter-spacing:.08em;padding:.4cqw 1.4cqw;border-radius:.6cqw;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .c-nome.vuoto{opacity:.75}
+.scelta{display:flex;gap:10px;margin:10px 0 10px}
+.scelta button{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:8px 10px;border:2px solid #d4d4d4;border-radius:var(--r);background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:800;cursor:pointer;line-height:1.2;text-align:left}
+.scelta button i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+.scelta button[data-grafica="natale"] i{background:#9b1313}
+.scelta button[data-grafica="regalo"] i{background:#346db3}
+.scelta button[aria-checked="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.scelta-et{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:14px 0 0}
 .anteprima-et{font-size:14px;color:var(--ink2);margin:0 0 18px;line-height:1.45}
 </style>
 <!-- ═══ Meta Pixel + consenso GDPR · KataClimb (KC-PIXEL v1), come inizia.html ═══ -->
@@ -212,6 +220,11 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       <img class="c-rcc" src="/img/buono/rcc.png" alt="Accademia RCC">
       <img class="c-kc" src="/img/buono/kataclimb.jpg" alt="KataClimb">
       <div class="c-esempio">ESEMPIO</div>
+    </div>
+    <div class="scelta-et" id="scelta-et">Scegli la grafica del buono</div>
+    <div class="scelta" role="radiogroup" aria-labelledby="scelta-et">
+      <button type="button" role="radio" aria-checked="false" data-grafica="natale"><i></i>Natale</button>
+      <button type="button" role="radio" aria-checked="false" data-grafica="regalo"><i></i>Regalo o compleanno</button>
     </div>
     <p class="anteprima-et">Questo è il buono che ricevi: mentre compili ci scriviamo il suo nome e il tuo messaggio. Il codice vero arriva dopo il pagamento.</p>
 
@@ -410,11 +423,19 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
   (function(){
     var oggi = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Rome' }));
     var m = oggi.getMonth() + 1, g = oggi.getDate();
-    var natale = (m === 12) || (m === 1 && g <= 6);   // stessa regola del buono vero
     var c = $('cartolina');
-    c.classList.add(natale ? 'natale' : 'regalo');
-    document.querySelectorAll('.solo-natale').forEach(function(el){ el.style.display = natale ? '' : 'none'; });
-    $('c-titolo').textContent = natale ? 'BUON NATALE' : 'UN REGALO PER TE';
+    // v1.3 — la grafica la sceglie chi regala; in partenza quella della stagione (dal 1 dic al 6 gen Natale)
+    window.kcGrafica = ((m === 12) || (m === 1 && g <= 6)) ? 'natale' : 'regalo';
+    function imposta(gr){
+      window.kcGrafica = gr === 'natale' ? 'natale' : 'regalo';
+      var natale = window.kcGrafica === 'natale';
+      c.classList.toggle('natale', natale); c.classList.toggle('regalo', !natale);
+      document.querySelectorAll('.solo-natale').forEach(function(el){ el.style.display = natale ? '' : 'none'; });
+      $('c-titolo').textContent = natale ? 'BUON NATALE' : 'UN REGALO PER TE';
+      document.querySelectorAll('.scelta button').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.grafica === window.kcGrafica ? 'true' : 'false'); });
+      if(typeof aggiorna === 'function') aggiorna();
+    }
+    document.querySelectorAll('.scelta button').forEach(function(b){ b.addEventListener('click', function(){ imposta(b.dataset.grafica); }); });
     function adatta(el, minimoCqw){
       el.style.fontSize = ''; el.style.whiteSpace = '';
       var w = c.clientWidth / 100; if(!w) return;
@@ -433,7 +454,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
     ['per_nome','per_cognome','da_nome','messaggio'].forEach(function(id){ $(id).addEventListener('input', aggiorna); });
     window.addEventListener('resize', aggiorna);
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(aggiorna);
-    aggiorna();
+    imposta(window.kcGrafica);
   })();
 
   // "Sei sicuro?" se si esce a metà con qualcosa di scritto
@@ -500,6 +521,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       messaggio: $('messaggio').value.trim().slice(0, 200),
       da_nome: val('da_nome'), da_cognome: val('da_cognome'),
       da_email: val('da_email'), da_telefono: val('da_telefono'),
+      grafica: (window.kcGrafica === 'natale' ? 'natale' : 'regalo'),
       consent: consent,
     };
     try {
