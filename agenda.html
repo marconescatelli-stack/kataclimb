@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+<!-- KC-BUILD: agenda v3.122 · 2026-11-30 · PRESENZA DI RECUPERO SULLE LEZIONI BAMBINI E RAGAZZI APERTA A TUTTI I MINORI ISCRITTI (Marco 30 nov, richiesta di Roberta: sul Corso Bambini (6–11) del mercoledì 17–18 non riusciva ad aggiungere i bambini). Sulle lezioni del Corso Bambini (6–11) e del Corso Ragazzi (12–17) la tendina di "+ Presenza di recupero" elenca ora tutti gli iscritti ai corsi dei minori degli altri giorni (Corso Bambini, Corso Ragazzi, Corso Evo Ragazzi, Corso Expert), con il corso accanto al nome; prima solo stesso corso e stessa fascia. DB presenza_recupero_minori_tutti_2026_11_30 (marca_presenza_abbonato accetta sulle lezioni Bambini e Ragazzi anche Evo Ragazzi ed Expert). Solo registro: scadenze, pagamenti e giorni fissi non si toccano. Altri corsi invariati. CUMULA v3.121. -->
 <!-- KC-BUILD: agenda v3.121 · 2026-11-27 · PRESENZA DI RECUPERO (Marco 27 nov, richiesta di Roberta, caso Fiorenza Felici: abbonata al Corso Genitori KataClimb del giovedì, venuta il mercoledì; "+ Aggiungi retroattivo" rispondeva con un errore del database). Nei corsi con iscritti e abbonati (Corso Bambini (6–11), Corso Ragazzi (12–17), Corso Evo Ragazzi, Corso Expert, Corso Genitori KataClimb, Corso Senior KataClimb, Fly, Corso Giovani KataClimb (18–24)), sulle lezioni di oggi o passate, sotto l'elenco c'è per tutto lo staff "+ Presenza di recupero": si sceglie chi è iscritto allo stesso corso in un altro giorno e lo si segna presente su questa lezione (DB presenza_di_recupero_abbonati_2026_11_27, stessa marca_presenza_abbonato). Chi è stato segnato così compare in elenco con il tag "Recupero" e gli stessi tasti Presente / Assente / Togli il segno. Solo registro: scadenze, pagamenti e giorni fissi non si toccano. Nel Corso Genitori, Senior, Fly i bottoni "+ Prenota allievo" e "+ Aggiungi retroattivo" sono tolti: lì non si prenota a pacchetto e il DB li rifiutava sempre. CUMULA v3.120. -->
 <!-- KC-BUILD: agenda v3.120 · 2026-11-27 · CORSO GIOVANI KATACLIMB (18–24): ABBONATI IN ELENCO PER LA PRESENZA (Marco 27 nov, richiesta di Roberta; chiude il sospeso di Master v4.77 §4). Nella lezione del giovedì del Corso Giovani KataClimb (18–24) lo staff rivede gli abbonati Giovani collegati alla lezione (iscrizioni_minori_slot, stessa RPC get_iscritti_minori) con tag "Abbonato" e i tasti "✓ Presente" / "✗ Assente" di v3.119 (marca_presenza_abbonato). Chi quella sera ha già una prenotazione fatta con l'abbonamento (abbonamento_id) compare una volta sola, nella riga della prenotazione. Fuori dal conteggio dei posti, come gli altri abbonati adulti. Vista allievo, prenotazione della settimana, Open e Advance invariati. Nessuna modifica al DB. CUMULA v3.119. -->
 <!-- KC-BUILD: agenda v3.119 · 2026-11-26 · PRESENTE / ASSENTE PER ISCRITTI E ABBONATI (Marco 26 nov, richiesta di Roberta; DB marca_presenza_abbonato e get_presenze_abbonati, Master v4.75). Corso Bambini (6–11), Corso Ragazzi (12–17), Corso Evo Ragazzi, Corso Expert, Corso Genitori KataClimb, Corso Senior KataClimb, Fly: accanto a ogni Iscritto e Abbonato, per tutto lo staff, sulle lezioni di oggi o passate, tasti "✓ Presente" e "✗ Assente"; gia' segnata: etichetta verde o rossa con "Cambia" (Presente, Assente, Togli il segno). Lezione futura: nessun tasto. Sotto l'elenco "Presenti · Assenti · Da segnare". Presenze lette con get_presenze_abbonati sulla settimana a schermo (date locali), scritte solo con marca_presenza_abbonato; errori del DB mostrati cosi' come sono. Solo registro: scadenze, pagamenti e contatori non si toccano. Il vecchio ✗ "Termina iscrizione" diventa la scritta "Termina iscrizione" in fondo alla riga, stessa conferma e stessa RPC. Corso Giovani KataClimb, vista allievo, posti occupati, "+ Iscrivi minore", "+ Prenota allievo", riga Staff e appello sulle prenotazioni invariati. -->
@@ -3001,10 +3002,13 @@
     const visti = new Set(), out = [];
     Object.keys(iscrittiMinori).forEach(sid => {
       const mm = slotMeta[sid];
-      if (sid === slotId || !mm || mm.tipo !== m.tipo || mm.fascia !== m.fascia) return;
+      if (sid === slotId || !mm) return;
+      // v3.122 — lezioni Bambini e Ragazzi: recupera chiunque sia iscritto a un corso dei minori (Bambini, Ragazzi, Evo Ragazzi, Expert), in qualsiasi giorno
+      if (m.tipo === 'bambini') { if (!MINORI_ISCRITTI_TIPI.includes(mm.tipo)) return; }
+      else if (mm.tipo !== m.tipo || mm.fascia !== m.fascia) return;
       (iscrittiMinori[sid] || []).forEach(r => {
         if (qui.has(r.iscrizione_id) || visti.has(r.iscrizione_id) || presenzeAbb[presAbbChiave(r.iscrizione_id, slotId, dataIso)]) return;
-        visti.add(r.iscrizione_id); out.push(r);
+        visti.add(r.iscrizione_id); out.push(Object.assign({}, r, { _corso: mm.tipo === 'evo_ragazzi' ? 'Corso Evo Ragazzi' : mm.tipo === 'expert' ? 'Corso Expert' : mm.fascia === 'ragazzi' ? 'Corso Ragazzi (12–17)' : 'Corso Bambini (6–11)' }));
       });
     });
     return out.sort((a, b) => ((a.cognome || '') + (a.nome || '')).localeCompare((b.cognome || '') + (b.nome || ''), 'it'));
@@ -3021,9 +3025,10 @@
           + '<button type="button" class="btn-termina" data-rec="annulla">Chiudi</button>';
         return;
       }
-      box.innerHTML = '<div style="font-size:13px;margin-top:6px">Chi ha recuperato in questa lezione? È iscritto allo stesso corso in un altro giorno.</div>'
+      const misto = new Set(cand.map(r => r._corso)).size > 1; // v3.122 — più corsi in tendina: accanto al nome il corso a cui è iscritto
+      box.innerHTML = '<div style="font-size:13px;margin-top:6px">Chi era presente in questa lezione? Scegli tra gli iscritti degli altri giorni.</div>'
         + '<select class="rec-sel" style="margin:6px 0;max-width:100%;font-size:14px;padding:6px"><option value="">Scegli il nome…</option>'
-        + cand.map(r => `<option value="${escAttr(r.iscrizione_id)}">${escAttr(((r.cognome || '') + ' ' + (r.nome || '')).trim())}</option>`).join('')
+        + cand.map(r => `<option value="${escAttr(r.iscrizione_id)}">${escAttr(((r.cognome || '') + ' ' + (r.nome || '')).trim() + (misto && r._corso ? ' · ' + r._corso : ''))}</option>`).join('')
         + '</select><div><button type="button" class="pa-btn" data-rec="segna">✓ Segna presente</button>'
         + '<button type="button" class="btn-termina" data-rec="annulla">Annulla</button></div>';
       return;
