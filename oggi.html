@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<!-- KC-BUILD: oggi v2.72 · 2026-11-30 · IL RIQUADRO DELLE PERSONE DI INTERESSE SI SPIEGA DA SOLO (Marco 30 nov: "facciamo che il portale spiega il colore, se no li riempio di messaggi e poi si dimenticano"). Nel riquadro arancione "Persone di interesse · sicurezza" due righe fisse dicono cos'è, cosa fare, chi lo vede e a chi scrivere per correggerlo. Sulla scheda della persona la riga arancione diventa "Attenzione · persona di interesse". Solo testi, nessuna modifica al DB. CUMULA v2.71 (sotto). -->
 <!-- KC-BUILD: oggi v2.71 · 2026-11-30 · PERSONE DI INTERESSE ONLINE (Marco 30 nov: "risolviamo i conflitti e chiudiamo le PR aperte"). Porta in pagina la parte della PR #155 del 19 nov, rimasta aperta per un conflitto sulla sola riga di versione: lista fissa "Persone di interesse · sicurezza" nel pannello del turno e in "Chi segui stasera?", riga "Attenzione" sulla card della persona (RPC persone_di_interesse, DB persone_di_interesse_2026_11_19). Nessuna riga di codice cambiata rispetto alla PR. CUMULA v2.70 (sotto). -->
 <!-- KC-BUILD: oggi v2.70 · 2026-11-27 · LE SUE SETTIMANE NELLA SCHEDA ALLIEVO (Marco 27 nov, caso Emanuele Drizzi, "lo farei per tutti"; DB le_mie_settimane_2026_11_27, kc-settimane.js v1.0, Master v4.80). Nella Scheda Allievo, sotto il Percorso, la sezione "Le sue settimane": una riga per settimana (lunedì–domenica, dalla settimana in corso indietro, al massimo 8) con le lezioni (giorno, corso per esteso, ora, presente / assente / prenotata / presenza non segnata) e i giorni di Sala con Monitor. È la stessa cosa che l'allievo legge nel suo profilo. Solo lettura, per tutto lo staff; nessun numero salvato. Non compare nella scheda ridotta della sala. CUMULA v2.69. -->
 <!-- KC-BUILD: oggi v2.69 · 2026-11-20 · SALA DEL CORSO SCADUTA: IL MONITOR LO VEDE E NON LA METTE NEL TURNO (Marco 19-20 nov, DB sala_corso_blocco_e_date_2026_11_20). Chi ha la Sala con Monitor inclusa nel corso scaduta, e nessun'altra copertura, compare con "sala scaduta" nella griglia e in "Chi segui stasera?" non si può spuntare: sotto il nome c'è scritto da quando e cosa serve. Il blocco vero lo fa il database (monitor_scegli_seguiti, monitor_aggiungi_seguiti), che risponde con la spiegazione. Elenco da sala_corso_scadute(); se la RPC non risponde non si mostra nulla. CUMULA v2.68 -->
@@ -3001,12 +3002,13 @@ async function loadInteresse(){
 function htmlInteresse(){
   if(!interesse||!interesse.length)return '';
   return `<div class="pdi"><p class="pdi-tit">Persone di interesse · sicurezza</p>
-    <p class="pdi-sub">Se sono in sala, tienile d'occhio.</p>
+    <p class="pdi-sub">Questo riquadro arancione è l'elenco delle persone su cui chi è in sala tiene un occhio in più. Accanto a ogni nome c'è scritto a cosa stare attento. Sulla loro scheda trovi la stessa riga arancione "Attenzione".</p>
+    <p class="pdi-sub">Lo vede solo lo staff, mai gli allievi. Manca qualcuno o una nota non è più giusta? Scrivilo a Marco.</p>
     ${interesse.map(x=>`<div class="pdi-r"><b>${esc(((x.nome||'')+' '+(x.cognome||'')).trim()||'—')}</b> — ${esc(x.attenzione||'')}</div>`).join('')}</div>`;
 }
 function attenzioneRiga(pid){
   const x=(interesse||[]).find(y=>y.persona_id===pid);
-  return x?`<div class="br-att"><b>Attenzione</b> — ${esc(x.attenzione||'')}</div>`:'';
+  return x?`<div class="br-att"><b>Attenzione · persona di interesse</b> — ${esc(x.attenzione||'')}</div>`:'';
 }
 
 async function loadMonitor(){
