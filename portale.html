@@ -20,7 +20,9 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.188 · 2026-11-30 · PRIVATE E RETTIFICHE IN SEGRETERIA ONLINE INSIEME AI BUONI REGALO (Marco 30 nov: "risolviamo i conflitti e chiudiamo le PR aperte"). Unisce la v3.186 (PR #188, Private e rettifiche in Segreteria, rimasta aperta per un conflitto sulla sola riga di versione) con la v3.187 (Buoni regalo in Segreteria). Nessuna riga di codice cambiata rispetto alle due versioni: le due parti toccano punti diversi della pagina. Nessuna modifica al DB. CUMULA v3.187 e v3.186 (sotto). -->
 <!-- KC-BUILD: portale v3.187 · 2026-11-30 · BUONI REGALO IN SEGRETERIA (decisioni Marco 30 nov, DB buoni_regalo, stripe-worker v3.103). Numero 3.187 e non 3.186: la 3.186 e' gia' presa dalla PR aperta "Private e rettifiche in Segreteria". Console Segreteria, solo staff_segreteria e staff_creator (alPuo, come le altre tessere): tessera "🎁 Buoni regalo" in "Da fare oggi" con il numero dei buoni ATTIVI e interruttore "🎁 Buoni regalo". Al tocco l'elenco da buoni_regalo_lista() (RPC che rifiuta chi non e' staff): codice · per chi · da chi (nome, telefono, email) · comprato il · situazione (attivo fino al … / usato, lezione del … / scaduto il … / annullato) e il messaggio se c'e'. Ricerca per codice o nome; tocco sul codice = copiato. SOLO LETTURA: nessun bottone che scrive (annullare o prolungare un buono e' il passo successivo). CUMULA v3.185. -->
+<!-- KC-BUILD: portale v3.186 · 2026-11-29 · PRIVATE E RETTIFICHE IN SEGRETERIA (decisione Marco 6 nov, completata il 29 nov su sua richiesta). Segreteria → 🗓 Turni → Costi staff del mese: (1) due colonne nuove prima di Totale, "Private" (numero · euro) e "Rettifiche", anche nella riga Totale staff e nel CSV: ora le colonne tornano con il Totale. (2) Sezione "Lezioni private del mese" da lezioni_private (solo le private fuori agenda): per creator e segreteria "+ SEGNA UNA PRIVATA PER UN ISTRUTTORE" (chi, con chi dal portale o nome libero, giorno, orari, importo diverso facoltativo, nota), CORREGGI e ANNULLA con motivo obbligatorio (stato annullata: resta in elenco, esce dai compensi, mai cancellata). L'importo lo mette il trigger del DB se non scritto. (3) Sezione "Rettifiche del mese" da compensi_rettifiche, sola lettura. Nessuna modifica al DB. CUMULA v3.185. -->
 <!-- KC-BUILD: portale v3.185 · 2026-11-29 · SEGNA UNA PRIVATA (decisione Marco 6 nov, DB private_e_rettifiche_compensi già in produzione; la pagina non l'aveva mai avuta). Nel profilo dello staff che non è segreteria, dentro "Il mio mese · le mie lezioni", bottone SEGNA UNA PRIVATA: tre passi (con chi: ricerca nel portale con cerca_persona_staff oppure "Non è nel portale" con nome libero; quando: giorno non futuro e orari facoltativi; riepilogo con l'importo) e "Sei sicuro?" se si esce a metà. Scrive solo lezioni_private con user_id di chi è loggato; l'importo lo mette il trigger del DB (tariffa dell'allievo, altrimenti 15 €). Dopo il salvataggio il conto e l'elenco del mese si ricaricano. Nessun tasto cancella: per correggere si passa dalla segreteria. CUMULA v3.184. -->
 <!-- KC-BUILD: portale v3.184 · 2026-11-28 · LE MIE LEZIONI (Marco 28 nov, richiesta degli istruttori; DB le_mie_lezioni_2026_11_28). Nel profilo dello staff che non è segreteria il riquadro "Il mio mese" diventa "Il mio mese · le mie lezioni": frecce per scorrere i mesi passati e, sotto la riga del conto, l'elenco giorno per giorno delle PROPRIE lezioni, turni di Sala con Monitor e lezioni private: fatta / non c'eri / non svolta / presenza da segnare / in programma, allievi presenti, assenti e prenotati, e quanto vale ogni riga (con il perché quando vale 0 o 5 € l'ora). RPC le_mie_lezioni(p_mese): ognuno vede solo le sue. Solo lettura, nessuna scrittura nuova. CUMULA v3.183. -->
 <!-- KC-BUILD: portale v3.183 · 2026-11-27 · LE MIE SETTIMANE (Marco 27 nov, caso Emanuele Drizzi, "lo farei per tutti"; DB le_mie_settimane_2026_11_27, kc-settimane.js v1.0, Master v4.80). Nel profilo, sopra "Il mio percorso", il riquadro "Le mie settimane": una riga per settimana (lunedì–domenica, dalla settimana in corso indietro, al massimo 8) con le lezioni (giorno, corso per esteso, ora, presente / assente / prenotata) e i giorni di Sala con Monitor. Solo nel proprio profilo. Tutto calcolato da prenotazioni, presenze segnate e turni del monitor: nessun numero salvato. Lo staff senza lezioni non vede il riquadro. CUMULA v3.182. -->
@@ -1886,6 +1888,12 @@ fill="#1d4ed8" stroke="none">
           <div id="tu-costi"></div>
           <h3 class="sc-h3" style="margin-top:16px">Prime Lezioni del mese</h3>
           <div id="tu-prime"></div>
+          <!-- v3.186 — Lezioni private fuori agenda (lezioni_private) e rettifiche (compensi_rettifiche) -->
+          <h3 class="sc-h3" style="margin-top:16px">Lezioni private del mese</h3>
+          <p class="sc-nota" style="margin-top:0">Solo le private fuori dall'agenda. Le segnano gli istruttori dal loro profilo; qui puoi segnarle tu per loro, correggerle o annullarle. Le Lezioni Private Bambini in agenda sono già tra le Prime Lezioni.</p>
+          <div id="tu-private"></div>
+          <h3 class="sc-h3" style="margin-top:16px">Rettifiche del mese</h3>
+          <div id="tu-rettifiche"></div>
           <h3 class="sc-h3" style="margin-top:16px">Compensi a percentuale</h3>
           <div id="tu-perc"></div>
         </div>
@@ -12786,15 +12794,16 @@ async function tuCaricaCosti(){
   if(!tuCosti.length){box.innerHTML='<p class="sc-vuoto">Nessun costo dello staff in questo mese.</p>'}
   else{
     const t=tuCosti.reduce((s,r)=>({lc:s.lc+Number(r.lezioni_corsi||0),ec:s.ec+Number(r.euro_corsi||0),pl:s.pl+Number(r.prime_lezioni||0),ep:s.ep+Number(r.euro_prime||0),
-      om:s.om+Number(r.ore_monitor||0),em:s.em+Number(r.euro_monitor||0),tot:s.tot+Number(r.totale||0),so:s.so+Number(r.sostituzioni||0),as:s.as+Number(r.assenze||0),dc:s.dc+Number(r.da_confermare||0)}),
-      {lc:0,ec:0,pl:0,ep:0,om:0,em:0,tot:0,so:0,as:0,dc:0});
+      om:s.om+Number(r.ore_monitor||0),em:s.em+Number(r.euro_monitor||0),np:s.np+Number(r.lezioni_private||0),epv:s.epv+Number(r.euro_private||0),er:s.er+Number(r.euro_rettifiche||0),tot:s.tot+Number(r.totale||0),so:s.so+Number(r.sostituzioni||0),as:s.as+Number(r.assenze||0),dc:s.dc+Number(r.da_confermare||0)}),
+      {lc:0,ec:0,pl:0,ep:0,om:0,em:0,np:0,epv:0,er:0,tot:0,so:0,as:0,dc:0});
     const dc=n=>Number(n)>0?`<a href="#tu-complez-wrap" class="sc-warn" onclick="tuVaiDaConfermare()">${n}</a>`:'0';
-    box.innerHTML=`<div style="overflow-x:auto"><table class="tu-tab"><thead><tr><th>Persona</th><th>Lezioni corsi</th><th>Prime Lezioni</th><th>Monitor</th><th>Totale</th><th>Sostituzioni</th><th>Assenze</th><th>Da confermare</th></tr></thead><tbody>
-      ${tuCosti.map(r=>`<tr><td>${escHtml(r.persona||'—')}</td><td>${r.lezioni_corsi} · ${tuEur(r.euro_corsi)}${Number(r.lezioni_percentuale)>0?`<div style="font-size:13px;color:var(--text2)">+ ${r.lezioni_percentuale} a percentuale (sotto)</div>`:''}</td><td>${r.prime_lezioni} · ${tuEur(r.euro_prime)}</td><td>${tuNum(r.ore_monitor)} h · ${tuEur(r.euro_monitor)}</td><td><b>${tuEur(r.totale)}</b></td><td>${r.sostituzioni}</td><td>${r.assenze}</td><td>${dc(r.da_confermare)}</td></tr>`).join('')}
-      </tbody><tfoot><tr><td><b>Totale staff</b></td><td>${t.lc} · ${tuEur(t.ec)}</td><td>${t.pl} · ${tuEur(t.ep)}</td><td>${tuNum(t.om)} h · ${tuEur(t.em)}</td><td><b>${tuEur(t.tot)}</b></td><td>${t.so}</td><td>${t.as}</td><td>${dc(t.dc)}</td></tr></tfoot></table></div>
+    box.innerHTML=`<div style="overflow-x:auto"><table class="tu-tab"><thead><tr><th>Persona</th><th>Lezioni corsi</th><th>Prime Lezioni</th><th>Monitor</th><th>Private</th><th>Rettifiche</th><th>Totale</th><th>Sostituzioni</th><th>Assenze</th><th>Da confermare</th></tr></thead><tbody>
+      ${tuCosti.map(r=>`<tr><td>${escHtml(r.persona||'—')}</td><td>${r.lezioni_corsi} · ${tuEur(r.euro_corsi)}${Number(r.lezioni_percentuale)>0?`<div style="font-size:13px;color:var(--text2)">+ ${r.lezioni_percentuale} a percentuale (sotto)</div>`:''}</td><td>${r.prime_lezioni} · ${tuEur(r.euro_prime)}</td><td>${tuNum(r.ore_monitor)} h · ${tuEur(r.euro_monitor)}</td><td>${Number(r.lezioni_private||0)} · ${tuEur(r.euro_private)}</td><td>${tuRett(r.euro_rettifiche)}</td><td><b>${tuEur(r.totale)}</b></td><td>${r.sostituzioni}</td><td>${r.assenze}</td><td>${dc(r.da_confermare)}</td></tr>`).join('')}
+      </tbody><tfoot><tr><td><b>Totale staff</b></td><td>${t.lc} · ${tuEur(t.ec)}</td><td>${t.pl} · ${tuEur(t.ep)}</td><td>${tuNum(t.om)} h · ${tuEur(t.em)}</td><td>${t.np} · ${tuEur(t.epv)}</td><td>${tuRett(t.er)}</td><td><b>${tuEur(t.tot)}</b></td><td>${t.so}</td><td>${t.as}</td><td>${dc(t.dc)}</td></tr></tfoot></table></div>
       ${t.dc?'<p class="sc-nota sc-warn">Le lezioni da confermare valgono 0 finché non confermi chi c’era: tocca il numero per l’elenco.</p>':''}`;
   }
   tuCaricaPerc(da);
+  tuCaricaPrivate(da,a); // v3.186
   if(rp.error){bp.innerHTML=`<p class="sc-vuoto ko">Prime Lezioni non lette: ${escHtml(scErr(rp.error))}</p>`;return}
   tuPrime=rp.data||[];
   bp.innerHTML=!tuPrime.length?'<p class="sc-vuoto">Nessuna Prima Lezione pagata in questo mese.</p>':tuPrime.map(r=>{
@@ -12803,6 +12812,134 @@ async function tuCaricaCosti(){
     return `<div class="sc-riga"><div class="sc-riga-main"><b>${escHtml(r.persona)}</b><div class="sc-sub">${escHtml(scDataLunga(r.data))} · ${escHtml(scOra(r.ora_inizio))}–${escHtml(scOra(r.ora_fine))} · ${escHtml(tuNomeCorso(r.tipo_corso,r.fascia))}</div></div>
       ${stato}<b>${tuEur(r.euro)}</b></div>`;
   }).join('');
+}
+/* ── v3.186 LEZIONI PRIVATE E RETTIFICHE IN SEGRETERIA (decisione Marco 6 nov, completata il 29 nov).
+   Private fuori agenda da lezioni_private (la segreteria le legge tutte, RLS): segna per conto di un istruttore, correggi,
+   annulla (stato 'annullata': resta in elenco, esce dai compensi; mai cancellata). L'importo lo mette il DB (tariffa
+   dell'allievo, altrimenti 15 €); la segreteria puo' scriverne uno diverso. Rettifiche da compensi_rettifiche, sola lettura. ── */
+let tuPriv=[],tuPrivNomi={},tuPrivF=null,tuRettL=[];
+function tuRett(v){const n=Number(v||0);return n?(n>0?'+':'−')+tuEur(Math.abs(n)):''}
+async function tuCaricaPrivate(da,a){
+  const box=document.getElementById('tu-private'),br=document.getElementById('tu-rettifiche');if(!box||!br)return;
+  box.innerHTML='<p class="sc-vuoto">Carico…</p>';br.innerHTML='';
+  const[rp,rr]=await Promise.all([
+    sb.from('lezioni_private').select('id,user_id,persona_id,allievo_nome,data,ora_inizio,ora_fine,data_incerta,euro,stato,note').gte('data',da).lte('data',a).order('data').order('ora_inizio'),
+    sb.from('compensi_rettifiche').select('user_id,voce,euro,note').eq('mese',da)
+  ]);
+  if(rp.error){box.innerHTML=`<p class="sc-vuoto ko">Private non lette: ${escHtml(scErr(rp.error))}</p>`;tuPriv=[]}
+  else{
+    tuPriv=rp.data||[];
+    const ids=[...new Set(tuPriv.map(r=>r.persona_id).filter(Boolean))].filter(id=>!tuPrivNomi[id]);
+    if(ids.length){const pn=await sb.from('persone').select('id,nome,cognome').in('id',ids);if(!pn.error)(pn.data||[]).forEach(x=>{tuPrivNomi[x.id]=((x.nome||'')+' '+(x.cognome||'')).trim()})}
+    tuPrivRender();
+  }
+  tuRettL=rr.error?[]:(rr.data||[]);
+  br.innerHTML=rr.error?`<p class="sc-vuoto ko">Rettifiche non lette: ${escHtml(scErr(rr.error))}</p>`
+    :!tuRettL.length?'<p class="sc-vuoto">Nessuna rettifica in questo mese.</p>'
+    :tuRettL.map(r=>`<div class="sc-riga"><div class="sc-riga-main"><b>${escHtml(tuNome(r.user_id))}</b><div class="sc-sub">${escHtml(r.voce||'')}${r.note?' · '+escHtml(r.note):''}</div></div><b>${tuRett(r.euro)}</b></div>`).join('');
+}
+function tuPrivAllievo(r){return (r.persona_id&&tuPrivNomi[r.persona_id])||r.allievo_nome||'—'}
+function tuPrivLeggi(){
+  const f=tuPrivF;if(!f)return;const g=id=>{const e=document.getElementById(id);return e?String(e.value||'').trim():null};
+  const v=(id,k)=>{const x=g(id);if(x!==null)f[k]=x};
+  v('tu-pv-user','user_id');v('tu-pv-q','q');v('tu-pv-data','data');v('tu-pv-oi','oraI');v('tu-pv-of','oraF');v('tu-pv-euro','euro');v('tu-pv-note','note');v('tu-pv-motivo','motivo');
+}
+function tuPrivApri(id){
+  if(!tuPuo())return;
+  if(!id){tuPrivF={modo:'nuova',user_id:'',persona:null,nome:'',q:'',ris:null,data:tuIso(new Date()),oraI:'',oraF:'',euro:'',note:'',errore:'',salvo:false}}
+  else{const r=tuPriv.find(x=>x.id===id);if(!r)return;
+    tuPrivF={modo:'correggi',id:r.id,user_id:r.user_id,persona:r.persona_id?{id:r.persona_id,nome:tuPrivAllievo(r)}:null,nome:r.allievo_nome||'',q:r.persona_id?'':(r.allievo_nome||''),ris:null,
+      data:String(r.data).slice(0,10),oraI:scOra(r.ora_inizio),oraF:scOra(r.ora_fine),euro:String(Number(r.euro||0)).replace('.',','),note:r.note||'',errore:'',salvo:false}}
+  tuPrivRender();document.getElementById('tu-private')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function tuPrivAnnullaApri(id){if(!tuPuo())return;const r=tuPriv.find(x=>x.id===id);if(!r)return;tuPrivF={modo:'annulla',id:r.id,motivo:'',errore:'',salvo:false};tuPrivRender()}
+function tuPrivChiudi(){tuPrivF=null;tuPrivRender()}
+async function tuPrivCerca(){
+  const f=tuPrivF;if(!f)return;tuPrivLeggi();f.errore='';
+  if((f.q||'').length<2){f.errore='Scrivi almeno due lettere del nome o del cognome.';f.ris=null;tuPrivRender();return}
+  const{data,error}=await sb.rpc('cerca_persona_staff',{p_q:f.q});
+  if(error){f.errore='La ricerca non ha funzionato: '+scErr(error);f.ris=null}else f.ris=data||[];
+  tuPrivRender();
+}
+function tuPrivScegli(i){const f=tuPrivF;if(!f||!f.ris||!f.ris[i])return;tuPrivLeggi();const r=f.ris[i];f.persona={id:r.persona_id,nome:((r.nome||'')+' '+(r.cognome||'')).trim()};tuPrivNomi[r.persona_id]=f.persona.nome;f.nome='';f.ris=null;f.errore='';tuPrivRender()}
+function tuPrivNomeLibero(){const f=tuPrivF;if(!f)return;tuPrivLeggi();if((f.q||'').length<3){f.errore='Scrivi nome e cognome dell’allievo.';tuPrivRender();return}f.persona=null;f.nome=f.q;f.ris=null;f.errore='';tuPrivRender()}
+function tuPrivCambiaAllievo(){const f=tuPrivF;if(!f)return;tuPrivLeggi();f.persona=null;f.nome='';f.q='';f.ris=null;tuPrivRender()}
+async function tuPrivSalva(){
+  const f=tuPrivF;if(!f||f.salvo||!tuPuo())return;tuPrivLeggi();f.errore='';
+  const oggi=tuIso(new Date());let eur=null;
+  if(f.euro!==''&&f.euro!=null){eur=Number(String(f.euro).replace(',','.'));if(!isFinite(eur)||eur<0){f.errore='L’importo non è un numero valido.';tuPrivRender();return}}
+  if(!f.user_id)f.errore='Scegli l’istruttore.';
+  else if(!f.persona&&!(f.nome||'').trim())f.errore='Scegli l’allievo: cercalo, oppure scrivi il nome e tocca “Non è nel portale”.';
+  else if(!/^\d{4}-\d{2}-\d{2}$/.test(f.data||''))f.errore='Scegli il giorno della lezione.';
+  else if(f.data>oggi)f.errore='La lezione si segna dopo averla fatta: scegli oggi o un giorno passato.';
+  else if(f.oraI&&f.oraF&&f.oraF<=f.oraI)f.errore='L’ora di fine deve essere dopo l’ora di inizio.';
+  else if(!f.oraI&&f.oraF)f.errore='Metti anche l’ora di inizio, oppure lascia vuote tutte e due.';
+  else if(f.modo==='correggi'&&eur===null)f.errore='Scrivi l’importo.';
+  if(f.errore){tuPrivRender();return}
+  f.salvo=true;tuPrivRender();
+  const riga={persona_id:f.persona?f.persona.id:null,allievo_nome:f.persona?null:f.nome.trim(),data:f.data,ora_inizio:f.oraI||null,ora_fine:f.oraF||null,note:f.note||null};
+  if(eur!==null)riga.euro=eur;
+  let res;
+  if(f.modo==='nuova'){riga.user_id=f.user_id;riga.segnato_da=user.id;res=await sb.from('lezioni_private').insert(riga).select('id,euro').single()}
+  else res=await sb.from('lezioni_private').update(riga).eq('id',f.id).select('id,euro').single();
+  if(res.error){f.salvo=false;f.errore='Non salvato: '+scErr(res.error);tuPrivRender();return}
+  toast(f.modo==='nuova'?'Privata segnata per '+tuNome(f.user_id)+' · '+tuEur(res.data&&res.data.euro):'Privata corretta · '+tuEur(res.data&&res.data.euro));
+  tuPrivF=null;tuCaricaCosti();
+}
+async function tuPrivAnnullaOk(){
+  const f=tuPrivF;if(!f||f.salvo||f.modo!=='annulla'||!tuPuo())return;tuPrivLeggi();
+  const r=tuPriv.find(x=>x.id===f.id);if(!r)return;
+  if((f.motivo||'').length<3){f.errore='Scrivi il motivo: resta scritto accanto alla privata.';tuPrivRender();return}
+  f.salvo=true;tuPrivRender();
+  const nota=((r.note?r.note+' · ':'')+'annullata dalla segreteria il '+scD(tuIso(new Date()))+': '+f.motivo);
+  const res=await sb.from('lezioni_private').update({stato:'annullata',note:nota}).eq('id',f.id).select('id').single();
+  if(res.error){f.salvo=false;f.errore='Non annullata: '+scErr(res.error);tuPrivRender();return}
+  toast('Privata annullata: esce dai compensi');tuPrivF=null;tuCaricaCosti();
+}
+function tuPrivRender(){
+  const box=document.getElementById('tu-private');if(!box)return;
+  const f=tuPrivF,puo=tuPuo();
+  let modulo='';
+  if(f&&f.modo==='annulla'){
+    const r=tuPriv.find(x=>x.id===f.id)||{};
+    modulo=`<div class="card" style="padding:14px;margin-bottom:12px"><p style="margin:0 0 8px;font-size:15px"><b>Annulli questa privata?</b> ${escHtml(tuNome(r.user_id))} con ${escHtml(tuPrivAllievo(r))}, ${escHtml(scDataLunga(r.data))}.</p>
+      <p class="sc-nota" style="margin-top:0">Esce dai compensi del mese (${tuEur(r.euro)} in meno a ${escHtml(tuNome(r.user_id))}). Resta in elenco come annullata, con il motivo.</p>
+      <input id="tu-pv-motivo" class="input sc-in" placeholder="Motivo (obbligatorio)" value="${escHtml(f.motivo||'')}">
+      ${f.errore?`<p class="sc-nota" style="color:#B91C1C">${escHtml(f.errore)}</p>`:''}
+      <div class="sc-azioni" style="margin-top:10px"><button class="btn sc-scuro" ${f.salvo?'disabled':''} onclick="tuPrivAnnullaOk()">SÌ, ANNULLA LA PRIVATA</button><button class="btn" onclick="tuPrivChiudi()">No, lasciala</button></div></div>`;
+  }else if(f){
+    const opz=(tuStaff||[]).slice().sort((a,b)=>scNome(a).localeCompare(scNome(b),'it')).map(u=>`<option value="${escHtml(u.user_id)}" ${u.user_id===f.user_id?'selected':''}>${escHtml(scNome(u))}</option>`).join('');
+    const allievo=f.persona?`<p style="margin:0;font-size:15px"><b>${escHtml(f.persona.nome)}</b> · <a href="#" onclick="tuPrivCambiaAllievo();return false">cambia</a></p>`
+      :(f.nome?`<p style="margin:0;font-size:15px"><b>${escHtml(f.nome)}</b> (non è nel portale) · <a href="#" onclick="tuPrivCambiaAllievo();return false">cambia</a></p>`
+      :`<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="tu-pv-q" class="input sc-in" style="flex:1;min-width:180px" placeholder="Nome o cognome dell’allievo" value="${escHtml(f.q||'')}" onkeydown="if(event.key==='Enter'){event.preventDefault();tuPrivCerca()}"><button class="btn sc-scuro sc-piccolo" onclick="tuPrivCerca()">CERCA</button><button class="btn sc-piccolo" onclick="tuPrivNomeLibero()">Non è nel portale</button></div>
+        ${f.ris?(f.ris.length?f.ris.map((r,i)=>`<button class="btn sc-piccolo" style="display:block;width:100%;text-align:left;margin-top:6px" onclick="tuPrivScegli(${i})">${escHtml(((r.nome||'')+' '+(r.cognome||'')).trim())}</button>`).join(''):'<p class="sc-nota">Nessuno con questo nome nel portale. Scrivi nome e cognome e tocca “Non è nel portale”.</p>'):''}`);
+    modulo=`<div class="card" style="padding:14px;margin-bottom:12px">
+      <p style="margin:0 0 10px;font-size:15px"><b>${f.modo==='nuova'?'Segna una privata per un istruttore':'Correggi la privata'}</b></p>
+      <label class="sc-sub" for="tu-pv-user">Chi ha fatto la lezione</label>
+      ${f.modo==='nuova'?`<select id="tu-pv-user" class="input sc-in"><option value="">Scegli l’istruttore</option>${opz}</select>`:`<p style="margin:0 0 4px;font-size:15px"><b>${escHtml(tuNome(f.user_id))}</b></p>`}
+      <label class="sc-sub" style="display:block;margin-top:10px">Con chi</label>${allievo}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+        <div style="flex:1;min-width:150px"><label class="sc-sub" for="tu-pv-data">Giorno</label><input id="tu-pv-data" type="date" max="${tuIso(new Date())}" class="input sc-in" value="${escHtml(f.data||'')}"></div>
+        <div style="flex:1;min-width:110px"><label class="sc-sub" for="tu-pv-oi">Dalle (facoltativo)</label><input id="tu-pv-oi" type="time" class="input sc-in" value="${escHtml(f.oraI||'')}"></div>
+        <div style="flex:1;min-width:110px"><label class="sc-sub" for="tu-pv-of">Alle (facoltativo)</label><input id="tu-pv-of" type="time" class="input sc-in" value="${escHtml(f.oraF||'')}"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+        <div style="flex:1;min-width:150px"><label class="sc-sub" for="tu-pv-euro">${f.modo==='nuova'?'Importo diverso (facoltativo)':'Importo'}</label><input id="tu-pv-euro" inputmode="decimal" class="input sc-in" placeholder="${f.modo==='nuova'?'vuoto = lo mette il portale':''}" value="${escHtml(f.euro||'')}"></div>
+        <div style="flex:2;min-width:200px"><label class="sc-sub" for="tu-pv-note">Nota (facoltativa)</label><input id="tu-pv-note" class="input sc-in" value="${escHtml(f.note||'')}"></div>
+      </div>
+      <p class="sc-nota">${f.modo==='nuova'?'Se lasci vuoto l’importo, il portale mette la tariffa dell’allievo (se ne ha una) oppure 15 €. Entra subito nei compensi del mese.':'La correzione cambia subito i compensi del mese.'}</p>
+      ${f.errore?`<p class="sc-nota" style="color:#B91C1C">${escHtml(f.errore)}</p>`:''}
+      <div class="sc-azioni" style="margin-top:10px"><button class="btn sc-scuro" ${f.salvo?'disabled':''} onclick="tuPrivSalva()">${f.salvo?'SALVO…':'SALVA'}</button><button class="btn" onclick="tuPrivChiudi()">Chiudi senza salvare</button></div></div>`;
+  }
+  const bottone=puo&&!f?'<div class="sc-azioni" style="margin-bottom:8px"><button class="btn sc-scuro sc-piccolo" onclick="tuPrivApri(null)">+ SEGNA UNA PRIVATA PER UN ISTRUTTORE</button></div>':'';
+  const elenco=!tuPriv.length?'<p class="sc-vuoto">Nessuna lezione privata fuori agenda in questo mese.</p>':tuPriv.map(r=>{
+    const ann=r.stato==='annullata',ore=r.ora_inizio?' · '+scOra(r.ora_inizio)+(r.ora_fine?'–'+scOra(r.ora_fine):''):'';
+    return `<div class="sc-riga"><div class="sc-riga-main"><b>${escHtml(tuNome(r.user_id))}</b> con ${escHtml(tuPrivAllievo(r))}
+      <div class="sc-sub">${escHtml(scDataLunga(r.data))}${escHtml(ore)}${r.data_incerta?' · data non precisa':''}${r.note?' · '+escHtml(r.note):''}</div></div>
+      ${ann?'<span class="sc-stato grigio">annullata</span>':''}<b>${ann?tuEur(0):tuEur(r.euro)}</b>
+      ${puo&&!ann&&!f?`<button class="btn sc-piccolo" onclick="tuPrivApri('${r.id}')">CORREGGI</button><button class="btn sc-piccolo" onclick="tuPrivAnnullaApri('${r.id}')">ANNULLA</button>`:''}</div>`;
+  }).join('');
+  box.innerHTML=modulo+bottone+elenco;
 }
 /* ── v3.148 Compensi a percentuale: Mellozzini su Expert e Giovani, quota in slot_piano_staff.percentuale, dal 1/10/2026.
    Conto del mese da v_compenso_percentuale_mese: incassi del corso (ogni pagamento diviso in parti uguali sui mesi
@@ -12957,8 +13094,8 @@ function tuEsportaCsvCosti(){
   const n=v=>String(Number(v||0)).replace('.',',');
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const mese=document.getElementById('tu-mese-costi').value;
-  const righe=[['Persona','Mese','Lezioni corsi','Euro corsi','Prime Lezioni','Euro Prime Lezioni','Ore monitor','Euro monitor','Totale euro','Sostituzioni','Assenze','Da confermare'].join(';')]
-    .concat(tuCosti.map(r=>[q(r.persona),q(mese),r.lezioni_corsi,n(r.euro_corsi),r.prime_lezioni,n(r.euro_prime),n(r.ore_monitor),n(r.euro_monitor),n(r.totale),r.sostituzioni,r.assenze,r.da_confermare].join(';')));
+  const righe=[['Persona','Mese','Lezioni corsi','Euro corsi','Prime Lezioni','Euro Prime Lezioni','Ore monitor','Euro monitor','Private','Euro private','Rettifiche euro','Totale euro','Sostituzioni','Assenze','Da confermare'].join(';')]
+    .concat(tuCosti.map(r=>[q(r.persona),q(mese),r.lezioni_corsi,n(r.euro_corsi),r.prime_lezioni,n(r.euro_prime),n(r.ore_monitor),n(r.euro_monitor),Number(r.lezioni_private||0),n(r.euro_private),n(r.euro_rettifiche),n(r.totale),r.sostituzioni,r.assenze,r.da_confermare].join(';')));
   const blob=new Blob(['﻿'+righe.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='costi_staff_'+mese+'.csv';
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
