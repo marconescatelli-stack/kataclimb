@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<!-- KC-BUILD: oggi v2.73 · 2026-11-30 · NON C'ERA LEZIONE CON LA REGOLA SCRITTA (Marco 30 nov: lezione senza allievi = 5 €/ora solo se l'istruttore era in Accademia; se non c'era, lezione non svolta, 0 €). In Da sistemare → Presenze da confermare: NON C'ERA LEZIONE non è più mai "suggerito" (che l'istruttore ci fosse lo sa solo lui); senza prenotazioni nessun bottone è suggerito; riga d'aiuto e conferma dicono la regola. Solo testi e suggerimento, nessuna modifica al DB. CUMULA v2.72 (sotto). -->
 <!-- KC-BUILD: oggi v2.72 · 2026-11-30 · IL RIQUADRO DELLE PERSONE DI INTERESSE SI SPIEGA DA SOLO (Marco 30 nov: "facciamo che il portale spiega il colore, se no li riempio di messaggi e poi si dimenticano"). Nel riquadro arancione "Persone di interesse · sicurezza" due righe fisse dicono cos'è, cosa fare, chi lo vede e a chi scrivere per correggerlo. Sulla scheda della persona la riga arancione diventa "Attenzione · persona di interesse". Solo testi, nessuna modifica al DB. CUMULA v2.71 (sotto). -->
 <!-- KC-BUILD: oggi v2.71 · 2026-11-30 · PERSONE DI INTERESSE ONLINE (Marco 30 nov: "risolviamo i conflitti e chiudiamo le PR aperte"). Porta in pagina la parte della PR #155 del 19 nov, rimasta aperta per un conflitto sulla sola riga di versione: lista fissa "Persone di interesse · sicurezza" nel pannello del turno e in "Chi segui stasera?", riga "Attenzione" sulla card della persona (RPC persone_di_interesse, DB persone_di_interesse_2026_11_19). Nessuna riga di codice cambiata rispetto alla PR. CUMULA v2.70 (sotto). -->
 <!-- KC-BUILD: oggi v2.70 · 2026-11-27 · LE SUE SETTIMANE NELLA SCHEDA ALLIEVO (Marco 27 nov, caso Emanuele Drizzi, "lo farei per tutti"; DB le_mie_settimane_2026_11_27, kc-settimane.js v1.0, Master v4.80). Nella Scheda Allievo, sotto il Percorso, la sezione "Le sue settimane": una riga per settimana (lunedì–domenica, dalla settimana in corso indietro, al massimo 8) con le lezioni (giorno, corso per esteso, ora, presente / assente / prenotata / presenza non segnata) e i giorni di Sala con Monitor. È la stessa cosa che l'allievo legge nel suo profilo. Solo lettura, per tutto lo staff; nessun numero salvato. Non compare nella scheda ridotta della sala. CUMULA v2.69. -->
@@ -1692,7 +1693,7 @@ function disegnaSistema(){
     if(!L.length)return '';
     return `<div class="sist-gr">${esc(tit)}<span>${L.length}</span></div>`
       +(tipo==='istruttori_in_piu'?'<p class="sist-aiuto">Il piano prevede un istruttore e un assistente. Se in lezione ci sono più istruttori o assistenti del previsto, si pagano tutti: controlla che sia giusto.</p>':'') // v2.60
-      +(tipo==='presenza_mancante'?'<p class="sist-aiuto">Prima Lezione con l’istruttore presente ma nessun allievo: PRESENTE (vale come vuota, 5 €/h). NON C’ERA LEZIONE solo se la lezione non si è tenuta e l’istruttore non c’era.</p>':'') // v2.39
+      +(tipo==='presenza_mancante'?'<p class="sist-aiuto">Lezione senza allievi: se l’istruttore era in Accademia in quell’ora, PRESENTE (5 €/ora). NON C’ERA LEZIONE solo se l’istruttore non c’era: vale 0 €.</p>':'') // v2.39
       +L.map(([r,i])=>rigaSistema(r,i)).join('');
   }).join('');
 }
@@ -1701,8 +1702,8 @@ function rigaSistema(r,i){
   let az='', aiuto='';
   if(r.tipo==='presenza_mancante'){
     const sug=sistSugNonSvolta(r); // v2.39
-    az=b('presente','PRESENTE',!sug,!sug)+b('assente','ASSENTE')+b('sostituisci','SOSTITUISCI')+b('non_svolta','NON C’ERA LEZIONE',sug,sug);
-    aiuto=`<p class="sist-aiuto">${sug?'Nessuna prenotazione per questa lezione. ':''}NON C’ERA LEZIONE: nessun allievo o corso non attivo: non è un’assenza, non si paga e non cerca il sostituto.</p>`;
+    az=b('presente','PRESENTE',!sug,!sug)+b('assente','ASSENTE')+b('sostituisci','SOSTITUISCI')+b('non_svolta','NON C’ERA LEZIONE'); // v2.73 mai suggerito: lo sa solo l'istruttore se c'era
+    aiuto=`<p class="sist-aiuto">${sug?'Nessuna prenotazione per questa lezione. ':''}Nessun allievo? Chiedi all’istruttore se era in Accademia: se c’era, PRESENTE (5 €/ora). NON C’ERA LEZIONE solo se l’istruttore non c’era: vale 0 €.</p>`;
   }
   else if(r.tipo==='turno_da_chiudere') az=b('chiudi','CHIUDI TURNO',1);
   else if(r.tipo==='ruolo_da_verificare') az=b('togli','TOGLI',1)+b('estremo','CASO ESTREMO, CONFERMA');
@@ -1791,7 +1792,8 @@ async function sistAzione(az,i,btn){
   }
   if(az==='non_svolta'){ // v2.39: tutta la lezione, nessun sostituto, 0 €
     dialogo(`<p><b>Sei sicuro?</b> La lezione di ${esc(quando)} · ${esc(lez)} risulta non svolta per tutti gli istruttori segnati.</p>
-      <p>Non è un’assenza, non si paga e non cerca il sostituto.</p>`,
+      <p>Non è un’assenza, non si paga e non cerca il sostituto.</p>
+      <p><b>Solo se l’istruttore non era in Accademia.</b> Se c’era, anche senza allievi, torna indietro e metti PRESENTE: vale 5 €/ora.</p>`,
       ['SÌ, NON C’ERA LEZIONE',async()=>{
         if(btn)btn.disabled=true;
         const{data,error}=await sb.rpc('impegno_presenza',{p_impegno_id:r.impegno_id,p_azione:'non_svolta'});

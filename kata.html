@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<!-- KC-BUILD: kata v1.7 · 2026-11-30 · LISTA KATA v3 + DESCRIZIONI — decisione di Marco, 30 nov 2026 (KataClimb_Lista_Kata_v3, Kata_Descrizioni_v0_1). (1) KN: nuova tabella dei 33 nomi (nuovi l'11 Sviluppo dell'Immaginario, il 26 Manovre base su materassi, il 28 Manovre base su corda; il 2 diventa L'Atterraggio; Buddy Check passa dal 33 al 27; via Test Progressivo in Parete, Mini-Caduta Tecnica, Ammortizzamento del Volo). (2) KD nuovo, subito dopo KN: descrizione breve di ogni Kata, mostrata sotto il nome nella scheda (riga .kdesc a tutta larghezza sotto nome e video, piu' piccola e tenue, va a capo, testo con escape: cosi' sul telefono i riquadri dei video non si stringono) SOLO sui Kata aperti (stessa regola di kataVisibile); sui Kata col lucchetto solo il nome. Mai sul sito pubblico. (3) CT: open 1-7 e 12-16, advance 8-11 con extra '+ ripasso' (via 'Prep. Kata 27'), intro 17-29, evo 30-33. (4) KATA_PER_CORSO uguale a CT; essence 1-10 e 12-16 (senza l'11, decisione Marco 30 nov); intensivi e tappe (decisioni di Marco, 30 nov sera): Intensivo Open come Essence-K 1-10 e 12-16, Intro Lead e Legami-K 17-19 piu' 26 e 28, Intro Belay e Custode-K 20-29, Evo 27 e 30-33, Fly-K tutti da 1 a 33. (5) Formato del Kata dappertutto dove si mostra (griglia, finestra di caricamento, video, festa della certificazione, spostamento video, avvisi, Il mio percorso): "K28 · Manovre base su corda" con kataNome(k), nel blocco condiviso subito dopo KD; KN resta solo il nome. Nella griglia tolto il quadratino col numero (.knum): il numero e' gia' in "K28 ·" e non va ripetuto; lo stato resta nel colore della scheda, nella ✓ e nelle coppe. Blocchi KN, KD, CT, KATA_PER_CORSO identici byte per byte fra kata.html e portale.html. Va online INSIEME allo SQL di rinumerazione di kata_videos.kata_num. Upload, validazione, slot e durate invariati. CUMULA v1.6. -->
 <!-- KC-BUILD: kata v1.6 · 2026-11-02 · VIDEO KATA: MEMORIA 20 s, VALIDAZIONE 15 s (decisione Marco 2 nov: chi impara deve poter caricare, chi certifica deve essere immediato). KATA_MAX_DURATION unica → KATA_MAX_DURATION_MEMORIA 20 / KATA_MAX_DURATION_VALIDAZIONE 15 + kataMaxDur(slot). Nient'altro. CUMULA v1.5 (sotto). -->
 <!-- KC-BUILD: kata v1.5 · 2026-10-18 · INTENSIVI E TAPPE: KATA_PER_CORSO + 7 chiavi (intensivo_sabato_open/intro_lead/intro_belay/evo, legami_k, custode_k, fly_k), blocco identico a portale v3.133. Nient'altro. CUMULA v1.4 · 2026-10-14 · VIDEO RIDOTTI A 720p DAL PORTALE (decisione Marco 14 ott, vale per tutti; Cantieri aperti E8): niente piu' rifiuto per risoluzione. Se il lato corto supera VIDEO_TARGET_SHORT_SIDE (720) il video viene ricodificato nel browser a 720p (H.264/MP4, ~2,2 Mbps, audio copiato se possibile, verticale resta verticale) con WebCodecs tramite Mediabunny 1.60.0 da jsdelivr, caricato solo quando serve; gia' <=720 parte l'originale. Durata controllata PRIMA (kata 12s, dalla costante). Ripiego se il browser non ce la fa: originale solo se lato corto <=1080 e <=500 MB, altrimenti messaggio chiaro. Paracadute 500 MB sul file che parte, 2 GB sul file scelto. Fase 'Preparo il video... X%' nel riquadro, Carica spento finche' non finisce, chiudere il riquadro annulla. Riepilogo con risoluzione e peso prima/dopo. Testi delle regole senza '1080p / no 4K'. Blocco 'VIDEO RIDOTTO A 720p' identico a portale v3.131. Worker stream-bridge e DB non toccati. CUMULA v1.3 · 2026-10-09 · VIDEO KATA MASSIMO 12 SECONDI (decisione Marco 9 ott, audit giro 2): KATA_MAX_DURATION 20 -> 12; il testo della dropzone diceva 'max 20s' scritto a mano, ora lo legge dalla costante come il messaggio d'errore. Nient'altro. CUMULA v1.2 · 2026-09-20 · KATA 1-15 APERTI A CHI HA ESSENCE-K (allineamento del blocco condiviso, stesso giro di portale v3.119). Dal 20 set 2026 chi compra l'intensivo ESSENCE-K si ritrova il profilo creato dal sistema (stripe-worker → attiva_essence) con una riga iscrizioni_corso tipo_corso='essence', status 'terminata'. Nel blocco condiviso "KATA VISIBILI PER CORSO" nuova chiave essence:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]: regola di Marco, in ESSENCE-K si lavorano quasi tutti i Kata dell'Advance oltre a quelli dell'Open e i video vanno caricati negli slot. kataVisibile fa gia' l'unione e KATA_STATUS_SVOLTO contiene gia' 'terminata': nient'altro cambia. KATA_SENZA_CORSO=['open'] e' CONFERMATO da Marco il 20 set 2026 (tolta la dicitura "da confermare, default provvisorio"). Il blocco resta IDENTICO byte per byte a quello di portale.html. Nient'altro toccato in questa pagina. CUMULA v1.1 · 2026-09-18 · KATA VISIBILI PER CORSO + AVVISI (due lavori in un solo deploy). (1) VISIBILITA' — regola di Marco, 18 set 2026: una persona vede i Kata dei corsi che sta svolgendo e di quelli gia' svolti; gli altri restano in lista, spenti, col lucchetto. Via la soglia unica k>=12 legata allo step del profilo: era sbagliata nella SOGLIA (i Kata 8, 9 e 10 sono del Corso Advance KataClimb, non dell'Open) e nella FONTE (lo step non c'entra e per giunta era disallineato: kata.html sbloccava a step>=2, portale.html a step>=3). Ora un blocco condiviso IDENTICO a quello di portale.html: mappa KATA_PER_CORSO da KataClimb_Lista_Kata_v2 (open 1-7 e 11-15, advance 8-10, intro_corda 16-26, evo_corda 27-33; le chiavi sono i tipo_corso veri), kataVisibile(k, corsiSvolti), kataVedeTutto(role, staffRole) e kataCorsiSvolti(), che legge iscrizioni_corso — fonte autorevole, RLS iscrizioni_owner_read verificata, stessa query gia' usata da profilo.html loadPercorso, nessuna colonna nuova. Valgono tutti gli status presenti (attiva, terminata, completata_pregressa, sospesa): completata_pregressa e' il percorso riconosciuto a chi era in Accademia prima del sistema ed e' la gran parte dello storico, sospesa vale perche' chi ha un corso sospeso lo ha comunque iniziato. Chi non ha nessun corso CON KATA vede i Kata dell'Open (KATA_SENZA_CORSO, default PROVVISORIO da confermare con Marco): kataVisibile tiene solo le chiavi presenti in KATA_PER_CORSO, perche' a DB esistono tipo_corso senza Kata propri (prima_lezione, lezioni_speciali, fly) e chi ha solo quelli si sarebbe ritrovato tutti e 33 i Kata bloccati. Staff, creator e istruttori vedono tutto, come prima. Se la lettura delle iscrizioni fallisce si ricade sul default: nessuna pagina si rompe. (2) AVVISI — Censimento Avvisi v0.2, blocco D, pagina agganciata a /kc-avvisi.js?v=2: (E1) la scheda di un Kata col lucchetto non rispondeva al tocco, ora dice che si apre piu' avanti nel percorso; va nel modale e non nel toast, che dura 2,4s e questa e' una frase da leggere. (E2) caricamento video fallito: alla persona la frase del registro, il messaggio tecnico resta in console. (E3) 'Target mancante' e l'errore grezzo di apriSlotProblema diventano errore_tecnico. NON toccati upload, validazione, slot video. CUMULA v1.0 · 2026-06-13 · VISTA ALLIEVO DEI PROPRI KATA (pagina a fuoco, estratta dal portale per alleggerirlo).
      Tab corsi (CT) + griglia 2-slot (Memoria/Validazione) con TUTTI gli stati incl. 'rejected'.
@@ -61,6 +62,7 @@ a{color:inherit;text-decoration:none}
 .knum{width:30px;height:30px;border-radius:9px;background:rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
 .kname{font-size:15px;font-weight:600;line-height:1.2}
 .kcount{font-size:12px;color:var(--text3);margin-top:1px}
+.kdesc{flex-basis:100%;width:100%;font-size:12px;color:var(--text3);line-height:1.4;margin:-4px 0 1px 0;padding-right:8px;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
 .kslots{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap}
 .vs{width:80px;aspect-ratio:1.6/1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:all .2s}
 .vs .si{font-size:16px}
@@ -210,12 +212,53 @@ const CFG={
   WORKER:'https://kataclimb-stream-bridge.marconescatelli.workers.dev',
 };
 const CF_STREAM_BASE='https://customer-w6v58fe3qv5tc0m4.cloudflarestream.com/';
-const KN={1:'Il Pronti',2:'Atterraggio',3:'Il Gradino',4:'Lo Scorrere',5:'Il Piombo',6:"Blocco dell'Asse",7:"Angolo d'Incidenza in Parete",8:"Angolo d'Incidenza in Sospensione",9:'Fuori–Dentro–Fuori',10:'Tutto in Uno',11:'Appendersi (Fiducia)',12:'Andare su Corda',13:'Altalena',14:'Progressione Appendersi Alto',15:'Pendoli',16:'Processo di Moschettonaggio',17:'Appendersi da Primo',18:'Pendolo in Calata',19:'Setup Sicura',20:'Postura di Sicura',21:'Dare / Recuperare Corda',22:'Blocca / Sblocca',23:'Dare e Recuperare Veloce',24:'Calata',25:'Test Progressivo in Parete',26:'Accompagnare il Compagno',27:'Lettura e Individuazione Via',28:'Determinazione Punto di Volo',29:'Progressività del Volo',30:'Mini-Caduta Tecnica',31:'Postura di Sicura Dinamica',32:'Ammortizzamento del Volo',33:'Buddy Check'};
+const KN={1:'Il Pronti',2:"L'Atterraggio",3:'Il Gradino',4:'Lo Scorrere',5:'Il Piombo',6:"Blocco dell'Asse",7:"Angolo d'Incidenza in Parete",8:"Angolo d'Incidenza in Sospensione",9:'Fuori–Dentro–Fuori',10:'Tutto in Uno',11:"Sviluppo dell'Immaginario",12:'Appendersi (Fiducia)',13:'Andare su Corda',14:'Altalena',15:'Progressione Appendersi Alto',16:'Pendoli',17:'Processo di Moschettonaggio',18:'Appendersi da Primo',19:'Pendolo in Calata',20:'Setup Sicura',21:'Postura di Sicura',22:'Dare / Recuperare Corda',23:'Blocca / Sblocca',24:'Dare e Recuperare Veloce',25:'Calata',26:'Manovre base su materassi',27:'Buddy Check',28:'Manovre base su corda',29:'Accompagnare il Compagno',30:"Selezione dell'itinerario",31:'Dichiarazione del Processo',32:'Progressività del Volo',33:'Postura di Sicura Dinamica'};
+/* Descrizione breve del Kata, mostrata sotto il nome. Parole di Marco (30 nov 2026).
+   Solo qui dentro, per chi e' iscritto: NON va sul sito pubblico.
+   Se per un numero manca, non si mostra niente. Sono descrizioni brevi: Marco le estendera'. */
+const KD={
+1:"Un piede avanti: il corpo è pronto. Non una posizione, un campo: avanti, indietro, destra, sinistra, tutto è possibile. È il Kata che contiene tutti gli altri.",
+2:"Il pilota sei tu: sei tu che rendi l'atterraggio morbido. Dal Pronti fino a terra frenando sempre, e ritorno al Pronti.",
+3:"Tra piano orizzontale e piano verticale. Asse inclinato per dietro, calzata, e il peso che entra e riesce. Entra il bacino, non la testa.",
+4:"Entri in parete, tocchi e vai, esci e atterri. Senza blocchi: scorri, e ti diverti.",
+5:"Il piede va sotto l'asse, per scaricare il peso. Appeso, in ascolto della gravità: un silenzio che non è vuoto, è pieno di sensazione.",
+6:"Quiete attiva: stare fermi non è gratis. Tutto bloccato in postura, si muove solo la gamba dietro.",
+7:"Ci si alza in parete senza spingere con le gambe e senza tirare con le braccia: solo inarcando la schiena.",
+8:"Appeso, contrai apposta e scopri che eri già contratto. Poi rilasci, e scendi più in basso di prima.",
+9:"Il movimento inerziale. Vai molto più fuori per prendere la rincorsa, entri, stacchi la mano al punto morto, e freni il ritorno.",
+10:"Tutti i Kata primari in un solo esercizio, in parete. Il movimento parte dalla schiena, dal baricentro.",
+11:"Imparare a vedere. Davanti alla parete leggi, memorizzi una presa alla volta, mimi e dichiari le prese a voce.",
+12:"A mezzo metro da terra, tutte e due le mani sul nodo: ti affidi a chi tiene la corda. Si guarda il compagno, non gli strumenti.",
+13:"Sali un altro po' sulla corda, senza la sfida di arrivare in alto. Ti fermi, e stai nella nuova altezza.",
+14:"La gestione del corpo su corda: piedi davanti, tallone in basso, spinte per dietro e atterraggio in parete smorzando.",
+15:"Uno stop a ogni rinvio. Nessuno ti chiede niente: stai lì, e vedi che puoi sostenere quel disagio.",
+16:"In caduta non si cade dritti: si gestiscono le oscillazioni. Schiena tenuta, gambe reattive, sempre in spinta.",
+17:"Attenzione divisa: ti sostieni in parete e gestisci la corda. Cinque fasi: posizione, prendere corda, rotazione, calzata, inserimento.",
+18:"Come appendersi da secondo, con più carico verso l'ultima protezione. Passo indietro, deciso.",
+19:"La calata non è 'tanto è finita': corpo attivo, lontano dalla parete, in spinta.",
+20:"Una mano fa una cosa, l'altra ne fa un'altra. Il gesto pulito ti rende affidabile.",
+21:"È il Pronti con l'attrezzo. Chi sta sotto è più attento di chi sta sopra, e garantisce il contesto.",
+22:"Le manovre corrette dell'attrezzo, senza perdere il Pronti. Tre bracciate date, tre recuperate.",
+23:"Bloccare quando il compagno vuole fermarsi, sbloccare quando riparte. Una manualità da imparare a sentire.",
+24:"L'azione pura: tre bracciate date e tre recuperate, mentre il compagno moschettona.",
+25:"Dipende da te: chi è appeso non può fare nulla. Concedere corda con costanza, senza effetto yo-yo.",
+26:"Manovre base di corda sul muro con materassi. Col compagno, in sincrono.",
+27:"Il controllo reciproco prima di partire: nodo, attrezzo, imbrago, moschettoni chiusi, rinvii. Niente dato per scontato.",
+28:"Manovre base di corda sulla parete scuola corda. Uno sale davvero e l'altro lo tiene.",
+29:"La sicura a chi va da primo: coricarlo dando corda, creando spazio tra lui e la parete.",
+30:"Per volare serve spazio aereo. Si cercano campi del possibile, non campi di sicurezza.",
+31:"Prima di partire dichiari al compagno fin dove arrivi, dove voli e con che sequenza.",
+32:"Il volo a passetti: ti appendi, poi un passo e ti lasci andare, poi un altro. La cordata impara a gestirlo.",
+33:"Chi fa sicura accompagna il volo: carichi, e vai avanti e in alto col bacino. Non è un salto."
+};
+/* Come si mostra un Kata: "K28 · Manovre base su corda" (decisione di Marco, 30 nov 2026).
+   KN resta solo il nome: il prefisso K+numero lo aggiunge sempre chi lo mostra, con questa. */
+function kataNome(k){ return 'K' + k + (KN[k] ? ' · ' + KN[k] : ''); }
 const CT=[
-  {id:'open',label:'Open',sub:'Linguaggio del Corpo',color:'#0A7F4B',katas:[1,2,3,4,5,6,7,11,12,13,14,15],phase:'Corpo + Gravità'},
-  {id:'advance',label:'Advance',sub:'Corpo in Azione',color:'#064E2F',katas:[8,9,10],extra:'+ Prep. Kata 27 + ripasso',phase:'Corpo avanzato'},
-  {id:'intro',label:'Intro Corda',sub:'Legami',color:'#2E86AB',katas:[16,17,18,19,20,21,22,23,24,25,26],phase:'Sistema + Cordata'},
-  {id:'evo',label:'Evo Corda',sub:'Fly',color:'#7B2D8E',katas:[27,28,29,30,31,32,33],phase:'Vuoto + Fiducia'},
+  {id:'open',label:'Open',sub:'Linguaggio del Corpo',color:'#0A7F4B',katas:[1,2,3,4,5,6,7,12,13,14,15,16],phase:'Corpo + Gravità'},
+  {id:'advance',label:'Advance',sub:'Corpo in Azione',color:'#064E2F',katas:[8,9,10,11],extra:'+ ripasso',phase:'Corpo avanzato'},
+  {id:'intro',label:'Intro Corda',sub:'Legami',color:'#2E86AB',katas:[17,18,19,20,21,22,23,24,25,26,27,28,29],phase:'Sistema + Cordata'},
+  {id:'evo',label:'Evo Corda',sub:'Fly',color:'#7B2D8E',katas:[30,31,32,33],phase:'Vuoto + Fiducia'},
 ];
 /* v1.6 due limiti, uno per slot (decisione Marco 2 nov 2026): identici a portale.html */
 const KATA_MAX_DURATION_MEMORIA=20;      // slot 1 · Memoria (decisione Marco 2 nov 2026)
@@ -236,7 +279,7 @@ let kataCorsiMiei=[],kataVedoTutto=false;
 /* ═══ KATA VISIBILI PER CORSO — BLOCCO CONDIVISO ══════════════════════
    REGOLA (Marco, 18 settembre 2026): una persona vede i Kata dei corsi che sta svolgendo
    e di quelli gia' svolti. Gli altri restano in lista, col lucchetto.
-   MAPPA: KataClimb_Lista_Kata_v2, fonte autorevole. Le chiavi sono i tipo_corso VERI di
+   MAPPA: KataClimb_Lista_Kata_v3 (30 nov 2026), fonte autorevole. Le chiavi sono i tipo_corso VERI di
    iscrizioni_corso — intro_corda ed evo_corda, non "intro" ed "evo".
    Prima qui c'era una soglia unica k>=12 legata allo step del profilo: sbagliata nella
    soglia (i Kata 8, 9 e 10 sono dell'Advance, non dell'Open) e nella fonte (lo step e'
@@ -244,28 +287,33 @@ let kataCorsiMiei=[],kataVedoTutto=false;
    ⚠ QUESTO BLOCCO E' IDENTICO IN kata.html E portale.html: se cambia, si cambia in
    entrambi, nello stesso giro. */
 const KATA_PER_CORSO = {
-  open:        [1,2,3,4,5,6,7,11,12,13,14,15],
-  advance:     [8,9,10],
-  intro_corda: [16,17,18,19,20,21,22,23,24,25,26],
-  evo_corda:   [27,28,29,30,31,32,33],
+  open:        [1,2,3,4,5,6,7,12,13,14,15,16],
+  advance:     [8,9,10,11],
+  intro_corda: [17,18,19,20,21,22,23,24,25,26,27,28,29],
+  evo_corda:   [30,31,32,33],
   /* ESSENCE-K (regola di Marco, 20 settembre 2026): nell'intensivo si lavorano quasi
      tutti i Kata dell'Advance oltre a quelli dell'Open, e i video vanno caricati negli
-     slot come in un corso qualsiasi. Quindi chi ha comprato ESSENCE-K ha aperti i Kata
-     1-15 da subito. La riga essence la scrive il sistema in iscrizioni_corso (funzione
+     slot come in un corso qualsiasi. Quindi chi ha comprato ESSENCE-K ha aperti da subito
+     i Kata 1-10 e 12-16: Open e Advance SENZA l'11 (Lista Kata v3, decisione di Marco del
+     30 nov 2026: negli intensivi lo Sviluppo dell'Immaginario non si affronta direttamente).
+     La riga essence la scrive il sistema in iscrizioni_corso (funzione
      attiva_essence, dal 20 set 2026) con status 'terminata', gia' compreso in
      KATA_STATUS_SVOLTO: non serve nient'altro perche' kataVisibile la veda. */
-  essence:     [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+  essence:     [1,2,3,4,5,6,7,8,9,10,12,13,14,15,16],
   /* INTENSIVI E TAPPE (Marco, 17-18 ottobre 2026): ogni intensivo/tappa e' un corso a
      parte in iscrizioni_corso (riga scritta da attiva_evento, status 'terminata', data
      dell'evento) che VALE COME il corso dell'Accademia (tabella DB corsi_equivalenze).
-     Qui solo quali Kata apre. Tabella in CONSEGNA_Checkout_Unico_Eventi_v0_1. */
-  intensivo_sabato_open:        [1,2,3,4,5,6,7,11,12,13,14,15],
-  intensivo_sabato_intro_lead:  [16,17,18],
-  intensivo_sabato_intro_belay: [19,20,21,22,23,24,25,26],
-  intensivo_sabato_evo:         [27,28,29,30,31,32,33],
-  legami_k:                     [16,17,18],
-  custode_k:                    [19,20,21,22,23,24,25,26],
-  fly_k:                        [27,28,29,30,31,32,33]
+     Qui solo quali Kata apre. Tabella in CONSEGNA_Checkout_Unico_Eventi_v0_1.
+     Lista Kata v3, decisioni di Marco del 30 nov 2026 (sera): Intensivo Open come
+     Essence-K (1-10 e 12-16, senza l'11); Intro Lead e Legami-K 17-19 piu' 26 e 28;
+     Intro Belay e Custode-K 20-29; Evo 27 e 30-33; Fly-K tutti, da 1 a 33. */
+  intensivo_sabato_open:        [1,2,3,4,5,6,7,8,9,10,12,13,14,15,16],
+  intensivo_sabato_intro_lead:  [17,18,19,26,28],
+  intensivo_sabato_intro_belay: [20,21,22,23,24,25,26,27,28,29],
+  intensivo_sabato_evo:         [27,30,31,32,33],
+  legami_k:                     [17,18,19,26,28],
+  custode_k:                    [20,21,22,23,24,25,26,27,28,29],
+  fly_k:                        [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33]
 };
 
 /* Chi non ha ancora nessun corso (e' passato solo dalla Prima Lezione) vede i Kata del
@@ -397,11 +445,12 @@ function renderKataGrid(){
     const exBlock=(ex&&!slot2Cert)?`<div class="kex" onclick="openVideoPreview('${ex.stream_uid}',${k},0,true)"><span class="kex-i">▶</span><span class="kex-t">Esempio del maestro — guardalo prima di registrare</span></div>`:'';
     const certStat=kataCertStatus(certs,k);
     const certBadge=certStat==='attivo'?' · 🏆':(certStat==='in_scadenza'?' · 🚩':(certStat==='scaduto'?' · 🔴':''));
+    // v1.7 descrizione del Kata (KD): riga sotto nome e video, solo sui Kata aperti
+    const kdesc=(!locked&&KD[k])?`<div class="kdesc">${esc(KD[k])}</div>`:'';
     h+=`<div class="kr ${done?'done':''} ${locked?'locked':''}">
       ${locked?'<div class="lock-ov" onclick="avvisoKataBloccato(event)" style="cursor:pointer">🔒</div>':''}
       <div class="ki"><div class="ki-inner">
-        <div class="knum">${String(k).padStart(2,'0')}</div>
-        <div><div class="kname">${KN[k]}</div><div class="kcount">${present}/2${done?' · ✓':''}${certBadge}</div></div>
+        <div><div class="kname">${kataNome(k)}</div><div class="kcount">${present}/2${done?' · ✓':''}${certBadge}</div></div>
       </div></div>
       <div class="kslots">${slots.map((s,i)=>{
         const ic=s&&s.status==='certified';
@@ -434,7 +483,7 @@ function renderKataGrid(){
           ${ie?'<span class="si" style="color:rgba(0,0,0,.18)">+</span>':''}
           <span class="sl">${i===0?'MEMORIA':'VALIDAZIONE'}</span>
         </div>`;
-      }).join('')}</div>${exBlock}${corrBlock}</div>`;
+      }).join('')}</div>${kdesc}${exBlock}${corrBlock}</div>`;
   });
   document.getElementById('kata-grid').innerHTML=h||'<div class="empty-st">Nessun Kata in questo corso.</div>';
 }
@@ -444,8 +493,7 @@ function myTab(i){myTabIdx=i;renderTabs();renderPhase();renderKataGrid();}
 /* ═══ PLAYER ═══ */
 function openVideoPreview(streamUid,kataNum,slotNum,isExample){
   if(!streamUid)return;
-  const pad=String(kataNum).padStart(2,'0');
-  document.getElementById('player-title').textContent=isExample?`Kata ${pad} · Esempio del maestro`:`Kata ${pad} · ${slotNum===1?'Memoria':'Validazione'}`;
+  document.getElementById('player-title').textContent=isExample?`${kataNome(kataNum)} · Esempio del maestro`:`${kataNome(kataNum)} · ${slotNum===1?'Memoria':'Validazione'}`;
   document.getElementById('player-box').innerHTML=`<iframe src="${esc(CF_STREAM_BASE+streamUid+'/iframe')}" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;" allowfullscreen></iframe>`;
   openModal('mo-player');
 }
@@ -453,7 +501,7 @@ function openVideoPreview(streamUid,kataNum,slotNum,isExample){
 /* ═══ GESTIONE SLOT PROBLEMA (fantasmi uploading/error) ═══ */
 async function apriSlotProblema(videoId,kataNum,slotIdx,status){
   if(!videoId)return;
-  if(!confirm(`Lo slot ${slotIdx+1} del Kata ${String(kataNum).padStart(2,'0')} è in stato '${status}'.\n\nProbabile upload non andato a buon fine. Vuoi liberarlo per ricaricare?`))return;
+  if(!confirm(`Lo slot ${slotIdx+1} di ${kataNome(kataNum)} è in stato '${status}'.\n\nProbabile upload non andato a buon fine. Vuoi liberarlo per ricaricare?`))return;
   try{
     const{error}=await sb.from('kata_videos').delete().eq('id',videoId);
     if(error)throw error;
@@ -470,7 +518,7 @@ function openUpload(k,s){
   document.getElementById('upload-prog').classList.add('hidden');
   document.getElementById('upload-title').textContent='Carica Video';
   document.getElementById('upload-dz-sub').textContent='MP4/MOV · max '+kataMaxDur(s)+'s · qualsiasi qualità: il portale prepara il video a '+VIDEO_TARGET_SHORT_SIDE+'p';
-  document.getElementById('upload-info').innerHTML=`Kata ${String(k).padStart(2,'0')} — ${KN[k]}<br>${s===0?'Memoria (permanente 🔒)':'Validazione (sostituibile)'}`;
+  document.getElementById('upload-info').innerHTML=`${kataNome(k)}<br>${s===0?'Memoria (permanente 🔒)':'Validazione (sostituibile)'}`;
   document.getElementById('upload-warn').classList.toggle('hidden',s>=1);
   openModal('mo-upload');
 }
