@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<!-- KC-BUILD: regala v1 · 2026-11-30 · REGALA LA PRIMA LEZIONE ADULTI (decisioni Marco 30 nov, stripe-worker v3.103, DB buoni_regalo). Pagina senza login, noindex per ora (si toglie quando parte la promozione), fuori dalla sitemap. Tre passi, uno alla volta: (1) per chi è: nome, cognome, messaggio facoltativo fino a 200 caratteri con contatore, e la riga sui 18 anni con il rimando a WhatsApp per bambini e ragazzi; (2) i tuoi dati: nome, cognome, email, telefono ("Il buono arriva a questa email"); (3) riepilogo con "Come funziona" e la validità letta da GET /buono-info (mai scritta qui), bottone "Paga 25 € e ricevi il buono" → POST /create-checkout-session prodotto buono_prima_lezione → Stripe. Prima del redirect InitiateCheckout (Pixel, se c'è il consenso) e l'email e il nome di chi riceve in sessionStorage per la schermata finale. ?fatto=1: "Buono pagato. Te lo abbiamo mandato a …". ?cancelled=1: banner come inizia.html. /buono-info che non risponde: bottone spento e frase per riprovare. Uscire a metà con dati scritti: il browser chiede "Sei sicuro?". Errori del Worker mostrati con la loro frase, via kcAvvisi. Prezzo e data dal Worker. Nessuna scrittura sul DB. -->
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="robots" content="noindex,nofollow">
+<title>Regala la Prima Lezione · Accademia RCC</title>
+<meta name="description" content="Regala la Prima Lezione Adulti in Accademia RCC col metodo KataClimb. Chi la riceve sceglie il giorno.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A0A0A; --ink2:#404040; --border:#E5E5E5; --border2:#D4D4D4; --bg2:#F4F4F5;
+  --linea:#9b1313; --r:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#fff;color:var(--ink);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh}
+.header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--border);gap:12px}
+.header .logo{height:32px;width:auto;display:block}
+.header .logo-rcc{height:28px}
+.wrap{max-width:520px;margin:0 auto;padding:24px 18px 48px}
+.linea{height:4px;background:var(--linea);border-radius:2px;margin:0 0 22px}
+h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+.sotto{font-size:16px;color:var(--ink2);margin:0 0 22px}
+.banner{display:none;margin:0 0 18px;padding:12px 16px;background:#FEF3C7;border:1px solid #FCD34D;border-radius:var(--r);font-size:14px;color:#78350F}
+.banner.show{display:block}
+.passi{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:0 0 6px}
+.passo h2{font-size:21px;font-weight:900;margin:0 0 14px}
+.passo{display:none}
+.passo.on{display:block}
+.campo{display:grid;gap:5px;margin:0 0 14px}
+.campo label{font-size:13px;font-weight:800;color:var(--ink2);letter-spacing:.04em;text-transform:uppercase}
+.campo input,.campo textarea{background:#fff;border:2px solid var(--border2);border-radius:var(--r);padding:11px 13px;font-family:inherit;font-size:16px;color:var(--ink);width:100%}
+.campo textarea{min-height:92px;resize:vertical}
+.campo input:focus,.campo textarea:focus{outline:none;border-color:var(--ink)}
+.campo.errore input,.campo.errore textarea{border-color:#DC2626}
+.err-campo{font-size:13px;color:#991B1B;font-weight:600;display:none}
+.campo.errore .err-campo{display:block}
+.conta{font-size:13px;color:var(--ink2);text-align:right}
+.riga2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.riga2{grid-template-columns:1fr}}
+.nota{font-size:14px;color:var(--ink2);background:var(--bg2);border-radius:var(--r);padding:12px 14px;margin:4px 0 16px;line-height:1.5}
+.nota a{color:var(--ink);font-weight:700}
+.wa{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:var(--r);border:2px solid var(--ink);color:var(--ink);font-weight:700;text-decoration:none;font-size:14px}
+.azioni{display:flex;gap:10px;justify-content:space-between;margin-top:8px;flex-wrap:wrap}
+.btn{padding:13px 20px;border-radius:var(--r);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;border:2px solid var(--ink)}
+.btn-scuro{background:var(--ink);color:#fff;flex:1}
+.btn-scuro:disabled{background:#525252;border-color:#525252;cursor:not-allowed}
+.btn-chiaro{background:#fff;color:var(--ink)}
+.riepilogo{border:2px solid var(--ink);border-radius:10px;padding:16px;margin:0 0 14px}
+.riepilogo .prod{font-weight:900;font-size:17px}
+.riepilogo .per{margin-top:6px;font-size:15px;color:var(--ink2)}
+.riepilogo .msg{margin-top:6px;font-size:14px;color:var(--ink2);font-style:italic;white-space:pre-wrap}
+.come{border-left:4px solid var(--linea);background:var(--bg2);border-radius:0 var(--r) var(--r) 0;padding:14px 16px;margin:0 0 16px}
+.come b.t{display:block;font-size:15px;margin-bottom:6px}
+.come ul{list-style:none;font-size:15px;line-height:1.6}
+.come li::before{content:"• "}
+.errore-box{display:none;margin:0 0 12px;padding:10px 12px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:var(--r);font-size:14px;color:#991B1B;font-weight:500}
+.errore-box.show{display:block}
+.kc-avviso-wa{margin-top:6px}
+.kc-avviso-wa a{color:inherit;font-weight:700;text-decoration:underline}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gira .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes gira{to{transform:rotate(360deg)}}
+.fatto{display:none;border:2px solid var(--ink);border-radius:10px;padding:20px 18px}
+.fatto.on{display:block}
+.fatto h2{font-size:22px;font-weight:900;margin-bottom:10px}
+.fatto p{font-size:16px;margin-bottom:10px}
+.foot{margin-top:36px;text-align:center;font-size:13px;color:var(--ink2);line-height:1.6}
+</style>
+<!-- ═══ Meta Pixel + consenso GDPR · KataClimb (KC-PIXEL v1), come inizia.html ═══ -->
+<script>
+(function(){
+  var PIXEL_ID = '4033907056821757';
+  window.kcPixelReady = false;
+  window.kcInitPixel = function(){
+    if (window.kcPixelReady) return;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', PIXEL_ID);
+    fbq('track', 'PageView');
+    window.kcPixelReady = true;
+  };
+  window.kcTrack = function(name, params, opts){
+    if (window.kcPixelReady && window.fbq) { fbq('track', name, params || {}, opts || {}); }
+  };
+  try { if (localStorage.getItem('kc_consent') === 'granted') {
+    window.kcInitPixel();
+    window.kcTrack('ViewContent', {content_name:'Buono regalo Prima Lezione', value:25, currency:'EUR'});
+  } } catch(e){}
+})();
+</script>
+</head>
+<body>
+
+<!-- ═══ Banner consenso · KataClimb (KC-PIXEL v1) ═══ -->
+<div id="kc-consent" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#0B2E42;color:#F5F0E8;padding:16px 18px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.45;box-shadow:0 -2px 14px rgba(0,0,0,.28)">
+  <div style="max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+    <span style="flex:1;min-width:220px">Usiamo cookie tecnici e di misurazione (Meta Pixel) per migliorare la tua esperienza e capire l'efficacia delle nostre campagne. Puoi accettare o rifiutare.</span>
+    <span style="display:flex;gap:8px;flex-shrink:0">
+      <button id="kc-consent-no" type="button" style="background:transparent;color:#F5F0E8;border:1px solid #ffffff55;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer">Rifiuta</button>
+      <button id="kc-consent-yes" type="button" style="background:#C45D3E;color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer">Accetta</button>
+    </span>
+  </div>
+</div>
+<script>
+(function(){
+  var box = document.getElementById('kc-consent');
+  var saved = null;
+  try { saved = localStorage.getItem('kc_consent'); } catch(e){}
+  if (!saved) { box.style.display = 'block'; }
+  function chiudi(scelta){
+    try { localStorage.setItem('kc_consent', scelta); } catch(e){}
+    box.style.display = 'none';
+    if (scelta === 'granted' && window.kcInitPixel) {
+      window.kcInitPixel();
+      window.kcTrack('ViewContent', {content_name:'Buono regalo Prima Lezione', value:25, currency:'EUR'});
+    }
+  }
+  document.getElementById('kc-consent-yes').onclick = function(){ chiudi('granted'); };
+  document.getElementById('kc-consent-no').onclick  = function(){ chiudi('denied'); };
+})();
+</script>
+
+<header class="header">
+  <img src="/logo-rcc.png" alt="Accademia RCC" class="logo logo-rcc">
+  <img src="/kataclimb-logo.svg" alt="KataClimb" class="logo">
+</header>
+
+<main class="wrap">
+  <div class="linea"></div>
+  <div id="banner-annullato" class="banner">Hai annullato il pagamento. Puoi riprovare quando vuoi: i dati che avevi scritto vanno inseriti di nuovo.</div>
+
+  <div id="flusso">
+    <h1>Regala la Prima Lezione</h1>
+    <p class="sotto">Un'ora in Accademia RCC col metodo KataClimb. Chi la riceve sceglie il giorno.</p>
+
+    <form id="modulo" novalidate autocomplete="on">
+      <!-- PASSO 1 -->
+      <section class="passo on" data-passo="1">
+        <div class="passi">Passo 1 di 3</div>
+        <h2>Per chi è</h2>
+        <div class="riga2">
+          <div class="campo" data-campo="per_nome">
+            <label for="per_nome">Nome</label>
+            <input id="per_nome" type="text" autocomplete="off" maxlength="60">
+            <div class="err-campo">Scrivi il nome di chi riceve il buono.</div>
+          </div>
+          <div class="campo" data-campo="per_cognome">
+            <label for="per_cognome">Cognome</label>
+            <input id="per_cognome" type="text" autocomplete="off" maxlength="60">
+            <div class="err-campo">Scrivi il cognome di chi riceve il buono.</div>
+          </div>
+        </div>
+        <div class="campo" data-campo="messaggio">
+          <label for="messaggio">Messaggio sul buono <span style="text-transform:none;font-weight:500">(facoltativo)</span></label>
+          <textarea id="messaggio" maxlength="200" placeholder="Per esempio: Buon Natale, ci vediamo in parete!"></textarea>
+          <div id="conta" class="conta">0 / 200</div>
+        </div>
+        <div class="nota">
+          La Prima Lezione Adulti è dai 18 anni in su. Per bambini e ragazzi scrivici su WhatsApp.<br>
+          <a class="wa" href="https://wa.me/393318743953?text=Ciao%2C%20vorrei%20regalare%20una%20lezione%20a%20un%20bambino%20o%20a%20un%20ragazzo" target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+        </div>
+        <div class="azioni">
+          <button type="button" class="btn btn-scuro" data-avanti="2">Avanti</button>
+        </div>
+      </section>
+
+      <!-- PASSO 2 -->
+      <section class="passo" data-passo="2">
+        <div class="passi">Passo 2 di 3</div>
+        <h2>I tuoi dati</h2>
+        <div class="riga2">
+          <div class="campo" data-campo="da_nome">
+            <label for="da_nome">Nome</label>
+            <input id="da_nome" type="text" autocomplete="given-name" maxlength="60">
+            <div class="err-campo">Scrivi il tuo nome.</div>
+          </div>
+          <div class="campo" data-campo="da_cognome">
+            <label for="da_cognome">Cognome</label>
+            <input id="da_cognome" type="text" autocomplete="family-name" maxlength="60">
+            <div class="err-campo">Scrivi il tuo cognome.</div>
+          </div>
+        </div>
+        <div class="campo" data-campo="da_email">
+          <label for="da_email">Email</label>
+          <input id="da_email" type="email" autocomplete="email" inputmode="email" maxlength="200">
+          <div class="err-campo">Scrivi un'email valida: il buono arriva lì.</div>
+        </div>
+        <div class="campo" data-campo="da_telefono">
+          <label for="da_telefono">Telefono</label>
+          <input id="da_telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="40">
+          <div class="err-campo">Scrivi un numero di telefono (almeno 6 cifre).</div>
+        </div>
+        <p class="nota" style="margin-top:0">Il buono arriva a questa email.</p>
+        <div class="azioni">
+          <button type="button" class="btn btn-chiaro" data-indietro="1">Indietro</button>
+          <button type="button" class="btn btn-scuro" data-avanti="3">Avanti</button>
+        </div>
+      </section>
+
+      <!-- PASSO 3 -->
+      <section class="passo" data-passo="3">
+        <div class="passi">Passo 3 di 3</div>
+        <h2>Riepilogo</h2>
+        <div class="riepilogo">
+          <div class="prod" id="r-prod">Buono regalo · Prima Lezione Adulti</div>
+          <div class="per" id="r-per"></div>
+          <div class="msg" id="r-msg"></div>
+        </div>
+        <div class="come">
+          <b class="t">Come funziona</b>
+          <ul>
+            <li id="r-paghi">paghi online</li>
+            <li>ricevi subito per mail il buono con il codice, da stampare o inoltrare</li>
+            <li>chi lo riceve sceglie il giorno e prenota con il codice, senza pagare</li>
+            <li id="r-valido">vale per una lezione entro …</li>
+          </ul>
+        </div>
+        <div id="errore" class="errore-box"></div>
+        <div class="azioni">
+          <button type="button" class="btn btn-chiaro" data-indietro="2">Indietro</button>
+          <button type="submit" class="btn btn-scuro" id="btn-paga" disabled>Paga e ricevi il buono</button>
+        </div>
+      </section>
+    </form>
+  </div>
+
+  <section id="fatto" class="fatto">
+    <h2>Buono pagato.</h2>
+    <p id="fatto-mail">Te lo abbiamo mandato alla tua email.</p>
+    <p id="fatto-cosa">Aprilo, stampalo o inoltralo a chi lo riceve.</p>
+    <p>Se non lo trovi entro qualche minuto, guarda nello spam o scrivici su WhatsApp.</p>
+    <a class="wa" href="https://wa.me/393318743953" target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+  </section>
+
+  <div class="foot">Accademia ArrampiKata RCC · Via Cassia 1634, La Storta, Roma<br>Pagamento sicuro tramite Stripe</div>
+</main>
+
+<script src="/kc-avvisi.js?v=2"></script>
+<script>
+(function(){
+  'use strict';
+  var WORKER_URL = 'https://stripe-worker.marconescatelli.workers.dev';
+  var MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  var RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var info = null;          // risposta di /buono-info
+  var inUscitaVersoStripe = false;
+  var toccato = false;
+
+  function $(id){ return document.getElementById(id); }
+  function val(id){ return $(id).value.trim(); }
+  function dataLettere(iso){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? (+m[3]) + ' ' + MESI[+m[2] - 1] + ' ' + m[1] : '';
+  }
+  function euro(n){ return String(n).replace('.', ',') + ' €'; }
+
+  var params = new URLSearchParams(location.search);
+
+  // ── schermata finale dopo il pagamento ──
+  if(params.get('fatto') === '1'){
+    var email = '', perNome = '';
+    try { email = sessionStorage.getItem('kc_buono_email') || ''; perNome = sessionStorage.getItem('kc_buono_per') || ''; } catch(e){}
+    if(email) $('fatto-mail').textContent = 'Te lo abbiamo mandato a ' + email + '.';
+    if(perNome) $('fatto-cosa').textContent = 'Aprilo, stampalo o inoltralo a ' + perNome + '.';
+    $('flusso').style.display = 'none';
+    $('fatto').classList.add('on');
+    return;
+  }
+  if(params.get('cancelled') === '1') $('banner-annullato').classList.add('show');
+
+  // ── passi ──
+  function vaiA(n){
+    document.querySelectorAll('.passo').forEach(function(s){ s.classList.toggle('on', s.dataset.passo === String(n)); });
+    if(n === 3) riempiRiepilogo();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function segna(campo, male){
+    var box = document.querySelector('.campo[data-campo="' + campo + '"]');
+    if(box) box.classList.toggle('errore', !!male);
+    return !male;
+  }
+  function controllaPasso(n){
+    var ok = true, primo = null;
+    function c(campo, male){ if(!segna(campo, male)){ ok = false; if(!primo) primo = campo; } }
+    if(n === 1){
+      c('per_nome', !val('per_nome'));
+      c('per_cognome', !val('per_cognome'));
+    }
+    if(n === 2){
+      c('da_nome', !val('da_nome'));
+      c('da_cognome', !val('da_cognome'));
+      c('da_email', !RE_EMAIL.test(val('da_email')));
+      c('da_telefono', val('da_telefono').replace(/\D/g, '').length < 6);
+    }
+    if(primo) $(primo).focus();
+    return ok;
+  }
+  document.querySelectorAll('[data-avanti]').forEach(function(b){
+    b.onclick = function(){
+      var da = +b.dataset.avanti - 1;
+      if(controllaPasso(da)) vaiA(+b.dataset.avanti);
+    };
+  });
+  document.querySelectorAll('[data-indietro]').forEach(function(b){
+    b.onclick = function(){ vaiA(+b.dataset.indietro); };
+  });
+  document.querySelectorAll('.campo input,.campo textarea').forEach(function(el){
+    el.addEventListener('input', function(){
+      toccato = true;
+      var box = el.closest('.campo'); if(box) box.classList.remove('errore');
+    });
+  });
+  $('messaggio').addEventListener('input', function(){ $('conta').textContent = $('messaggio').value.length + ' / 200'; });
+
+  // "Sei sicuro?" se si esce a metà con qualcosa di scritto
+  window.addEventListener('beforeunload', function(e){
+    if(!toccato || inUscitaVersoStripe) return;
+    e.preventDefault(); e.returnValue = '';
+  });
+
+  function riempiRiepilogo(){
+    var prezzo = info ? info.prezzo_eur : null;
+    $('r-prod').textContent = 'Buono regalo · Prima Lezione Adulti' + (prezzo != null ? ' · ' + euro(prezzo) : '');
+    $('r-per').textContent = 'Per ' + val('per_nome') + ' ' + val('per_cognome') + ', da ' + val('da_nome') + ' ' + val('da_cognome');
+    var msg = $('messaggio').value.trim();
+    $('r-msg').textContent = msg ? '«' + msg + '»' : '';
+  }
+
+  // ── prezzo e validità dal Worker (mai scritti qui) ──
+  function senzaInfo(){
+    $('btn-paga').disabled = true;
+    $('btn-paga').textContent = 'Paga e ricevi il buono';
+    var box = $('errore');
+    var avviso = { testo: 'Il pagamento non si apre in questo momento: riprova tra un minuto o scrivici su WhatsApp.', whatsapp: true };
+    if(window.kcAvvisi) window.kcAvvisi.mostra(box, avviso); else box.textContent = avviso.testo;
+    box.classList.add('show');
+    $('r-valido').textContent = 'vale per una lezione entro la data scritta sul buono';
+  }
+  fetch(WORKER_URL + '/buono-info')
+    .then(function(r){ if(!r.ok) throw new Error('buono-info ' + r.status); return r.json(); })
+    .then(function(r){
+      if(!r || r.prezzo_eur == null || !r.valido_fino) throw new Error('buono-info incompleta');
+      info = r;
+      $('r-paghi').textContent = 'paghi online ' + euro(r.prezzo_eur);
+      $('r-valido').innerHTML = '';
+      $('r-valido').appendChild(document.createTextNode('vale per una lezione entro il '));
+      var b = document.createElement('b'); b.textContent = dataLettere(r.valido_fino); $('r-valido').appendChild(b);
+      $('btn-paga').textContent = 'Paga ' + euro(r.prezzo_eur) + ' e ricevi il buono';
+      $('btn-paga').disabled = false;
+    })
+    .catch(function(e){ console.warn(e); senzaInfo(); });
+
+  // ── pagamento ──
+  function mostraErrore(avviso){
+    var box = $('errore');
+    box.innerHTML = '';
+    if(window.kcAvvisi) window.kcAvvisi.mostra(box, avviso); else box.textContent = avviso.testo;
+    box.classList.add('show');
+  }
+  $('modulo').addEventListener('submit', async function(e){
+    e.preventDefault();
+    if(!info) return;
+    if(!controllaPasso(1)){ vaiA(1); controllaPasso(1); return; }
+    if(!controllaPasso(2)){ vaiA(2); controllaPasso(2); return; }
+    var btn = $('btn-paga');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Apro il pagamento…';
+    $('errore').classList.remove('show');
+    var consent = 'no';
+    try { consent = localStorage.getItem('kc_consent') === 'granted' ? 'yes' : 'no'; } catch(_){}
+    var corpo = {
+      prodotto: 'buono_prima_lezione',
+      per_nome: val('per_nome'), per_cognome: val('per_cognome'),
+      messaggio: $('messaggio').value.trim().slice(0, 200),
+      da_nome: val('da_nome'), da_cognome: val('da_cognome'),
+      da_email: val('da_email'), da_telefono: val('da_telefono'),
+      consent: consent,
+    };
+    try {
+      var res = await fetch(WORKER_URL + '/create-checkout-session', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo),
+      });
+      var data = await res.json().catch(function(){ return {}; });
+      if(!res.ok){
+        // il Worker dice quale campo manca: si torna al passo giusto con il campo segnato
+        if(Array.isArray(data.campi) && data.campi.length){
+          var c0 = data.campi[0];
+          data.campi.forEach(function(c){ segna(c, true); });
+          if(/^per_/.test(c0)) vaiA(1); else if(/^da_/.test(c0)) vaiA(2);
+        }
+        var avv = window.kcAvvisi ? window.kcAvvisi.daRisposta(res.status, data)
+                                  : { testo: data.error || 'Il pagamento non si è aperto: riprova tra un minuto.', whatsapp: false };
+        throw Object.assign(new Error('worker'), { kcAvviso: avv });
+      }
+      if(!data.url){
+        throw Object.assign(new Error('senza url'), { kcAvviso: window.kcAvvisi ? window.kcAvvisi.daCodice('errore_pagamento_nostro')
+          : { testo: 'Il pagamento non si è aperto per un problema nostro. Non ti è stato addebitato nulla.', whatsapp: true } });
+      }
+      if(window.kcTrack) window.kcTrack('InitiateCheckout', { value: info.prezzo_eur, currency: 'EUR', content_name: 'Buono regalo Prima Lezione' });
+      try { sessionStorage.setItem('kc_buono_email', corpo.da_email); sessionStorage.setItem('kc_buono_per', corpo.per_nome); } catch(_){}
+      inUscitaVersoStripe = true;
+      location.href = data.url;
+    } catch(err){
+      console.error('Buono regalo, pagamento:', err);
+      var avviso = err.kcAvviso || (window.kcAvvisi ? window.kcAvvisi.daEccezione(err)
+        : { testo: 'Connessione instabile: riprova.', whatsapp: false });
+      mostraErrore(avviso);
+      btn.disabled = false;
+      btn.textContent = 'Paga ' + euro(info.prezzo_eur) + ' e ricevi il buono';
+    }
+  });
+})();
+</script>
+</body>
+</html>
