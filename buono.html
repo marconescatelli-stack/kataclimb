@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- KC-BUILD: buono v1.2 · 2026-11-30 · BUONO PER TUTTE LE PRIME LEZIONI (decisioni Marco 30 nov, stripe-worker v3.105). Nome della lezione sulla cartolina, nel titolo e nella pagina di errore, link "Prenota adesso", QR e riga "Prenota su kataclimb.com/<pagina>" presi da GET /buono-verifica (nome_lezione, pagina). Se il Worker non li manda, o manda una pagina che non è delle tre di prenotazione, resta Prima Lezione Adulti su inizia.html come in v1.1. CUMULA v1.1. -->
 <!-- KC-BUILD: buono v1.1 · 2026-11-30 · SOTTO LA CARTOLINA "Codice: <codice>" (tocco = copiato) e "Vale per una lezione entro il <data>" in testo normale, 16 px, nascosti in stampa: sul telefono la cartolina rimpicciolita non basta per leggere il codice. CUMULA buono v1 · BUONO REGALO PRIMA LEZIONE ADULTI (decisioni Marco 30 nov, stripe-worker v3.103, DB buoni_regalo). Pagina senza login e noindex, fuori dalla sitemap: ci arriva chi regala dal bottone "Apri il buono da stampare" della mail. buono.html?c=<codice> chiede a GET /buono-verifica e disegna la cartolina dei voucher di Marco rifatta in HTML (1568×735, campo di colore al 57% e foto a destra): versione "Buon Natale" rossa #9b1313 con i due pacchi (buoni comprati dal 1 dicembre al 6 gennaio, campo grafica del Worker) oppure "Un regalo per te" blu #346db3. Nome, codice e data sono testo vero: nome scritto a mano (Reenie Beanie, l'originale Karumbi non è su Google Fonts) che si rimpicciolisce da solo se è lungo, titoli e codice in Anton, testo in DM Sans, QR disegnato in pagina con kc-qrcode.js verso inizia.html?buono=<codice>. Data di validità dal DB, mai scritta qui. Codice usato, scaduto, annullato o non trovato: il testo di inizia.html, niente cartolina. Stampa: la cartolina in orizzontale su una pagina, colori di fondo stampati, niente bottoni né banner. Nessuna scrittura sul DB. -->
 <html lang="it">
 <head>
@@ -91,7 +92,7 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#fff;co
 
   <div id="ok" class="nascosto">
     <div id="linea" class="linea"></div>
-    <p class="intro">Il buono regalo della Prima Lezione Adulti: stampalo oppure salvalo in PDF e mandalo.</p>
+    <p class="intro">Il buono regalo della <span id="intro-lezione">Prima Lezione Adulti</span>: stampalo oppure salvalo in PDF e mandalo.</p>
 
     <div id="cartolina" class="cartolina">
       <img class="c-foto" src="/img/buono/foto.jpg" alt="Due allievi in parete all'Accademia RCC">
@@ -100,7 +101,7 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#fff;co
       <div class="c-campo">
         <div id="c-titolo" class="c-titolo"></div>
         <div class="c-valido">VOUCHER REGALO VALIDO PER:</div>
-        <div class="c-cosa">Prima Lezione Adulti in Accademia RCC, metodo <b>KataClimb</b></div>
+        <div class="c-cosa"><span id="c-lezione">Prima Lezione Adulti</span> in Accademia RCC, metodo <b>KataClimb</b></div>
         <div id="c-nome" class="c-nome"></div>
         <div id="c-da" class="c-da"></div>
         <div id="c-msg" class="c-msg"></div>
@@ -111,7 +112,7 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#fff;co
           <div class="c-cod-et">Codice</div>
           <div id="c-cod" class="c-cod"></div>
           <div id="c-entro" class="c-entro"></div>
-          <div class="c-prenota">Prenota su <b>kataclimb.com/inizia.html</b></div>
+          <div class="c-prenota">Prenota su <b id="c-pagina">kataclimb.com/inizia.html</b></div>
         </div>
       </div>
       <img class="c-rcc" src="/img/buono/rcc.png" alt="Accademia RCC">
@@ -164,8 +165,13 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#fff;co
       default:            return 'Non riusciamo ad aprire il buono in questo momento. Riprova tra un minuto o scrivici su WhatsApp.';
     }
   }
+  // v1.2 — lezione e pagina di prenotazione dal Worker; solo le tre pagine di prenotazione
+  var PAGINE = ['inizia.html', 'inizia-giovani.html', 'inizia-minori.html'];
+  function paginaDi(r){ return r && PAGINE.indexOf(r.pagina) >= 0 ? r.pagina : 'inizia.html'; }
+  function lezioneDi(r){ return (r && r.nome_lezione) || 'Prima Lezione Adulti'; }
   function mostraKo(r){
     $('carico').classList.add('nascosto');
+    if(r && r.nome_lezione) $('ko-titolo').textContent = 'Buono regalo · ' + r.nome_lezione;
     $('ko-testo').textContent = testoMotivo(r || {});
     $('ko').classList.remove('nascosto');
   }
@@ -191,7 +197,8 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#fff;co
 
   function disegna(r){
     var codice = r.codice;
-    var linkPrenota = 'https://kataclimb.com/inizia.html?buono=' + encodeURIComponent(codice);
+    var pagina = paginaDi(r), lezione = lezioneDi(r);
+    var linkPrenota = 'https://kataclimb.com/' + pagina + '?buono=' + encodeURIComponent(codice);
     var parametri = new URLSearchParams(location.search);
     var grafica = parametri.get('grafica');
     if(grafica !== 'natale' && grafica !== 'regalo') grafica = r.grafica === 'natale' ? 'natale' : 'regalo';
@@ -206,7 +213,10 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#fff;co
     $('c-msg').textContent = r.messaggio || '';
     $('c-cod').textContent = codice;
     $('c-entro').textContent = 'Vale per una lezione entro il ' + dataLettere(r.valido_fino);
-    $('btn-prenota').href = '/inizia.html?buono=' + encodeURIComponent(codice);
+    $('btn-prenota').href = '/' + pagina + '?buono=' + encodeURIComponent(codice);
+    $('c-lezione').textContent = lezione;
+    $('intro-lezione').textContent = lezione;
+    $('c-pagina').textContent = 'kataclimb.com/' + pagina;
     $('l-cod').textContent = codice;
     $('l-entro').textContent = 'Vale per una lezione entro il ' + dataLettere(r.valido_fino);
     $('l-cod').onclick = function(){
@@ -217,7 +227,7 @@ body{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background:#fff;co
         $('l-copiato').textContent = 'Copia non riuscita: scrivilo a mano.';
       }
     };
-    document.title = 'Buono regalo per ' + (r.per_nome || '') + ' · Prima Lezione Adulti · Accademia RCC';
+    document.title = 'Buono regalo per ' + (r.per_nome || '') + ' · ' + lezione + ' · Accademia RCC';
 
     try{
       var qr = window.qrcode(0, 'M');
