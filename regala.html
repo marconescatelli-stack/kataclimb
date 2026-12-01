@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- KC-BUILD: regala v1.4 · 2026-11-30 · BUONO PER TUTTE LE PRIME LEZIONI + DATA DEL REGALO + PROMEMORIA (decisioni Marco 30 nov, stripe-worker v3.105, DB Buono_regalo_tutte_le_prime). In cima, prima della cartolina, la scelta a quattro schede "Per chi è la lezione?": Adulto, Giovane 18–24, Ragazzo 12–17, Bambino 6–11, ognuna col nome completo della Prima Lezione sotto e il prezzo letto da GET /buono-info (prezzi), mai scritto qui; senza prezzo dal Worker la scheda resta spenta. Al tocco cambiano la riga della lezione e "Prenota su kataclimb.com/<pagina>" sulla cartolina, il prezzo in "Come funziona", il riepilogo e il bottone. ?prodotto=<prodotto del buono> nell'indirizzo sceglie la scheda in partenza (per la campagna). Passo 1: "Quando glielo dai?" (data, obbligatoria e non nel passato; con la grafica Natale già scritto 25 dicembre, modificabile; passando a Regalo o compleanno la data scritta da noi si toglie) e "La sua email (facoltativa)" ("Email di un genitore (facoltativa)" per Bambino e Ragazzo) con le frasi sul promemoria; la nota sui 18 anni diventa la fascia d'età della scheda scelta. Passo 2: tolto "A chi lo riceve non mandiamo niente" (non è più vero dopo la data del regalo). Riepilogo con data del regalo e a chi va il promemoria. Invio: prodotto_buono, per_email, data_evento in più; campi segnati dal Worker riportano al passo giusto. noindex e sitemap NON toccati (si tolgono quando Marco conferma la campagna). CUMULA v1.3. -->
 <!-- KC-BUILD: regala v1.3 · 2026-11-30 · SCELTA DELLA GRAFICA (Marco 30 nov: "non scegliamo noi per le persone"): sotto la cartolina due bottoni, Natale (rosso) e Regalo o compleanno (blu); la cartolina cambia al tocco e la scelta parte col pagamento nel campo grafica (stripe-worker v3.104, colonna buoni_regalo.grafica). Senza scelta resta la regola per data. -->
 <!-- KC-BUILD: regala v1.2 · 2026-11-30 · IL BUONO IN PAGINA (Marco 30 nov: "faglielo vedere che buono gli mandiamo"): in cima la cartolina del buono, stessa grafica di buono.html (rossa di Natale dal 1 dic al 6 gen, blu il resto dell'anno), con scritto ESEMPIO; nome, "da" e messaggio si scrivono sulla cartolina mentre si compila. Solo aspetto, nessuna modifica alla logica. -->
 <!-- KC-BUILD: regala v1.1 · 2026-11-30 · CHIAREZZA (Marco 30 nov): in cima i tre passi di come funziona; passo 1 "A chi vuoi fare il regalo?" (parole di Marco), passo 2 "Tu che regali" con etichette "Il tuo…"; detto chiaro che il buono arriva a chi regala, che lo consegna lui. Nessuna modifica alla logica. -->
@@ -10,7 +11,7 @@
 <meta name="theme-color" content="#0A0A0A">
 <meta name="robots" content="noindex,nofollow">
 <title>Regala la Prima Lezione · Accademia RCC</title>
-<meta name="description" content="Regala la Prima Lezione Adulti in Accademia RCC col metodo KataClimb. Chi la riceve sceglie il giorno.">
+<meta name="description" content="Regala la Prima Lezione in Accademia RCC col metodo KataClimb: per adulti, giovani 18–24, ragazzi 12–17 e bambini 6–11. Chi la riceve sceglie il giorno.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -126,6 +127,15 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
 .scelta button[aria-checked="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .scelta-et{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:14px 0 0}
 .anteprima-et{font-size:14px;color:var(--ink2);margin:0 0 18px;line-height:1.45}
+/* v1.4 — per quale Prima Lezione è il buono */
+.prodotti{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 18px}
+.prodotti button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:72px;padding:10px 12px;border:2px solid #d4d4d4;border-radius:var(--r);background:#fff;color:var(--ink);font:inherit;cursor:pointer;text-align:left;line-height:1.25}
+.prodotti button .p-chi{font-size:16px;font-weight:900}
+.prodotti button .p-prezzo{font-weight:900}
+.prodotti button .p-lez{font-size:13px;color:var(--ink2);font-weight:500}
+.prodotti button[aria-checked="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.prodotti button:disabled{cursor:not-allowed;opacity:.55}
+.campo .sotto-campo{font-size:14px;color:var(--ink2);line-height:1.45}
 </style>
 <!-- ═══ Meta Pixel + consenso GDPR · KataClimb (KC-PIXEL v1), come inizia.html ═══ -->
 <script>
@@ -197,6 +207,14 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
     <h1>Regala la Prima Lezione</h1>
     <p class="sotto">Un'ora in Accademia RCC col metodo KataClimb. Chi la riceve sceglie il giorno.</p>
 
+    <div class="scelta-et" id="prodotti-et" style="margin-top:0">Per chi è la lezione?</div>
+    <div class="prodotti" role="radiogroup" aria-labelledby="prodotti-et">
+      <button type="button" role="radio" aria-checked="true" data-prodotto="prima_lezione"><span class="p-chi">Adulto <span class="p-prezzo"></span></span><span class="p-lez">Prima Lezione Adulti</span></button>
+      <button type="button" role="radio" aria-checked="false" data-prodotto="prima_lezione_giovani"><span class="p-chi">Giovane 18–24 <span class="p-prezzo"></span></span><span class="p-lez">Prima Lezione Giovani (18–24)</span></button>
+      <button type="button" role="radio" aria-checked="false" data-prodotto="prima_lezione_ragazzi"><span class="p-chi">Ragazzo 12–17 <span class="p-prezzo"></span></span><span class="p-lez">Prima Lezione Ragazzi (12–17)</span></button>
+      <button type="button" role="radio" aria-checked="false" data-prodotto="prima_lezione_bambini"><span class="p-chi">Bambino 6–11 <span class="p-prezzo"></span></span><span class="p-lez">Prima Lezione Bambini (6–11)</span></button>
+    </div>
+
     <div id="cartolina" class="cartolina" aria-label="Esempio del buono regalo">
       <img class="c-foto" src="/img/buono/foto.jpg" alt="Due allievi in parete all'Accademia RCC">
       <img class="c-pacco p1 solo-natale" src="/img/buono/fiocco.png" alt="">
@@ -204,7 +222,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       <div class="c-campo">
         <div id="c-titolo" class="c-titolo"></div>
         <div class="c-valido">VOUCHER REGALO VALIDO PER:</div>
-        <div class="c-cosa">Prima Lezione Adulti in Accademia RCC, metodo <b>KataClimb</b></div>
+        <div class="c-cosa"><span id="c-lezione">Prima Lezione Adulti</span> in Accademia RCC, metodo <b>KataClimb</b></div>
         <div id="c-nome" class="c-nome vuoto">il suo nome qui</div>
         <div id="c-da" class="c-da"></div>
         <div id="c-msg" class="c-msg"></div>
@@ -214,7 +232,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
           <div class="c-cod-et">Codice</div>
           <div class="c-cod">KC-XXXX-XXXX</div>
           <div id="c-entro" class="c-entro"></div>
-          <div class="c-prenota">Prenota su <b>kataclimb.com/inizia.html</b></div>
+          <div class="c-prenota">Prenota su <b id="c-pagina">kataclimb.com/inizia.html</b></div>
         </div>
       </div>
       <img class="c-rcc" src="/img/buono/rcc.png" alt="Accademia RCC">
@@ -231,9 +249,10 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
     <div class="come" id="come-inizio">
       <b class="t">Come funziona</b>
       <ol>
-        <li>Scrivi il nome di chi riceve il regalo e paghi online 25 €.</li>
+        <li>Scegli la lezione, scrivi il nome di chi riceve il regalo e paghi online<span id="come-prezzo"></span>.</li>
         <li>Il buono arriva <b>a te</b>, alla tua email, con il suo nome sopra: lo stampi o glielo inoltri quando vuoi.</li>
         <li>Chi lo riceve sceglie il giorno e prenota con il codice del buono, senza pagare.</li>
+        <li>Dal giorno dopo il regalo gli ricordiamo di prenotare, una volta a settimana: prima di quel giorno non gli scriviamo niente.</li>
       </ol>
     </div>
 
@@ -260,10 +279,19 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
           <textarea id="messaggio" maxlength="200" placeholder="Per esempio: Buon Natale, ci vediamo in parete!"></textarea>
           <div id="conta" class="conta">0 / 200</div>
         </div>
-        <div class="nota">
-          La Prima Lezione Adulti è dai 18 anni in su. Per bambini e ragazzi scrivici su WhatsApp.<br>
-          <a class="wa" href="https://wa.me/393318743953?text=Ciao%2C%20vorrei%20regalare%20una%20lezione%20a%20un%20bambino%20o%20a%20un%20ragazzo" target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+        <div class="campo" data-campo="data_evento">
+          <label for="data_evento">Quando glielo dai?</label>
+          <input id="data_evento" type="date">
+          <div class="sotto-campo">Fino a quel giorno non gli scriviamo: la sorpresa resta tua.</div>
+          <div class="err-campo" id="err-data-evento">Scrivi il giorno in cui gli dai il regalo, da oggi in poi.</div>
         </div>
+        <div class="campo" data-campo="per_email">
+          <label for="per_email" id="per-email-et">La sua email <span style="text-transform:none;font-weight:500">(facoltativa)</span></label>
+          <input id="per_email" type="email" inputmode="email" autocomplete="off" maxlength="200">
+          <div class="sotto-campo">Dal giorno dopo gli ricordiamo di prenotare, una volta a settimana finché non sceglie il giorno. Se non la sai, il promemoria arriva a te.</div>
+          <div class="err-campo">L'email non sembra scritta bene: controllala oppure lasciala vuota.</div>
+        </div>
+        <div class="nota" id="nota-eta">La Prima Lezione Adulti è dai 18 anni in su.</div>
         <div class="azioni">
           <button type="button" class="btn btn-scuro" data-avanti="2">Avanti</button>
         </div>
@@ -296,7 +324,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
           <input id="da_telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="40">
           <div class="err-campo">Scrivi un numero di telefono (almeno 6 cifre).</div>
         </div>
-        <p class="nota" style="margin-top:0">Il buono arriva a questa email. A chi lo riceve non mandiamo niente: glielo dai tu, stampato o inoltrato.</p>
+        <p class="nota" style="margin-top:0">Il buono arriva a questa email: glielo dai tu, stampato o inoltrato. Prima del giorno del regalo a chi lo riceve non scriviamo niente.</p>
         <div class="azioni">
           <button type="button" class="btn btn-chiaro" data-indietro="1">Indietro</button>
           <button type="button" class="btn btn-scuro" data-avanti="3">Avanti</button>
@@ -310,6 +338,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
         <div class="riepilogo">
           <div class="prod" id="r-prod">Buono regalo · Prima Lezione Adulti</div>
           <div class="per" id="r-per"></div>
+          <div class="per" id="r-quando"></div>
           <div class="msg" id="r-msg"></div>
         </div>
         <div class="come">
@@ -318,6 +347,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
             <li id="r-paghi">paghi online</li>
             <li id="r-arriva">il buono arriva subito a te, per email: lo stampi o lo inoltri a chi lo riceve</li>
             <li>chi lo riceve sceglie il giorno e prenota con il codice, senza pagare</li>
+            <li id="r-promemoria"></li>
             <li id="r-valido">vale per una lezione entro …</li>
           </ul>
         </div>
@@ -349,6 +379,17 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
   var MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
   var RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   var info = null;          // risposta di /buono-info
+  // v1.4 — per quale Prima Lezione è il buono: nome completo, pagina dove si prenota, fascia d'età.
+  // I prezzi NON sono qui: arrivano da /buono-info (prezzi), che li legge dal CATALOGO del Worker.
+  var PRODOTTI = {
+    prima_lezione:         { nome: 'Prima Lezione Adulti',          pagina: 'inizia.html',         minore: false, eta: 'La Prima Lezione Adulti è dai 18 anni in su.' },
+    prima_lezione_giovani: { nome: 'Prima Lezione Giovani (18–24)', pagina: 'inizia-giovani.html', minore: false, eta: 'La Prima Lezione Giovani (18–24) è per chi ha tra i 18 e i 24 anni: in Accademia chiediamo un documento.' },
+    prima_lezione_ragazzi: { nome: 'Prima Lezione Ragazzi (12–17)', pagina: 'inizia-minori.html',  minore: true,  eta: 'La Prima Lezione Ragazzi (12–17) è per chi ha tra i 12 e i 17 anni. La prenota un genitore, con il codice del buono.' },
+    prima_lezione_bambini: { nome: 'Prima Lezione Bambini (6–11)',  pagina: 'inizia-minori.html',  minore: true,  eta: 'La Prima Lezione Bambini (6–11) è per chi ha tra i 6 e gli 11 anni. La prenota un genitore, con il codice del buono.' }
+  };
+  var prodotto = 'prima_lezione';
+  var prezzi = null;        // { prodotto: euro } da /buono-info
+  function prezzoScelto(){ return prezzi && prezzi[prodotto] != null ? prezzi[prodotto] : null; }
   var inUscitaVersoStripe = false;
   var toccato = false;
 
@@ -359,6 +400,10 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
     return m ? (+m[3]) + ' ' + MESI[+m[2] - 1] + ' ' + m[1] : '';
   }
   function euro(n){ return String(n).replace('.', ',') + ' €'; }
+  // oggi a Roma, 'AAAA-MM-GG' (la data del regalo non può essere nel passato: lo ricontrolla il Worker)
+  function oggiRoma(){
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  }
 
   var params = new URLSearchParams(location.search);
 
@@ -392,6 +437,10 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
     if(n === 1){
       c('per_nome', !val('per_nome'));
       c('per_cognome', !val('per_cognome'));
+      var de = val('data_evento');
+      $('err-data-evento').textContent = !de ? 'Scrivi il giorno in cui gli dai il regalo.' : 'Quel giorno è già passato: scegline uno da oggi in poi.';
+      c('data_evento', !/^\d{4}-\d{2}-\d{2}$/.test(de) || de < oggiRoma());
+      c('per_email', !!val('per_email') && !RE_EMAIL.test(val('per_email')));
     }
     if(n === 2){
       c('da_nome', !val('da_nome'));
@@ -433,9 +482,24 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       document.querySelectorAll('.solo-natale').forEach(function(el){ el.style.display = natale ? '' : 'none'; });
       $('c-titolo').textContent = natale ? 'BUON NATALE' : 'UN REGALO PER TE';
       document.querySelectorAll('.scelta button').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.grafica === window.kcGrafica ? 'true' : 'false'); });
+      dataPerGrafica(natale);
       if(typeof aggiorna === 'function') aggiorna();
     }
     document.querySelectorAll('.scelta button').forEach(function(b){ b.addEventListener('click', function(){ imposta(b.dataset.grafica); }); });
+    // v1.4 — Natale: "Quando glielo dai?" parte dal 25 dicembre (modificabile). Regalo o compleanno:
+    // la data la sceglie chi regala; se c'era quella scritta da noi si toglie.
+    function dataPerGrafica(natale){
+      var el = $('data_evento');
+      var oggi = oggiRoma();
+      el.min = oggi;
+      var natale25 = oggi.slice(0, 4) + '-12-25';
+      if(natale){
+        if(!el.value && natale25 >= oggi){ el.value = natale25; el.dataset.auto = '1'; }
+      } else if(el.dataset.auto === '1'){
+        el.value = ''; el.dataset.auto = '';
+      }
+    }
+    $('data_evento').addEventListener('input', function(){ $('data_evento').dataset.auto = ''; });
     function adatta(el, minimoCqw){
       el.style.fontSize = ''; el.style.whiteSpace = '';
       var w = c.clientWidth / 100; if(!w) return;
@@ -457,6 +521,34 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
     imposta(window.kcGrafica);
   })();
 
+  // ── v1.4 — scelta della Prima Lezione: cartolina, testi e prezzo cambiano al tocco ──
+  function impostaProdotto(k){
+    if(!PRODOTTI[k]) return;
+    prodotto = k;
+    var P = PRODOTTI[k];
+    document.querySelectorAll('.prodotti button').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.prodotto === k ? 'true' : 'false'); });
+    $('c-lezione').textContent = P.nome;
+    $('c-pagina').textContent = 'kataclimb.com/' + P.pagina;
+    $('nota-eta').textContent = P.eta;
+    $('per-email-et').firstChild.nodeValue = (P.minore ? 'Email di un genitore ' : 'La sua email ');
+    var pz = prezzoScelto();
+    $('come-prezzo').textContent = pz != null ? ' ' + euro(pz) : '';
+    if(info) aggiornaBottonePaga();
+    if(document.querySelector('.passo.on[data-passo="3"]')) riempiRiepilogo();
+  }
+  function aggiornaBottonePaga(){
+    var pz = prezzoScelto();
+    $('btn-paga').textContent = pz != null ? 'Paga ' + euro(pz) + ' e ricevi il buono' : 'Paga e ricevi il buono';
+    $('btn-paga').disabled = pz == null;
+  }
+  document.querySelectorAll('.prodotti button').forEach(function(b){
+    b.addEventListener('click', function(){ impostaProdotto(b.dataset.prodotto); });
+  });
+  (function(){
+    var daIndirizzo = (params.get('prodotto') || '').trim();
+    impostaProdotto(PRODOTTI[daIndirizzo] ? daIndirizzo : 'prima_lezione');
+  })();
+
   // "Sei sicuro?" se si esce a metà con qualcosa di scritto
   window.addEventListener('beforeunload', function(e){
     if(!toccato || inUscitaVersoStripe) return;
@@ -464,8 +556,14 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
   });
 
   function riempiRiepilogo(){
-    var prezzo = info ? info.prezzo_eur : null;
-    $('r-prod').textContent = 'Buono regalo · Prima Lezione Adulti' + (prezzo != null ? ' · ' + euro(prezzo) : '');
+    var prezzo = prezzoScelto();
+    var P = PRODOTTI[prodotto];
+    $('r-prod').textContent = 'Buono regalo · ' + P.nome + (prezzo != null ? ' · ' + euro(prezzo) : '');
+    $('r-paghi').textContent = prezzo != null ? 'paghi online ' + euro(prezzo) : 'paghi online';
+    $('r-quando').textContent = 'Glielo dai il ' + dataLettere(val('data_evento'));
+    $('r-promemoria').textContent = val('per_email')
+      ? 'dal giorno dopo il ' + dataLettere(val('data_evento')) + ' scriviamo a ' + val('per_email') + ' per ricordargli di prenotare, una volta a settimana finché non sceglie il giorno'
+      : 'dal giorno dopo il ' + dataLettere(val('data_evento')) + ' ti mandiamo un promemoria a settimana finché ' + val('per_nome') + ' non prenota';
     $('r-per').textContent = 'Per ' + val('per_nome') + ' ' + val('per_cognome') + ', da ' + val('da_nome') + ' ' + val('da_cognome');
     $('r-arriva').textContent = 'il buono arriva subito a te, a ' + val('da_email') + ': lo stampi o lo inoltri a ' + val('per_nome');
     var msg = $('messaggio').value.trim();
@@ -474,6 +572,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
 
   // ── prezzo e validità dal Worker (mai scritti qui) ──
   function senzaInfo(){
+    document.querySelectorAll('.prodotti .p-prezzo').forEach(function(el){ el.textContent = ''; });
     $('btn-paga').disabled = true;
     $('btn-paga').textContent = 'Paga e ricevi il buono';
     var box = $('errore');
@@ -487,12 +586,18 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
     .then(function(r){
       if(!r || r.prezzo_eur == null || !r.valido_fino) throw new Error('buono-info incompleta');
       info = r;
-      $('r-paghi').textContent = 'paghi online ' + euro(r.prezzo_eur);
+      // v1.4 — prezzi delle quattro Prime Lezioni dal Worker; senza prezzi (Worker vecchio) solo Adulti
+      prezzi = r.prezzi || { prima_lezione: r.prezzo_eur };
+      document.querySelectorAll('.prodotti button').forEach(function(b){
+        var pz = prezzi[b.dataset.prodotto];
+        b.querySelector('.p-prezzo').textContent = pz != null ? '· ' + euro(pz) : '';
+        b.disabled = pz == null;
+      });
+      if(prezzoScelto() == null) impostaProdotto('prima_lezione'); else impostaProdotto(prodotto);
       $('r-valido').innerHTML = '';
       $('r-valido').appendChild(document.createTextNode('vale per una lezione entro il '));
       var b = document.createElement('b'); b.textContent = dataLettere(r.valido_fino); $('r-valido').appendChild(b);
-      $('btn-paga').textContent = 'Paga ' + euro(r.prezzo_eur) + ' e ricevi il buono';
-      $('btn-paga').disabled = false;
+      aggiornaBottonePaga();
       $('c-entro').textContent = 'Vale per una lezione entro il ' + dataLettere(r.valido_fino);
     })
     .catch(function(e){ console.warn(e); senzaInfo(); });
@@ -506,7 +611,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
   }
   $('modulo').addEventListener('submit', async function(e){
     e.preventDefault();
-    if(!info) return;
+    if(!info || prezzoScelto() == null) return;
     if(!controllaPasso(1)){ vaiA(1); controllaPasso(1); return; }
     if(!controllaPasso(2)){ vaiA(2); controllaPasso(2); return; }
     var btn = $('btn-paga');
@@ -522,6 +627,9 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       da_nome: val('da_nome'), da_cognome: val('da_cognome'),
       da_email: val('da_email'), da_telefono: val('da_telefono'),
       grafica: (window.kcGrafica === 'natale' ? 'natale' : 'regalo'),
+      prodotto_buono: prodotto,                                  // v1.4
+      per_email: val('per_email').toLowerCase(),                 // v1.4, facoltativa
+      data_evento: val('data_evento'),                           // v1.4
       consent: consent,
     };
     try {
@@ -534,7 +642,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
         if(Array.isArray(data.campi) && data.campi.length){
           var c0 = data.campi[0];
           data.campi.forEach(function(c){ segna(c, true); });
-          if(/^per_/.test(c0)) vaiA(1); else if(/^da_/.test(c0)) vaiA(2);
+          if(/^per_|^data_evento$|^prodotto_buono$/.test(c0)) vaiA(1); else if(/^da_/.test(c0)) vaiA(2);
         }
         var avv = window.kcAvvisi ? window.kcAvvisi.daRisposta(res.status, data)
                                   : { testo: data.error || 'Il pagamento non si è aperto: riprova tra un minuto.', whatsapp: false };
@@ -544,7 +652,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
         throw Object.assign(new Error('senza url'), { kcAvviso: window.kcAvvisi ? window.kcAvvisi.daCodice('errore_pagamento_nostro')
           : { testo: 'Il pagamento non si è aperto per un problema nostro. Non ti è stato addebitato nulla.', whatsapp: true } });
       }
-      if(window.kcTrack) window.kcTrack('InitiateCheckout', { value: info.prezzo_eur, currency: 'EUR', content_name: 'Buono regalo Prima Lezione' });
+      if(window.kcTrack) window.kcTrack('InitiateCheckout', { value: prezzoScelto(), currency: 'EUR', content_name: 'Buono regalo ' + PRODOTTI[prodotto].nome });
       try { sessionStorage.setItem('kc_buono_email', corpo.da_email); sessionStorage.setItem('kc_buono_per', corpo.per_nome); } catch(_){}
       inUscitaVersoStripe = true;
       location.href = data.url;
@@ -554,7 +662,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
         : { testo: 'Connessione instabile: riprova.', whatsapp: false });
       mostraErrore(avviso);
       btn.disabled = false;
-      btn.textContent = 'Paga ' + euro(info.prezzo_eur) + ' e ricevi il buono';
+      aggiornaBottonePaga();
     }
   });
 })();
