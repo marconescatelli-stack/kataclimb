@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- KC-BUILD: regala v1.5 · 2026-12-02 · ANTEPRIMA DEL LINK (Marco 2 dic): aggiunti og:/twitter: con l'immagine img/buono/anteprima-regala.jpg (1200x630, il buono di Natale "per te"), così su WhatsApp il link mostra il buono. noindex e sitemap invariati. Nient'altro. CUMULA v1.4. -->
 <!-- KC-BUILD: regala v1.4 · 2026-11-30 · BUONO PER TUTTE LE PRIME LEZIONI + DATA DEL REGALO + PROMEMORIA (decisioni Marco 30 nov, stripe-worker v3.105, DB Buono_regalo_tutte_le_prime). In cima, prima della cartolina, la scelta a quattro schede "Per chi è la lezione?": Adulto, Giovane 18–24, Ragazzo 12–17, Bambino 6–11, ognuna col nome completo della Prima Lezione sotto e il prezzo letto da GET /buono-info (prezzi), mai scritto qui; senza prezzo dal Worker la scheda resta spenta. Al tocco cambiano la riga della lezione e "Prenota su kataclimb.com/<pagina>" sulla cartolina, il prezzo in "Come funziona", il riepilogo e il bottone. ?prodotto=<prodotto del buono> nell'indirizzo sceglie la scheda in partenza (per la campagna). Passo 1: "Quando glielo dai?" (data, obbligatoria e non nel passato; con la grafica Natale già scritto 25 dicembre, modificabile; passando a Regalo o compleanno la data scritta da noi si toglie) e "La sua email (facoltativa)" ("Email di un genitore (facoltativa)" per Bambino e Ragazzo) con le frasi sul promemoria; la nota sui 18 anni diventa la fascia d'età della scheda scelta. Passo 2: tolto "A chi lo riceve non mandiamo niente" (non è più vero dopo la data del regalo). Riepilogo con data del regalo e a chi va il promemoria. Invio: prodotto_buono, per_email, data_evento in più; campi segnati dal Worker riportano al passo giusto. noindex e sitemap NON toccati (si tolgono quando Marco conferma la campagna). CUMULA v1.3. -->
 <!-- KC-BUILD: regala v1.3 · 2026-11-30 · SCELTA DELLA GRAFICA (Marco 30 nov: "non scegliamo noi per le persone"): sotto la cartolina due bottoni, Natale (rosso) e Regalo o compleanno (blu); la cartolina cambia al tocco e la scelta parte col pagamento nel campo grafica (stripe-worker v3.104, colonna buoni_regalo.grafica). Senza scelta resta la regola per data. -->
 <!-- KC-BUILD: regala v1.2 · 2026-11-30 · IL BUONO IN PAGINA (Marco 30 nov: "faglielo vedere che buono gli mandiamo"): in cima la cartolina del buono, stessa grafica di buono.html (rossa di Natale dal 1 dic al 6 gen, blu il resto dell'anno), con scritto ESEMPIO; nome, "da" e messaggio si scrivono sulla cartolina mentre si compila. Solo aspetto, nessuna modifica alla logica. -->
@@ -12,6 +13,15 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Regala la Prima Lezione · Accademia RCC</title>
 <meta name="description" content="Regala la Prima Lezione in Accademia RCC col metodo KataClimb: per adulti, giovani 18–24, ragazzi 12–17 e bambini 6–11. Chi la riceve sceglie il giorno.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kataclimb.com/regala.html">
+<meta property="og:title" content="Regala un'esperienza · Prima Lezione in Accademia RCC">
+<meta property="og:description" content="Regala la Prima Lezione: Adulti, Giovani (18–24), Ragazzi (12–17), Bambini (6–11). Chi la riceve sceglie il giorno.">
+<meta property="og:image" content="https://kataclimb.com/img/buono/anteprima-regala.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kataclimb.com/img/buono/anteprima-regala.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
