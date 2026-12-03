@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- KC-BUILD: regala v1.6 · 2026-12-03 · UN REGALO NEL SALVADANAIO (consegna Salvadanaio regalo v1 parte C, stripe-worker v3.106, DB Salvadanaio_passo1). Quinta scheda accanto alle quattro Prime Lezioni: "Un regalo nel salvadanaio", importo libero (bottoni 20 / 30 / 50 € e campo libero, euro interi da 5 a 1000, nessun importo scelto in partenza). Con questa scheda: titolo "Fai un regalo nel salvadanaio" e "Chi lo riceve lo usa per la lezione o il corso che sceglie. I soldi non scadono."; l'email di chi riceve diventa OBBLIGATORIA ("Gli mandiamo il codice per usarlo, il giorno del regalo"); messaggio fino a 300 caratteri (limite del Worker); stessa scelta della grafica, stesso "Quando glielo dai?", stessa cartolina d'esempio con l'importo al posto della lezione e senza codice; "Come funziona", passo 2 e riepilogo detti per il salvadanaio; un solo bottone "Paga <importo> € e fai il regalo" → POST /salvadanaio-checkout (importo, per_*, da_*, messaggio, grafica, data_evento, consent). /buono-info che non risponde non spegne il salvadanaio (non usa prezzi del catalogo). Ritorno ?fatto=1&salvadanaio=1: "Fatto! Il <data> mandiamo a <nome> la mail con il regalo." ?prodotto=salvadanaio sceglie la scheda in partenza. "Per chi è la lezione?" diventa "Cosa vuoi regalare?". Le quattro Prime Lezioni restano identiche alla v1.5. CUMULA v1.5. -->
 <!-- KC-BUILD: regala v1.5 · 2026-12-02 · ANTEPRIMA DEL LINK (Marco 2 dic): aggiunti og:/twitter: con l'immagine img/buono/anteprima-regala.jpg (1200x630, il buono di Natale "per te"), così su WhatsApp il link mostra il buono. noindex e sitemap invariati. Nient'altro. CUMULA v1.4. -->
 <!-- KC-BUILD: regala v1.4 · 2026-11-30 · BUONO PER TUTTE LE PRIME LEZIONI + DATA DEL REGALO + PROMEMORIA (decisioni Marco 30 nov, stripe-worker v3.105, DB Buono_regalo_tutte_le_prime). In cima, prima della cartolina, la scelta a quattro schede "Per chi è la lezione?": Adulto, Giovane 18–24, Ragazzo 12–17, Bambino 6–11, ognuna col nome completo della Prima Lezione sotto e il prezzo letto da GET /buono-info (prezzi), mai scritto qui; senza prezzo dal Worker la scheda resta spenta. Al tocco cambiano la riga della lezione e "Prenota su kataclimb.com/<pagina>" sulla cartolina, il prezzo in "Come funziona", il riepilogo e il bottone. ?prodotto=<prodotto del buono> nell'indirizzo sceglie la scheda in partenza (per la campagna). Passo 1: "Quando glielo dai?" (data, obbligatoria e non nel passato; con la grafica Natale già scritto 25 dicembre, modificabile; passando a Regalo o compleanno la data scritta da noi si toglie) e "La sua email (facoltativa)" ("Email di un genitore (facoltativa)" per Bambino e Ragazzo) con le frasi sul promemoria; la nota sui 18 anni diventa la fascia d'età della scheda scelta. Passo 2: tolto "A chi lo riceve non mandiamo niente" (non è più vero dopo la data del regalo). Riepilogo con data del regalo e a chi va il promemoria. Invio: prodotto_buono, per_email, data_evento in più; campi segnati dal Worker riportano al passo giusto. noindex e sitemap NON toccati (si tolgono quando Marco conferma la campagna). CUMULA v1.3. -->
 <!-- KC-BUILD: regala v1.3 · 2026-11-30 · SCELTA DELLA GRAFICA (Marco 30 nov: "non scegliamo noi per le persone"): sotto la cartolina due bottoni, Natale (rosso) e Regalo o compleanno (blu); la cartolina cambia al tocco e la scelta parte col pagamento nel campo grafica (stripe-worker v3.104, colonna buoni_regalo.grafica). Senza scelta resta la regola per data. -->
@@ -11,7 +12,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0A">
 <meta name="robots" content="noindex,nofollow">
-<title>Regala la Prima Lezione · Accademia RCC</title>
+<title>Regala la Prima Lezione o un regalo nel salvadanaio · Accademia RCC</title>
 <meta name="description" content="Regala la Prima Lezione in Accademia RCC col metodo KataClimb: per adulti, giovani 18–24, ragazzi 12–17 e bambini 6–11. Chi la riceve sceglie il giorno.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kataclimb.com/regala.html">
@@ -146,6 +147,16 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
 .prodotti button[aria-checked="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .prodotti button:disabled{cursor:not-allowed;opacity:.55}
 .campo .sotto-campo{font-size:14px;color:var(--ink2);line-height:1.45}
+/* v1.6 — un regalo nel salvadanaio */
+.prodotti button.p-salv{grid-column:1/-1}
+.importo-box{display:none;margin:-6px 0 18px}
+body.modo-salv .importo-box{display:block}
+.importi{display:flex;gap:10px;margin:8px 0 12px}
+.importi button{flex:1;min-height:48px;border:2px solid #d4d4d4;border-radius:var(--r);background:#fff;color:var(--ink);font:inherit;font-size:17px;font-weight:900;cursor:pointer}
+.importi button[aria-checked="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.solo-salv{display:none}
+body.modo-salv .solo-salv{display:revert}
+body.modo-salv .solo-buono{display:none}
 </style>
 <!-- ═══ Meta Pixel + consenso GDPR · KataClimb (KC-PIXEL v1), come inizia.html ═══ -->
 <script>
@@ -214,15 +225,32 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
   <div id="banner-annullato" class="banner">Hai annullato il pagamento. Puoi riprovare quando vuoi: i dati che avevi scritto vanno inseriti di nuovo.</div>
 
   <div id="flusso">
-    <h1>Regala la Prima Lezione</h1>
-    <p class="sotto">Un'ora in Accademia RCC col metodo KataClimb. Chi la riceve sceglie il giorno.</p>
+    <h1 class="solo-buono">Regala la Prima Lezione</h1>
+    <p class="sotto solo-buono">Un'ora in Accademia RCC col metodo KataClimb. Chi la riceve sceglie il giorno.</p>
+    <h1 class="solo-salv">Fai un regalo nel salvadanaio</h1>
+    <p class="sotto solo-salv">Chi lo riceve lo usa per la lezione o il corso che sceglie. I soldi non scadono.</p>
 
-    <div class="scelta-et" id="prodotti-et" style="margin-top:0">Per chi è la lezione?</div>
+    <div class="scelta-et" id="prodotti-et" style="margin-top:0">Cosa vuoi regalare?</div>
     <div class="prodotti" role="radiogroup" aria-labelledby="prodotti-et">
       <button type="button" role="radio" aria-checked="true" data-prodotto="prima_lezione"><span class="p-chi">Adulto <span class="p-prezzo"></span></span><span class="p-lez">Prima Lezione Adulti</span></button>
       <button type="button" role="radio" aria-checked="false" data-prodotto="prima_lezione_giovani"><span class="p-chi">Giovane 18–24 <span class="p-prezzo"></span></span><span class="p-lez">Prima Lezione Giovani (18–24)</span></button>
       <button type="button" role="radio" aria-checked="false" data-prodotto="prima_lezione_ragazzi"><span class="p-chi">Ragazzo 12–17 <span class="p-prezzo"></span></span><span class="p-lez">Prima Lezione Ragazzi (12–17)</span></button>
       <button type="button" role="radio" aria-checked="false" data-prodotto="prima_lezione_bambini"><span class="p-chi">Bambino 6–11 <span class="p-prezzo"></span></span><span class="p-lez">Prima Lezione Bambini (6–11)</span></button>
+      <button type="button" role="radio" aria-checked="false" data-prodotto="salvadanaio" class="p-salv"><span class="p-chi">Un regalo nel salvadanaio</span><span class="p-lez">Importo libero, da 5 €: lo usa per la lezione o il corso che sceglie</span></button>
+    </div>
+
+    <div class="importo-box" id="importo-box">
+      <div class="scelta-et" id="importi-et" style="margin-top:0">Quanto vuoi regalare?</div>
+      <div class="importi" role="radiogroup" aria-labelledby="importi-et">
+        <button type="button" role="radio" aria-checked="false" data-importo="20">20 €</button>
+        <button type="button" role="radio" aria-checked="false" data-importo="30">30 €</button>
+        <button type="button" role="radio" aria-checked="false" data-importo="50">50 €</button>
+      </div>
+      <div class="campo" data-campo="importo">
+        <label for="importo">Oppure scrivi l'importo, in euro</label>
+        <input id="importo" type="number" inputmode="numeric" min="5" max="1000" step="1" placeholder="da 5 a 1000">
+        <div class="err-campo">Scegli un importo in euro interi, da 5 a 1000 €.</div>
+      </div>
     </div>
 
     <div id="cartolina" class="cartolina" aria-label="Esempio del buono regalo">
@@ -231,18 +259,20 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       <img class="c-pacco p2 solo-natale" src="/img/buono/fiocco.png" alt="">
       <div class="c-campo">
         <div id="c-titolo" class="c-titolo"></div>
-        <div class="c-valido">VOUCHER REGALO VALIDO PER:</div>
-        <div class="c-cosa"><span id="c-lezione">Prima Lezione Adulti</span> in Accademia RCC, metodo <b>KataClimb</b></div>
+        <div class="c-valido" id="c-valido">VOUCHER REGALO VALIDO PER:</div>
+        <div class="c-cosa" id="c-cosa-buono"><span id="c-lezione">Prima Lezione Adulti</span> in Accademia RCC, metodo <b>KataClimb</b></div>
+        <div class="c-cosa" id="c-cosa-salv" style="display:none"><b id="c-importo">… €</b> nel salvadanaio dell'Accademia RCC, metodo <b>KataClimb</b>: lo usi per la lezione o il corso che scegli</div>
         <div id="c-nome" class="c-nome vuoto">il suo nome qui</div>
         <div id="c-da" class="c-da"></div>
         <div id="c-msg" class="c-msg"></div>
       </div>
       <div class="c-piede">
         <div>
-          <div class="c-cod-et">Codice</div>
-          <div class="c-cod">KC-XXXX-XXXX</div>
+          <div class="c-cod-et" id="c-cod-et">Codice</div>
+          <div class="c-cod" id="c-cod">KC-XXXX-XXXX</div>
           <div id="c-entro" class="c-entro"></div>
-          <div class="c-prenota">Prenota su <b id="c-pagina">kataclimb.com/inizia.html</b></div>
+          <div class="c-prenota" id="c-prenota-buono">Prenota su <b id="c-pagina">kataclimb.com/inizia.html</b></div>
+          <div class="c-prenota" id="c-prenota-salv" style="display:none">I soldi non scadono · <b>kataclimb.com</b></div>
         </div>
       </div>
       <img class="c-rcc" src="/img/buono/rcc.png" alt="Accademia RCC">
@@ -254,11 +284,18 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       <button type="button" role="radio" aria-checked="false" data-grafica="natale"><i></i>Natale</button>
       <button type="button" role="radio" aria-checked="false" data-grafica="regalo"><i></i>Regalo o compleanno</button>
     </div>
-    <p class="anteprima-et">Questo è il buono che ricevi: mentre compili ci scriviamo il suo nome e il tuo messaggio. Il codice vero arriva dopo il pagamento.</p>
+    <p class="anteprima-et solo-buono">Questo è il buono che ricevi: mentre compili ci scriviamo il suo nome e il tuo messaggio. Il codice vero arriva dopo il pagamento.</p>
+    <p class="anteprima-et solo-salv">Questo è il biglietto che ricevi da mostrare o stampare: mentre compili ci scriviamo il suo nome, l'importo e il tuo messaggio. Il codice per usarlo lo mandiamo solo a chi riceve.</p>
 
     <div class="come" id="come-inizio">
       <b class="t">Come funziona</b>
-      <ol>
+      <ol class="solo-salv">
+        <li>Scegli l'importo, scrivi nome ed email di chi riceve il regalo e paghi online.</li>
+        <li>A te arriva subito la ricevuta, con un biglietto da mostrare o stampare.</li>
+        <li>Il giorno del regalo mandiamo a chi lo riceve la mail con il codice del suo salvadanaio.</li>
+        <li>Lo usa quando prenota online o in Accademia, per la lezione o il corso che sceglie. Se non basta, paga il resto. I soldi non scadono.</li>
+      </ol>
+      <ol class="solo-buono">
         <li>Scegli la lezione, scrivi il nome di chi riceve il regalo e paghi online<span id="come-prezzo"></span>.</li>
         <li>Il buono arriva <b>a te</b>, alla tua email, con il suo nome sopra: lo stampi o glielo inoltri quando vuoi.</li>
         <li>Chi lo riceve sceglie il giorno e prenota con il codice del buono, senza pagare.</li>
@@ -285,7 +322,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
           </div>
         </div>
         <div class="campo" data-campo="messaggio">
-          <label for="messaggio">Messaggio sul buono <span style="text-transform:none;font-weight:500">(facoltativo)</span></label>
+          <label for="messaggio"><span id="msg-et">Messaggio sul buono</span> <span style="text-transform:none;font-weight:500">(facoltativo)</span></label>
           <textarea id="messaggio" maxlength="200" placeholder="Per esempio: Buon Natale, ci vediamo in parete!"></textarea>
           <div id="conta" class="conta">0 / 200</div>
         </div>
@@ -298,10 +335,11 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
         <div class="campo" data-campo="per_email">
           <label for="per_email" id="per-email-et">La sua email <span style="text-transform:none;font-weight:500">(facoltativa)</span></label>
           <input id="per_email" type="email" inputmode="email" autocomplete="off" maxlength="200">
-          <div class="sotto-campo">Dal giorno dopo gli ricordiamo di prenotare, una volta a settimana finché non sceglie il giorno. Se non la sai, il promemoria arriva a te.</div>
-          <div class="err-campo">L'email non sembra scritta bene: controllala oppure lasciala vuota.</div>
+          <div class="sotto-campo solo-buono">Dal giorno dopo gli ricordiamo di prenotare, una volta a settimana finché non sceglie il giorno. Se non la sai, il promemoria arriva a te.</div>
+          <div class="sotto-campo solo-salv">Gli mandiamo il codice per usarlo, il giorno del regalo.</div>
+          <div class="err-campo" id="err-per-email">L'email non sembra scritta bene: controllala oppure lasciala vuota.</div>
         </div>
-        <div class="nota" id="nota-eta">La Prima Lezione Adulti è dai 18 anni in su.</div>
+        <div class="nota solo-buono" id="nota-eta">La Prima Lezione Adulti è dai 18 anni in su.</div>
         <div class="azioni">
           <button type="button" class="btn btn-scuro" data-avanti="2">Avanti</button>
         </div>
@@ -311,7 +349,8 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       <section class="passo" data-passo="2">
         <div class="passi">Passo 2 di 3</div>
         <h2>Tu che regali</h2>
-        <p class="aiuto">Qui vanno i tuoi dati, non quelli di chi riceve. Il buono arriva a te: glielo consegni tu.</p>
+        <p class="aiuto solo-buono">Qui vanno i tuoi dati, non quelli di chi riceve. Il buono arriva a te: glielo consegni tu.</p>
+        <p class="aiuto solo-salv">Qui vanno i tuoi dati, non quelli di chi riceve. A te arriva la ricevuta.</p>
         <div class="riga2">
           <div class="campo" data-campo="da_nome">
             <label for="da_nome">Il tuo nome</label>
@@ -327,14 +366,15 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
         <div class="campo" data-campo="da_email">
           <label for="da_email">La tua email</label>
           <input id="da_email" type="email" autocomplete="email" inputmode="email" maxlength="200">
-          <div class="err-campo">Scrivi un'email valida: il buono arriva lì.</div>
+          <div class="err-campo">Scrivi un'email valida: <span class="solo-buono">il buono arriva lì.</span><span class="solo-salv">la ricevuta arriva lì.</span></div>
         </div>
         <div class="campo" data-campo="da_telefono">
           <label for="da_telefono">Il tuo telefono</label>
           <input id="da_telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="40">
           <div class="err-campo">Scrivi un numero di telefono (almeno 6 cifre).</div>
         </div>
-        <p class="nota" style="margin-top:0">Il buono arriva a questa email: glielo dai tu, stampato o inoltrato. Prima del giorno del regalo a chi lo riceve non scriviamo niente.</p>
+        <p class="nota solo-buono" style="margin-top:0">Il buono arriva a questa email: glielo dai tu, stampato o inoltrato. Prima del giorno del regalo a chi lo riceve non scriviamo niente.</p>
+        <p class="nota solo-salv" style="margin-top:0">A questa email arriva la ricevuta con il biglietto da mostrare o stampare. Prima del giorno del regalo a chi lo riceve non scriviamo niente.</p>
         <div class="azioni">
           <button type="button" class="btn btn-chiaro" data-indietro="1">Indietro</button>
           <button type="button" class="btn btn-scuro" data-avanti="3">Avanti</button>
@@ -353,12 +393,19 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
         </div>
         <div class="come">
           <b class="t">Come funziona</b>
-          <ul>
+          <ul class="solo-buono">
             <li id="r-paghi">paghi online</li>
             <li id="r-arriva">il buono arriva subito a te, per email: lo stampi o lo inoltri a chi lo riceve</li>
             <li>chi lo riceve sceglie il giorno e prenota con il codice, senza pagare</li>
             <li id="r-promemoria"></li>
             <li id="r-valido">vale per una lezione entro …</li>
+          </ul>
+          <ul class="solo-salv">
+            <li id="rs-paghi">paghi online</li>
+            <li id="rs-arriva">a te arriva subito la ricevuta, con un biglietto da mostrare o stampare</li>
+            <li id="rs-quando">il giorno del regalo mandiamo la mail con il codice del salvadanaio</li>
+            <li>lo usa per la lezione o il corso che sceglie, online o in Accademia; se non basta, paga il resto</li>
+            <li>i soldi non scadono</li>
           </ul>
         </div>
         <div id="errore" class="errore-box"></div>
@@ -369,6 +416,14 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       </section>
     </form>
   </div>
+
+  <section id="fatto-salv" class="fatto">
+    <h2>Fatto!</h2>
+    <p id="fatto-salv-quando">Il giorno del regalo gli mandiamo la mail con il regalo.</p>
+    <p id="fatto-salv-ricevuta">Ti abbiamo mandato la ricevuta, con un biglietto da mostrare o stampare.</p>
+    <p>Se non la trovi entro qualche minuto, guarda nello spam o scrivici su WhatsApp.</p>
+    <a class="wa" href="https://wa.me/393318743953" target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+  </section>
 
   <section id="fatto" class="fatto">
     <h2>Buono pagato.</h2>
@@ -399,6 +454,14 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
   };
   var prodotto = 'prima_lezione';
   var prezzi = null;        // { prodotto: euro } da /buono-info
+  // v1.6 — un regalo nel salvadanaio: importo libero, POST /salvadanaio-checkout (stripe-worker v3.106)
+  var SALV = 'salvadanaio';
+  var SALV_MIN = 5, SALV_MAX = 1000;          // gli stessi limiti del Worker, che li ricontrolla
+  var MSG_MAX = { buono: 200, salv: 300 };    // limiti del Worker per il messaggio
+  var importo = null;                         // euro interi, null finché non si sceglie
+  var infoFallita = false;                    // /buono-info non ha risposto: conta solo per i buoni
+  function modoSalv(){ return prodotto === SALV; }
+  function importoValido(n){ return Number.isInteger(n) && n >= SALV_MIN && n <= SALV_MAX; }
   function prezzoScelto(){ return prezzi && prezzi[prodotto] != null ? prezzi[prodotto] : null; }
   var inUscitaVersoStripe = false;
   var toccato = false;
@@ -418,6 +481,16 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
   var params = new URLSearchParams(location.search);
 
   // ── schermata finale dopo il pagamento ──
+  if(params.get('fatto') === '1' && params.get('salvadanaio') === '1'){   // v1.6
+    var sNome = '', sData = '', sMail = '';
+    try { sNome = sessionStorage.getItem('kc_salv_per') || ''; sData = sessionStorage.getItem('kc_salv_data') || ''; sMail = sessionStorage.getItem('kc_salv_email') || ''; } catch(e){}
+    if(sNome && sData) $('fatto-salv-quando').textContent = (sData <= oggiRoma() ? 'Oggi' : 'Il ' + dataLettere(sData)) + ' mandiamo a ' + sNome + ' la mail con il regalo.';
+    else if(sNome) $('fatto-salv-quando').textContent = 'Il giorno del regalo mandiamo a ' + sNome + ' la mail con il regalo.';
+    if(sMail) $('fatto-salv-ricevuta').textContent = 'Ti abbiamo mandato la ricevuta a ' + sMail + ', con un biglietto da mostrare o stampare.';
+    $('flusso').style.display = 'none';
+    $('fatto-salv').classList.add('on');
+    return;
+  }
   if(params.get('fatto') === '1'){
     var email = '', perNome = '';
     try { email = sessionStorage.getItem('kc_buono_email') || ''; perNome = sessionStorage.getItem('kc_buono_per') || ''; } catch(e){}
@@ -450,7 +523,15 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       var de = val('data_evento');
       $('err-data-evento').textContent = !de ? 'Scrivi il giorno in cui gli dai il regalo.' : 'Quel giorno è già passato: scegline uno da oggi in poi.';
       c('data_evento', !/^\d{4}-\d{2}-\d{2}$/.test(de) || de < oggiRoma());
-      c('per_email', !!val('per_email') && !RE_EMAIL.test(val('per_email')));
+      if(modoSalv()){
+        // v1.6 — col salvadanaio l'importo e l'email di chi riceve sono obbligatori
+        c('importo', !importoValido(importo));
+        $('err-per-email').textContent = !val('per_email') ? 'Scrivi la sua email: il codice per usare il salvadanaio arriva lì.' : 'L\'email non sembra scritta bene: controllala, il codice arriva lì.';
+        c('per_email', !RE_EMAIL.test(val('per_email')));
+      } else {
+        $('err-per-email').textContent = 'L\'email non sembra scritta bene: controllala oppure lasciala vuota.';
+        c('per_email', !!val('per_email') && !RE_EMAIL.test(val('per_email')));
+      }
     }
     if(n === 2){
       c('da_nome', !val('da_nome'));
@@ -476,7 +557,8 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       var box = el.closest('.campo'); if(box) box.classList.remove('errore');
     });
   });
-  $('messaggio').addEventListener('input', function(){ $('conta').textContent = $('messaggio').value.length + ' / 200'; });
+  function contaMsg(){ $('conta').textContent = $('messaggio').value.length + ' / ' + $('messaggio').maxLength; }
+  $('messaggio').addEventListener('input', contaMsg);
 
   // ── v1.2 — la cartolina d'esempio: stessa grafica di buono.html, si riempie mentre si compila ──
   (function(){
@@ -523,8 +605,10 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       $('c-nome').classList.toggle('vuoto', !nome);
       $('c-da').textContent = val('da_nome') ? 'da ' + val('da_nome') : '';
       $('c-msg').textContent = val('messaggio');
+      $('c-importo').textContent = importoValido(importo) ? importo + ' €' : '… €';   // v1.6
       adatta($('c-titolo'), 5); adatta($('c-nome'), 3.4);
     }
+    window.kcAggiornaCartolina = aggiorna;   // v1.6: la usa la scelta dell'importo
     ['per_nome','per_cognome','da_nome','messaggio'].forEach(function(id){ $(id).addEventListener('input', aggiorna); });
     window.addEventListener('resize', aggiorna);
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(aggiorna);
@@ -533,10 +617,16 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
 
   // ── v1.4 — scelta della Prima Lezione: cartolina, testi e prezzo cambiano al tocco ──
   function impostaProdotto(k){
-    if(!PRODOTTI[k]) return;
+    if(!PRODOTTI[k] && k !== SALV) return;
     prodotto = k;
-    var P = PRODOTTI[k];
     document.querySelectorAll('.prodotti button').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.prodotto === k ? 'true' : 'false'); });
+    impostaModo();   // v1.6
+    if(k === SALV){
+      aggiornaBottonePaga();
+      if(document.querySelector('.passo.on[data-passo="3"]')) riempiRiepilogo();
+      return;
+    }
+    var P = PRODOTTI[k];
     $('c-lezione').textContent = P.nome;
     $('c-pagina').textContent = 'kataclimb.com/' + P.pagina;
     $('nota-eta').textContent = P.eta;
@@ -546,7 +636,54 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
     if(info) aggiornaBottonePaga();
     if(document.querySelector('.passo.on[data-passo="3"]')) riempiRiepilogo();
   }
+  // v1.6 — buono di una Prima Lezione oppure regalo nel salvadanaio: cartolina, testi, limiti
+  function impostaModo(){
+    var salv = modoSalv();
+    document.body.classList.toggle('modo-salv', salv);
+    $('c-cosa-buono').style.display = salv ? 'none' : '';
+    $('c-cosa-salv').style.display = salv ? '' : 'none';
+    $('c-prenota-buono').style.display = salv ? 'none' : '';
+    $('c-prenota-salv').style.display = salv ? '' : 'none';
+    $('c-cod-et').style.display = salv ? 'none' : '';
+    $('c-cod').style.display = salv ? 'none' : '';
+    $('c-entro').style.display = salv ? 'none' : '';
+    $('c-valido').textContent = salv ? 'UN REGALO NEL SALVADANAIO:' : 'VOUCHER REGALO VALIDO PER:';
+    $('msg-et').textContent = salv ? 'Messaggio sul biglietto' : 'Messaggio sul buono';
+    var m = $('messaggio');
+    m.maxLength = salv ? MSG_MAX.salv : MSG_MAX.buono;
+    if(m.value.length > m.maxLength) m.value = m.value.slice(0, m.maxLength);
+    contaMsg();
+    $('per-email-et').firstChild.nodeValue = salv ? 'La sua email ' : ((PRODOTTI[prodotto] && PRODOTTI[prodotto].minore) ? 'Email di un genitore ' : 'La sua email ');
+    var fac = $('per-email-et').querySelector('span'); if(fac) fac.style.display = salv ? 'none' : '';
+    $('btn-paga').textContent = salv ? 'Paga e fai il regalo' : 'Paga e ricevi il buono';
+    // /buono-info serve solo ai buoni: senza, il salvadanaio si paga lo stesso
+    var box = $('errore');
+    if(salv && infoFallita){ box.classList.remove('show'); }
+    else if(!salv && infoFallita){ box.classList.add('show'); }
+    if(window.kcAggiornaCartolina) window.kcAggiornaCartolina();
+  }
+  function impostaImporto(n, daBottone){
+    importo = (n === '' || n == null) ? null : Number(n);
+    document.querySelectorAll('.importi button').forEach(function(b){ b.setAttribute('aria-checked', daBottone && Number(b.dataset.importo) === importo ? 'true' : 'false'); });
+    if(daBottone) $('importo').value = '';
+    segna('importo', false);
+    aggiornaBottonePaga();
+    if(window.kcAggiornaCartolina) window.kcAggiornaCartolina();
+  }
+  document.querySelectorAll('.importi button').forEach(function(b){
+    b.addEventListener('click', function(){ toccato = true; impostaImporto(b.dataset.importo, true); });
+  });
+  $('importo').addEventListener('input', function(){
+    var t = $('importo').value.trim();
+    impostaImporto(t === '' ? null : Number(t), false);
+  });
+
   function aggiornaBottonePaga(){
+    if(modoSalv()){   // v1.6
+      $('btn-paga').textContent = importoValido(importo) ? 'Paga ' + euro(importo) + ' e fai il regalo' : 'Paga e fai il regalo';
+      $('btn-paga').disabled = !importoValido(importo);
+      return;
+    }
     var pz = prezzoScelto();
     $('btn-paga').textContent = pz != null ? 'Paga ' + euro(pz) + ' e ricevi il buono' : 'Paga e ricevi il buono';
     $('btn-paga').disabled = pz == null;
@@ -556,7 +693,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
   });
   (function(){
     var daIndirizzo = (params.get('prodotto') || '').trim();
-    impostaProdotto(PRODOTTI[daIndirizzo] ? daIndirizzo : 'prima_lezione');
+    impostaProdotto((PRODOTTI[daIndirizzo] || daIndirizzo === SALV) ? daIndirizzo : 'prima_lezione');
   })();
 
   // "Sei sicuro?" se si esce a metà con qualcosa di scritto
@@ -566,6 +703,18 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
   });
 
   function riempiRiepilogo(){
+    if(modoSalv()){   // v1.6
+      var imp = importoValido(importo) ? euro(importo) : '';
+      $('r-prod').textContent = 'Regalo nel salvadanaio' + (imp ? ' · ' + imp : '');
+      $('r-per').textContent = 'Per ' + val('per_nome') + ' ' + val('per_cognome') + ', da ' + val('da_nome') + ' ' + val('da_cognome');
+      $('r-quando').textContent = 'Glielo dai il ' + dataLettere(val('data_evento'));
+      $('rs-paghi').textContent = imp ? 'paghi online ' + imp : 'paghi online';
+      $('rs-arriva').textContent = 'a te arriva subito la ricevuta, a ' + val('da_email') + ', con un biglietto da mostrare o stampare';
+      $('rs-quando').textContent = (val('data_evento') <= oggiRoma() ? 'oggi' : 'il ' + dataLettere(val('data_evento'))) + ' mandiamo a ' + val('per_email') + ' la mail con il regalo e il codice per usarlo';
+      var m = $('messaggio').value.trim();
+      $('r-msg').textContent = m ? '«' + m + '»' : '';
+      return;
+    }
     var prezzo = prezzoScelto();
     var P = PRODOTTI[prodotto];
     $('r-prod').textContent = 'Buono regalo · ' + P.nome + (prezzo != null ? ' · ' + euro(prezzo) : '');
@@ -582,6 +731,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
 
   // ── prezzo e validità dal Worker (mai scritti qui) ──
   function senzaInfo(){
+    infoFallita = true;   // v1.6: il salvadanaio resta pagabile
     document.querySelectorAll('.prodotti .p-prezzo').forEach(function(el){ el.textContent = ''; });
     $('btn-paga').disabled = true;
     $('btn-paga').textContent = 'Paga e ricevi il buono';
@@ -590,6 +740,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
     if(window.kcAvvisi) window.kcAvvisi.mostra(box, avviso); else box.textContent = avviso.testo;
     box.classList.add('show');
     $('r-valido').textContent = 'vale per una lezione entro la data scritta sul buono';
+    if(modoSalv()){ box.classList.remove('show'); aggiornaBottonePaga(); }
   }
   fetch(WORKER_URL + '/buono-info')
     .then(function(r){ if(!r.ok) throw new Error('buono-info ' + r.status); return r.json(); })
@@ -599,16 +750,19 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       // v1.4 — prezzi delle quattro Prime Lezioni dal Worker; senza prezzi (Worker vecchio) solo Adulti
       prezzi = r.prezzi || { prima_lezione: r.prezzo_eur };
       document.querySelectorAll('.prodotti button').forEach(function(b){
+        if(b.dataset.prodotto === SALV) return;   // v1.6: importo libero, niente prezzo dal catalogo
         var pz = prezzi[b.dataset.prodotto];
         b.querySelector('.p-prezzo').textContent = pz != null ? '· ' + euro(pz) : '';
         b.disabled = pz == null;
       });
-      if(prezzoScelto() == null) impostaProdotto('prima_lezione'); else impostaProdotto(prodotto);
+      if(modoSalv()) aggiornaBottonePaga();
+      else if(prezzoScelto() == null) impostaProdotto('prima_lezione'); else impostaProdotto(prodotto);
       $('r-valido').innerHTML = '';
       $('r-valido').appendChild(document.createTextNode('vale per una lezione entro il '));
       var b = document.createElement('b'); b.textContent = dataLettere(r.valido_fino); $('r-valido').appendChild(b);
       aggiornaBottonePaga();
       $('c-entro').textContent = 'Vale per una lezione entro il ' + dataLettere(r.valido_fino);
+      impostaModo();
     })
     .catch(function(e){ console.warn(e); senzaInfo(); });
 
@@ -621,6 +775,7 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
   }
   $('modulo').addEventListener('submit', async function(e){
     e.preventDefault();
+    if(modoSalv()){ await pagaSalvadanaio(); return; }   // v1.6
     if(!info || prezzoScelto() == null) return;
     if(!controllaPasso(1)){ vaiA(1); controllaPasso(1); return; }
     if(!controllaPasso(2)){ vaiA(2); controllaPasso(2); return; }
@@ -675,6 +830,64 @@ h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing
       aggiornaBottonePaga();
     }
   });
+
+  // ── v1.6 — pagamento del regalo nel salvadanaio: POST /salvadanaio-checkout (stripe-worker v3.106) ──
+  async function pagaSalvadanaio(){
+    if(!controllaPasso(1)){ vaiA(1); controllaPasso(1); return; }
+    if(!controllaPasso(2)){ vaiA(2); controllaPasso(2); return; }
+    var btn = $('btn-paga');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Apro il pagamento…';
+    $('errore').classList.remove('show');
+    var consent = 'no';
+    try { consent = localStorage.getItem('kc_consent') === 'granted' ? 'yes' : 'no'; } catch(_){}
+    var corpo = {
+      importo: importo,
+      per_nome: val('per_nome'), per_cognome: val('per_cognome'),
+      per_email: val('per_email').toLowerCase(),
+      messaggio: $('messaggio').value.trim().slice(0, MSG_MAX.salv),
+      da_nome: val('da_nome'), da_cognome: val('da_cognome'),
+      da_email: val('da_email'), da_telefono: val('da_telefono'),
+      grafica: (window.kcGrafica === 'natale' ? 'natale' : 'regalo'),
+      data_evento: val('data_evento'),
+      consent: consent,
+    };
+    try {
+      var res = await fetch(WORKER_URL + '/salvadanaio-checkout', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo),
+      });
+      var data = await res.json().catch(function(){ return {}; });
+      if(!res.ok){
+        if(Array.isArray(data.campi) && data.campi.length){
+          var c0 = data.campi[0];
+          data.campi.forEach(function(c){ segna(c, true); });
+          if(/^per_|^data_evento$|^importo$/.test(c0)) vaiA(1); else if(/^da_/.test(c0)) vaiA(2);
+        }
+        var avv = window.kcAvvisi ? window.kcAvvisi.daRisposta(res.status, data)
+                                  : { testo: data.message || data.error || 'Il pagamento non si è aperto: riprova tra un minuto.', whatsapp: false };
+        throw Object.assign(new Error('worker'), { kcAvviso: avv });
+      }
+      if(!data.url){
+        throw Object.assign(new Error('senza url'), { kcAvviso: window.kcAvvisi ? window.kcAvvisi.daCodice('errore_pagamento_nostro')
+          : { testo: 'Il pagamento non si è aperto per un problema nostro. Non ti è stato addebitato nulla.', whatsapp: true } });
+      }
+      if(window.kcTrack) window.kcTrack('InitiateCheckout', { value: importo, currency: 'EUR', content_name: 'Regalo nel salvadanaio' });
+      try {
+        sessionStorage.setItem('kc_salv_per', corpo.per_nome);
+        sessionStorage.setItem('kc_salv_data', corpo.data_evento);
+        sessionStorage.setItem('kc_salv_email', corpo.da_email);
+      } catch(_){}
+      inUscitaVersoStripe = true;
+      location.href = data.url;
+    } catch(err){
+      console.error('Regalo nel salvadanaio, pagamento:', err);
+      var avviso = err.kcAvviso || (window.kcAvvisi ? window.kcAvvisi.daEccezione(err)
+        : { testo: 'Connessione instabile: riprova.', whatsapp: false });
+      mostraErrore(avviso);
+      btn.disabled = false;
+      aggiornaBottonePaga();
+    }
+  }
 })();
 </script>
 </body>
