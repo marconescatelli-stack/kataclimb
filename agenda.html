@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+<!-- KC-BUILD: agenda v3.123 · 2026-12-03 · SALVADANAIO SUL PAGAMENTO DELLA SECONDA RATA (consegna Salvadanaio regalo v1 parte C "Pagamenti dal portale", stripe-worker v3.106). L'unico pagamento online che parte da una pagina con il login è "💳 Paga seconda rata" del Corso Open KataClimb (POST /genera-checkout-mezza2 col token): quando il bottone si vede, la pagina chiede salvadanaio_mio() una volta e, se il salvadanaio della persona collegata ha saldo > 0, sotto il bottone compare la casella "Usa il mio salvadanaio (<saldo> €)" spuntata. Spuntata → nel body usa_salvadanaio:true (il Worker trova il salvadanaio dal token e fa il conto). Se il Worker risponde salvadanaio_non_usato si chiede prima di andare a Stripe: "…Vuoi pagare tutto con la carta?". Senza salvadanaio, o salvadanaio vuoto, la pagina è la v3.122. Parola sempre "salvadanaio", mai "crediti". CUMULA v3.122. -->
 <!-- KC-BUILD: agenda v3.122 · 2026-11-30 · PRESENZA DI RECUPERO SULLE LEZIONI BAMBINI E RAGAZZI APERTA A TUTTI I MINORI ISCRITTI (Marco 30 nov, richiesta di Roberta: sul Corso Bambini (6–11) del mercoledì 17–18 non riusciva ad aggiungere i bambini). Sulle lezioni del Corso Bambini (6–11) e del Corso Ragazzi (12–17) la tendina di "+ Presenza di recupero" elenca ora tutti gli iscritti ai corsi dei minori degli altri giorni (Corso Bambini, Corso Ragazzi, Corso Evo Ragazzi, Corso Expert), con il corso accanto al nome; prima solo stesso corso e stessa fascia. DB presenza_recupero_minori_tutti_2026_11_30 (marca_presenza_abbonato accetta sulle lezioni Bambini e Ragazzi anche Evo Ragazzi ed Expert). Solo registro: scadenze, pagamenti e giorni fissi non si toccano. Altri corsi invariati. CUMULA v3.121. -->
 <!-- KC-BUILD: agenda v3.121 · 2026-11-27 · PRESENZA DI RECUPERO (Marco 27 nov, richiesta di Roberta, caso Fiorenza Felici: abbonata al Corso Genitori KataClimb del giovedì, venuta il mercoledì; "+ Aggiungi retroattivo" rispondeva con un errore del database). Nei corsi con iscritti e abbonati (Corso Bambini (6–11), Corso Ragazzi (12–17), Corso Evo Ragazzi, Corso Expert, Corso Genitori KataClimb, Corso Senior KataClimb, Fly, Corso Giovani KataClimb (18–24)), sulle lezioni di oggi o passate, sotto l'elenco c'è per tutto lo staff "+ Presenza di recupero": si sceglie chi è iscritto allo stesso corso in un altro giorno e lo si segna presente su questa lezione (DB presenza_di_recupero_abbonati_2026_11_27, stessa marca_presenza_abbonato). Chi è stato segnato così compare in elenco con il tag "Recupero" e gli stessi tasti Presente / Assente / Togli il segno. Solo registro: scadenze, pagamenti e giorni fissi non si toccano. Nel Corso Genitori, Senior, Fly i bottoni "+ Prenota allievo" e "+ Aggiungi retroattivo" sono tolti: lì non si prenota a pacchetto e il DB li rifiutava sempre. CUMULA v3.120. -->
 <!-- KC-BUILD: agenda v3.120 · 2026-11-27 · CORSO GIOVANI KATACLIMB (18–24): ABBONATI IN ELENCO PER LA PRESENZA (Marco 27 nov, richiesta di Roberta; chiude il sospeso di Master v4.77 §4). Nella lezione del giovedì del Corso Giovani KataClimb (18–24) lo staff rivede gli abbonati Giovani collegati alla lezione (iscrizioni_minori_slot, stessa RPC get_iscritti_minori) con tag "Abbonato" e i tasti "✓ Presente" / "✗ Assente" di v3.119 (marca_presenza_abbonato). Chi quella sera ha già una prenotazione fatta con l'abbonamento (abbonamento_id) compare una volta sola, nella riga della prenotazione. Fuori dal conteggio dei posti, come gli altri abbonati adulti. Vista allievo, prenotazione della settimana, Open e Advance invariati. Nessuna modifica al DB. CUMULA v3.119. -->
@@ -424,6 +425,7 @@
   <div id="alert-mezza2" class="alert-mezza2" style="display:none">
     <div id="alert-mezza2-body"></div>
     <button id="alert-mezza2-cta" class="btn-mezza2">💳 Paga seconda rata (100€)</button>
+    <label id="mezza2-salv" style="display:none;align-items:center;gap:.5rem;font-size:.9rem;font-weight:700;margin-top:.6rem;cursor:pointer"><input type="checkbox" id="mezza2-salv-usa" checked> <span id="mezza2-salv-testo">Usa il mio salvadanaio</span></label>
   </div>
 
   <!-- Banner regole §B-onboarding-comunicazione (solo allievo) — popolato dinamicamente in showApp() v3.52 -->
@@ -1562,6 +1564,7 @@
       return;
     }
     if (cta) cta.style.display = '';
+    mostraSalvadanaioMezza2();   // v3.123
 
     const R = creditoCorso();   // DEBITO-190: dalla view, non da profile_data
     if (R === 1) {
@@ -3491,6 +3494,27 @@
     await render();
   }
 
+  // v3.123 — salvadanaio della persona collegata, letto una volta sola (salvadanaio_mio, stripe-worker v3.106)
+  let salvadanaioMio;   // undefined = da leggere, null = nessuno o vuoto, { saldo } = da proporre
+  async function mostraSalvadanaioMezza2() {
+    const box = document.getElementById('mezza2-salv');
+    if (!box) return;
+    if (salvadanaioMio === undefined) {
+      salvadanaioMio = null;
+      try {
+        const { data, error } = await sb.rpc('salvadanaio_mio');
+        if (error) throw error;
+        const mio = (Array.isArray(data) ? data : []).find(x => x && x.mio);
+        if (mio && Number(mio.saldo) > 0) salvadanaioMio = { saldo: Number(mio.saldo) };
+      } catch (e) { console.warn('[salvadanaio_mio]', e); }
+    }
+    if (!salvadanaioMio) { box.style.display = 'none'; return; }
+    const s = salvadanaioMio.saldo;
+    document.getElementById('mezza2-salv-testo').textContent =
+      `Usa il mio salvadanaio (${Number.isInteger(s) ? s : s.toFixed(2).replace('.', ',')} €)`;
+    box.style.display = 'flex';
+  }
+
   // §v3.51 — Handler CTA "Paga Mezza2" — chiama Worker stripe-worker endpoint /genera-checkout-mezza2
   async function onPagaMezza2() {
     const btn = document.getElementById('alert-mezza2-cta');
@@ -3510,12 +3534,24 @@
         },
         body: JSON.stringify({
           user_id: userId,
-          email: session.user && session.user.email
+          email: session.user && session.user.email,
+          // v3.123 — casella spuntata: il Worker usa il salvadanaio della persona collegata
+          ...(salvadanaioMio && document.getElementById('mezza2-salv-usa').checked ? { usa_salvadanaio: true } : {})
         })
       });
       const res = await r.json();
-      if (!r.ok) throw new Error(res.error || res.detail || ('HTTP ' + r.status));
+      if (!r.ok) throw new Error(res.message || res.error || res.detail || ('HTTP ' + r.status));
       if (!res.checkout_url) throw new Error('Nessun checkout URL ricevuto dal server');
+      // v3.123 — il salvadanaio non si è potuto usare (saldo cambiato nel frattempo): prima si chiede
+      if (salvadanaioMio && document.getElementById('mezza2-salv-usa').checked && res.salvadanaio_non_usato) {
+        salvadanaioMio = undefined;
+        if (!window.confirm('Il salvadanaio non si è potuto usare: nel frattempo è cambiato. Vuoi pagare tutto con la carta?')) {
+          btn.disabled = false;
+          btn.textContent = orig;
+          mostraSalvadanaioMezza2();
+          return;
+        }
+      }
 
       // Redirect a Stripe Checkout
       window.location.href = res.checkout_url;

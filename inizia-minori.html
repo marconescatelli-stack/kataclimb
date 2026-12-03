@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- KC-BUILD: inizia-minori v18 · 2026-12-03 · SALVADANAIO REGALO (consegna Salvadanaio regalo v1 parte C, stripe-worker v3.106). Il campo diventa "Hai un buono regalo o un salvadanaio?" (bottone "Usa il codice"). Codice KC-… → come la v17. Codice KS-… → POST /salvadanaio-verifica (kc-salvadanaio.js?v=1): fascia "🐷 Salvadanaio di <nome> · <saldo> € disponibili" con "togli il salvadanaio"; la fascia d'età resta libera; scelta la data, sopra il bottone la riga "Dal salvadanaio di <nome>: −10 €. Paghi 0 €: copre tutto il salvadanaio" (o "Paghi con la carta: …") col prezzo della fascia scelta, e il bottone col resto da pagare. Codice nel body come codice_salvadanaio; salvadanaio_non_usato dal Worker → frase e bottone "Paga tutto con la carta". ?buono=KS-… precompila e controlla. Senza codice KS la pagina è la v17. CUMULA v17. -->
 <!-- KC-BUILD: inizia-minori v17 · 2026-12-01 · NOMI COMPLETI (regola CLAUDE.md, richiesta Marco 1 dic): le etichette "Bambini 6-11" / "Ragazzi 12-17" del filtro, delle card, del riepilogo e dell'avviso età diventano "Prima Lezione Bambini (6–11)" / "Prima Lezione Ragazzi (12–17)". Per farle stare a 390 px i bottoni del filtro vanno a capo (13px, "Tutte" stretto) e l'etichetta della card va sotto la data quando non c'è spazio (13px, era 11px). Nessun nome accorciato. Non toccati: tracking (content_name), meta, logica, payload. CUMULA v16. -->
 <!-- KC-BUILD: inizia-minori v16 · 2026-11-30 · BUONO REGALO PRIMA LEZIONE BAMBINI (6–11) E RAGAZZI (12–17) (decisioni Marco 30 nov, stripe-worker v3.105, DB Buono_regalo_tutte_le_prime). Stessa "modalità buono" di inizia.html v23: sotto il calendario "🎁 Hai un buono regalo?" con il campo codice; ?buono=<codice> si verifica da solo (GET /buono-verifica). Buono di un'altra Prima Lezione: "Questo buono è per la <nome_lezione>. Ti porto alla pagina giusta." e si va a <pagina>?buono=<codice>. Buono Bambini o Ragazzi valido: fascia in alto "🎁 Buono regalo per <nome> · <nome completo della lezione> · vale per una lezione entro <data>" con "togli il buono"; il buono BLOCCA LA FASCIA (filtro nascosto, solo gli orari del suo prodotto) e vale per un solo figlio; nome e cognome di chi arrampica già scritti dal buono (modificabili); date oltre la validità spente con "Oltre la validità del buono."; niente prezzo nelle righe e nel riepilogo; bottone "Prenota con il buono", sotto "Lezione già pagata con il buono regalo." e la nota "Se non avvisi almeno 8 ore prima o non ti presenti, la lezione del buono è persa."; età che non corrisponde al buono (in pagina o 409 eta_non_corrisponde dal Worker): "L'età di <nome> non corrisponde a questo buono (<nome_lezione>). Scrivici su WhatsApp: lo sistemiamo noi, il buono resta valido." Invio a POST /buono-riscatta con lo stesso corpo del pagamento (genitore, figlio con data di nascita, Termini) più codice; esito ok = conferma nella pagina, SENZA evento Purchase né InitiateCheckout. SENZA BUONO LA PAGINA È LA v15: un ramo in testa al pagamento attivo solo col buono; in render e nel riepilogo prezzo e righe identici quando il buono non c'è. CUMULA v15. -->
 <!-- KC-BUILD: inizia-minori v15 · 2026-11-07 · SOTTO I 6 ANNI SOLO MERCOLEDI' (decisione Marco 7 nov): i Bambini che alla data della lezione hanno meno di 6 anni (cioe' i 5enni ammessi dalla v12) possono prenotare SOLO il mercoledi' 17-18; dai 6 anni lunedi', mercoledi' e giovedi'. Controllo in verificaEta() sul giorno della data scelta: se e' 5 anni e non mercoledi', avviso e blocco al pagamento. Costanti nuove ETA_SOLO_MERCOLEDI=6, GIORNO_PICCOLI=3. NON toccati: query slot, checkout, Worker, prezzi, testi 6-11, contatore, PIENO. CUMULA v14 · 2026-10-07 · SLOT PIENO + CONTATORE POSTI (decisione Marco 7 ott: il calendario minori deve dire 'pieno' e contare i posti, come gli adulti; capienza 4 bambini / 4 ragazzi): ogni card ha il contatore partecipanti 0/4 … 3/4 PARTECIPANTI (azzurro a 0, giallo da 1), poi PIENO in rosso; PIENO anche a mano con una riga in slot_chiusure, pure a zero prenotati; CHIUSO oltre il cutoff; lo slot pieno resta in lista SPENTO, non cliccabile, con sotto 'Esaurito. Scegli un'altra data.' (registro kc-avvisi esaurito_landing). Pieno = (a) capienza_max dello slot raggiunta, conteggio dalla RPC pubblica conteggi_prima_lezione (stessi stati del trigger enforce_slot_capacity; capienza NULL = nessun limite, comportamento invariato) oppure (b) riga in slot_chiusure per quello slot in quella data = leva manuale 'metti pieno'. NIENT'ALTRO toccato: checkout, form, consenso, tracking, cutoff, pausa estiva. CUMULA v13 · 2026-10-06 · BAMBINI ANCHE IL MERCOLEDI' (decisione Marco 6 ott): sul DB nuovi slot giorno 3 17:00-18:00 fascia bambini — corso 'bambini' (230ac744…) e Prima Lezione 'prima_lezione_bambini' (e2220ea3…), Claudia e Mattia. Il calendario li legge da solo dal DB: nessuna modifica a query, checkout, Worker, prezzi. Cambiano SOLO i testi fissi dei giorni: card Bambini 'Lunedì, mercoledì e giovedì · 17:00 – 18:00'; meta description e og:description dicono i giorni per fascia (Ragazzi resta lunedì e giovedì). CUMULA v12 · 2026-10-06 · BAMBINI DAI 5 ANNI COMPIUTI (decisione Marco 6 ott): nuova costante MIN_BAMBINI_PRENOTA=5. fasciaOk() accetta la fascia Bambini se alla data della lezione il bambino ha almeno 5 anni compiuti (oltre al criterio anno solare gia' esistente, che resta per le altre fasce). Sotto i 5 anni: invariato, avviso WhatsApp (eccezioni gestite dalla segreteria). ETA resta {bambini:[6,11]} e TUTTI i testi '6-11' restano invariati: il riferimento comunicato resta 6 anni, il 5enne e' ammesso solo dal controllo. NON toccati: query slot, checkout, payload Worker, tracking, consenso, prezzi, testi. Il Worker e il DB non controllano l'eta' dei minori. CUMULA v11 · 2026-09-21 · RIGA FUORI FINESTRA (B3, mancava su questa pagina): sotto la lista date compare la frase 'fuori_finestra' del registro, con i giorni presi da GIORNI_AVANTI tramite finestraGiorni e mai scritti a mano. Serve da quando la finestra e' scesa a 14 giorni (v10): chi non trova la data che cerca deve sapere che le successive si aprono, non che non esistono. Stesse condizioni delle landing adulti: dietro if(window.kcAvvisi), e si dichiara SOLO se le date finiscono davvero per la finestra — se ha morso il tetto di sicurezza delle 90 iterazioni (pausa lunghissima) finestraGiorni resta null e la riga tace, perche' direbbe una cosa falsa. Nuovo elemento #regola-finestra sotto #slot-list e regola CSS .regola-finestra identica a quella delle landing adulti (13px, colore leggibile). kc-avvisi.js NON toccato: fuori_finestra c'e' gia' dal v2. + DOPO CODE REVIEW (R5): la riga si decide dentro render() e non piu' una volta sola in init(). Scritta all'avvio restava appesa anche sotto una lista vuota — nessuna data, oppure filtro fascia senza righe — e 'torna tra qualche giorno per le successive' parlava di date successive a un elenco che non c'era. Ora render(), che rigira a ogni cambio di filtro, la mostra solo con almeno una riga in lista. NON toccati: query slot, checkout, tracking, consenso, prezzi, altri testi. CUMULA v10 · 2026-09-21 · OGGI PRENOTABILE ANCHE PER I MINORI: generaDate() mette in lista anche il giorno corrente (non consuma la finestra GIORNI_AVANTI, rispetta pausa estiva e giorni_chiusi), con lo stesso taglio a 4 ore di inizia.html (CUTOFF_OGGI_MIN=240). Lo slot di oggi oltre il taglio resta in lista SPENTO (.slot-card.off, non cliccabile) con sotto la frase cutoff_oggi del registro e le ore lette da CUTOFF_OGGI_MIN/60, mai scritte a mano; lo slot gia' iniziato resta nascosto; senza window.kcAvvisi lo slot oltre il taglio non si mostra (comportamento di prima). TOLTA la riga fissa C1 'minori_da_domani' (elemento #regola-giorno-prima e suo aggancio): da oggi direbbe una cosa falsa. La voce resta inerte nel registro: kc-avvisi.js NON e' toccato (modificarlo obbligherebbe ad alzare ?v= su tutte le pagine, sw.js serve i .js cache-first). Nuove regole CSS .slot-card.off / .slot-nota / .kc-avviso-wa (13px, colore leggibile: cutoff_oggi ha whatsapp:true e kcAvvisi.mostra appende la riga WhatsApp). La validazione eta'/fascia resta calcolata sulla data della lezione e funziona con data = oggi. + DOPO CODE REVIEW: la decisione del taglio non e' piu' congelata alla generazione della lista ma ricalcolata a ogni render (statoRiga/mostrabile): la pagina puo' restare aperta per ore e la riga di oggi passa da prenotabile a spenta e poi sparisce da sola, e un giorno ormai passato non si mostra e non si prenota. RETE AL CHECKOUT: il taglio e' ricontrollato al click su Paga PRIMA del POST (prima si poteva scegliere lo slot delle 17:00 alle 12:00 e pagarlo alle 16:30). Se scatta, la selezione decade, la lista si riallinea, il modulo si chiude e la frase del registro compare in #avviso-calendario, un elemento FUORI da #form-wrap e sopra la lista date (classe .nota-estate riusata, 14px, #0C4A6E): #form-err e' figlio di #form-wrap, quindi col modulo chiuso sarebbe rimasto display:none e lo scrollIntoView sarebbe andato a vuoto — click su Paga, modulo che sparisce, nessuna spiegazione. L'avviso si spegne da solo alla scelta della data successiva. + IMPAGINAZIONE (decisioni Marco 21 set): (1) tolta la nota fissa 'Quando il corso non e' ancora attivo (ad esempio a luglio)...' sotto il sottotitolo del calendario, residuo del lancio di luglio: i corsi sono attivi. (2) La sezione 'Come funziona' sale dal fondo pagina a subito dopo le due card fascia, PRIMA di <section id="calendario"> — ordine finale hero > fasce > Come funziona > calendario > blocco famiglia. Solo spostamento del blocco HTML, byte per byte: nessun testo riscritto, nessun id, ancora o script toccato (#calendario dalla CTA dell'hero funziona come prima). Spazi verticali: fasce > Come funziona 36px come prima, Come funziona > calendario 36+36=72px, cioe' lo stesso accostamento tra due .section che la pagina gia' aveva in fondo; calendario > famiglia resta 44px. (3) TERMINOLOGIA (decisione Marco 21 set): "Un'ora vera sul muro" -> "Una lezione verticale, in parete e nel gruppo" nei tre punti in cui compariva — sottotitolo hero, primo punto di 'Come funziona', og:description. Sostituzioni esatte, tre righe in tutto; fuori dal KC-BUILD non resta ne' 'vera' ne' 'muro' (stessa bonifica gia' fatta su inizia-famiglia v3). Nessun altro testo toccato. (4) FINESTRA A DUE SETTIMANE (decisione Marco 21 set): GIORNI_AVANTI da 30 a 14, stessa logica anti-procrastinazione delle landing adulti. Nessun testo della pagina cita la finestra, quindi cambia solo la costante; il giorno corrente continua a NON consumarla (entra fuori dal ciclo) e il tetto di sicurezza di 90 iterazioni resta abbondante. Col 21 set l'ultima data proposta e' lunedi' 5 ottobre. Payload al Worker invariato. + BANNER PAUSA AGOSTO legato alla pausa vera: la condizione era solo 'esistono date dopo il 1 set', vera per qualsiasi data futura, quindi 'Ad agosto l'Accademia e' in pausa' restava acceso tutto l'anno (gia' il 21 set diceva una cosa falsa). Ora si aggiunge isoOggi <= CHIUSURA_AL: una riga. NON toccati: query slot, checkout, tracking, consenso, prezzi, testi. CUMULA v9 · 2026-09-18 · CENSIMENTO AVVISI, BLOCCO D (C1): riga fissa sopra il calendario che dice perche' le lezioni dei minori si prenotano entro il giorno prima (gli istruttori preparano la lezione sull'eta' di chi arriva) — prima il calendario partiva da domani senza dirlo. Testo dal registro kc-avvisi v2, pagina agganciata a /kc-avvisi.js?v=2. Logica, slot, fasce, checkout invariati. CUMULA v8 · 2026-08-24 · RIMANDO PRIMA LEZIONE IN FAMIGLIA: blocco caldo (sezione sopra "Come funziona") che invita il genitore alla Prima Lezione in Famiglia del giovedì -> /inizia-famiglia.html. Solo contenuto, nessuna modifica al funnel/checkout minori. CUMULA v7 · 2026-08-16 · CRITERIO ANNO SOLARE (caso Bertie/Georgia, 16 ago): il minimo di fascia è soddisfatto se l'età minima si compie entro il 31 dicembre dell'anno della lezione (chi compie 12 a dicembre può scegliere Ragazzi già a settembre); il massimo resta sull'età effettiva alla data della lezione (un 17enne che compie 18 a dicembre resta Ragazzi fino al compleanno). Solo frontend: nuova fasciaOk() in verificaEta(), nessuna modifica a worker/DB. CUMULA v6 · 2026-07-20 · PAUSA AGOSTO: calendario salta 1–31 ago e aggancia settembre (generaDate avanza a finestra piena, la pausa non consuma i giorni; giorni_chiusi puntuali invariati) + banner riapertura 1° settembre (classe .nota-estate). CUMULA v5 · 2026-07-16 · CONSENSO GDPR (Onda 1.1 roadmap audit): il Pixel non parte più incondizionato — architettura gated identica a inizia.html v8 (kcInitPixel + kcTrack + banner Accetta/Rifiuta kc_consent). PageView/ViewContent solo a consenso granted; InitiateCheckout via kcTrack (no-op se denied). Era l'unica pagina funnel senza gate, e per giunta quella dei minori. CUMULA v4 · 2026-07-15 · SPLIT TIPI (migration split_tipo_prima_lezione_minori live): la query slot legge i nuovi tipo_corso prima_lezione_bambini|prima_lezione_ragazzi (filtro fascia mantenuto come cintura). Motivo: i 4 slot minori condividevano tipo_corso='prima_lezione' con gli adulti -> le copie cache pre-13-lug di inizia.html (senza filtro fascia) li mostravano come Prima Lezione Adulti (segnalazione Marco 15 lug, signora delle 18:00). Dopo lo split, tipo_corso='prima_lezione' = SOLO adulti, per qualsiasi copia in giro. CUMULA v3 · 2026-07-14 · OG TAGS: anteprima WhatsApp/social con og-inizia-minori.jpg (1200x630, ritaglio orizzontale della hero) + titolo e descrizione dedicati — prima usciva il logo di default (segnalazione Marco). CUMULA v2 · 2026-07-14 · FIX link Termini: /Termini_Prima_Lezione.pdf (il .html non esiste, era 404). CUMULA v1 · 2026-07-13 · PRIMA LEZIONE MINORI: calendario unico bambini (6-11, lun+gio 17:00-18:00, 10€) + ragazzi (12-17, lun+gio 18:00-19:30, 15€). Paga il genitore, arrampica il figlio. Slot da corsi_attivi_settimanali fascia in (bambini,ragazzi) status=attivo; rispetta giorni_chiusi; date con componenti LOCALI (trappola #134). Form famiglia: genitore (referente) + figlio (nome, cognome, data nascita, email opzionale per il portale) + consenso genitore. Validazione età vs fascia alla data della lezione. Checkout -> stripe-worker v3.67 prodotto prima_lezione_bambini|prima_lezione_ragazzi. Deep-link ?fascia=bambini|ragazzi pre-filtra. -->
@@ -180,6 +181,8 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg)
 .buono-err.show{display:block}
 .buono-err.rimando{background:#F0F9FF;border-color:#BAE6FD;color:#0C4A6E}
 .buono-err a,#form-err a,.eta-warn a{color:inherit;font-weight:700;text-decoration:underline}
+.salv-riga{display:none;margin:0 0 12px;padding:10px 12px;border:2px solid var(--ink);border-radius:var(--r);font-size:15px;font-weight:700;line-height:1.4;color:var(--ink)}
+.salv-riga.show{display:block}
 .buono-solo{display:none}
 body.con-buono .buono-solo{display:block}
 .buono-nota{font-size:13.5px;color:var(--ink2);margin:0 0 14px;line-height:1.5}
@@ -289,10 +292,10 @@ body.con-buono .buono-solo{display:block}
   <div id="regola-finestra" class="regola-finestra" style="display:none"></div>
 
   <div id="buono-box" class="buono-box">
-    <button type="button" class="buono-apri" id="btn-apri-buono">🎁 Hai un buono regalo?</button>
+    <button type="button" class="buono-apri" id="btn-apri-buono">🎁 Hai un buono regalo o un salvadanaio?</button>
     <form id="buono-form" class="buono-form" novalidate>
-      <input id="buono-codice" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KC-XXXX-XXXX" aria-label="Codice del buono regalo" maxlength="40">
-      <button type="submit" id="btn-usa-buono">Usa il buono</button>
+      <input id="buono-codice" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KC-… oppure KS-…" aria-label="Codice del buono regalo o del salvadanaio" maxlength="40">
+      <button type="submit" id="btn-usa-buono">Usa il codice</button>
     </form>
     <div id="buono-err" class="buono-err" role="alert"></div>
   </div>
@@ -325,6 +328,7 @@ body.con-buono .buono-solo{display:block}
 
     <p class="buono-nota buono-solo">Dovete disdire o spostare la lezione? Scriveteci su WhatsApp al <a href="https://wa.me/393318743953" target="_blank" rel="noopener">+39 331 874 3953</a> almeno 8 ore prima. Se non avvisi almeno 8 ore prima o non ti presenti, la lezione del buono è persa.</p>
 
+    <div class="salv-riga" id="salv-riga" role="status"></div>
     <button class="paga-btn" id="paga-btn"><span class="sp"></span><span id="paga-label">Paga e prenota</span></button>
     <div class="buono-riga buono-solo">Lezione già pagata con il buono regalo.</div>
     <div id="form-err"></div>
@@ -349,6 +353,7 @@ body.con-buono .buono-solo{display:block}
 <!-- kc-avvisi v2 — registro unico degli avvisi. Il ?v= e' obbligatorio: sw.js serve i .js
      cache-first. Alzarlo a ogni modifica del registro. -->
 <script src="/kc-avvisi.js?v=2"></script>
+<script src="/kc-salvadanaio.js?v=1"></script>
 
 <script type="module">
   import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -375,6 +380,8 @@ body.con-buono .buono-solo{display:block}
   let slotDate = [];       // [{key, slot_id, fascia, dataISO, giorno, ora_inizio, ora_fine}]
   let selezione = null;
   let buono = null;        // v16: buono verificato { codice, per_nome, nome_lezione, valido_fino, fascia, … }
+  let salvadanaio = null;      // v18 — { codice, nome, saldo }
+  let urlCartaIntera = null;   // v18 — sessione aperta dal Worker SENZA salvadanaio (salvadanaio_non_usato)
   let caricato = false;    // v16: lista pronta (il buono puo' arrivare prima delle date)
 
   if (new URLSearchParams(location.search).get('cancelled') === '1') {
@@ -616,6 +623,8 @@ body.con-buono .buono-solo{display:block}
     $('riepilogo').innerHTML = buono
       ? `<b>${escH(buono.nome_lezione || LABEL[s.fascia])}</b> · ${labelData(s.dataISO)} · <b>${oraRange(s.ora_inizio, s.ora_fine)}</b> · con il buono regalo`   // v16
       : `<b>${LABEL[s.fascia]}</b> · ${labelData(s.dataISO)} · <b>${oraRange(s.ora_inizio, s.ora_fine)}</b> · ${PREZZO[s.fascia]} €`;
+    urlCartaIntera = null;    // v18: data nuova, pagamento nuovo
+    aggiornaSalvadanaio();    // v18
     $('form-wrap').classList.add('show');
     verificaEta();
     $('form-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -689,6 +698,7 @@ body.con-buono .buono-solo{display:block}
   $('paga-btn').addEventListener('click', async () => {
     $('form-err').style.display = 'none';
     if (!selezione) { erroreForm('Scegli prima una data qui sopra.'); return; }
+    if (urlCartaIntera) { window.location.href = urlCartaIntera; return; }   // v18
 
     // OGGI PRENOTABILE — ultimo controllo del taglio PRIMA del POST. Tra la scelta
     // della data e il click possono passare ore: senza questo si potrebbe pagare una
@@ -764,9 +774,11 @@ body.con-buono .buono-solo{display:block}
           figlio_nome, figlio_cognome, figlio_nascita, figlio_email,
           accept_terms:  true,
           consent,
+          ...(salvadanaio ? { codice_salvadanaio: salvadanaio.codice } : {}),   // v18
         }),
       });
       const data = await res.json();
+      if (res.ok && data.url && salvadanaioNonUsato(data)) return;           // v18
       if (res.ok && data.url) { window.location.href = data.url; return; }
       if (res.status === 409 && data.error === 'gia_prenotato') {
         erroreForm(data.message || 'Risulta già una prenotazione per questa lezione. Controlla l\'email o scrivici su <a href="https://wa.me/393318743953">WhatsApp</a>.');
@@ -778,6 +790,7 @@ body.con-buono .buono-solo{display:block}
     }
     btn.disabled = false; btn.classList.remove('loading');
     $('paga-label').textContent = 'Paga e prenota';
+    aggiornaSalvadanaio();   // v18: col salvadanaio il bottone torna a dire il resto da pagare
   });
 
 
@@ -845,6 +858,7 @@ body.con-buono .buono-solo{display:block}
   }
 
   async function verificaBuono(codice){
+    if (window.kcSalvadanaio && window.kcSalvadanaio.eCodice(codice)) return verificaSalvadanaio(codice);   // v18
     const btn = $('btn-usa-buono');
     $('buono-err').classList.remove('show');
     btn.disabled = true;
@@ -864,7 +878,7 @@ body.con-buono .buono-solo{display:block}
       mostraErroreBuono({ whatsapp:true, testo:'Non riusciamo a controllare il buono in questo momento. Riprova tra un minuto o scrivici su WhatsApp.' });
     }finally{
       btn.disabled = false;
-      btn.textContent = 'Usa il buono';
+      btn.textContent = 'Usa il codice';
     }
   }
 
@@ -894,6 +908,10 @@ body.con-buono .buono-solo{display:block}
 
   function togliBuono(){
     buono = null;
+    salvadanaio = null;            // v18
+    urlCartaIntera = null;
+    $('btn-togli-buono').textContent = 'togli il buono';
+    $('salv-riga').classList.remove('show');
     document.body.classList.remove('con-buono');
     $('buono-fascia').classList.remove('show');
     $('buono-box').style.display = '';
@@ -972,6 +990,71 @@ body.con-buono .buono-solo{display:block}
     }
   }
 
+  // ═════════════════════════════════════════════════════════════════════
+  // v18 — SALVADANAIO (stripe-worker v3.106). Attivo solo con un codice KS verificato.
+  // La fascia d'età resta libera; il conto qui serve a mostrare la riga, quello vero lo fa il Worker.
+  // ═════════════════════════════════════════════════════════════════════
+  async function verificaSalvadanaio(codice){
+    const btn = $('btn-usa-buono');
+    $('buono-err').classList.remove('show');
+    btn.disabled = true;
+    btn.textContent = 'Controllo…';
+    try{
+      const r = await window.kcSalvadanaio.verifica(WORKER_URL, codice);
+      if (r && r.ok === true && Number(r.saldo) > 0) {
+        attivaSalvadanaio({ codice: window.kcSalvadanaio.pulisci(codice), nome: r.nome || '', saldo: Number(r.saldo) });
+        return;
+      }
+      mostraErroreBuono(window.kcSalvadanaio.avvisoVerifica(r));
+    }catch(e){
+      console.error('salvadanaio-verifica:', e);
+      mostraErroreBuono(window.kcSalvadanaio.avvisoVerifica({ motivo:'errore' }));
+    }finally{
+      btn.disabled = false;
+      btn.textContent = 'Usa il codice';
+    }
+  }
+
+  function attivaSalvadanaio(s){
+    salvadanaio = s;
+    urlCartaIntera = null;
+    $('buono-fascia-testo').textContent = window.kcSalvadanaio.fascia(s.nome, s.saldo);
+    $('btn-togli-buono').textContent = 'togli il salvadanaio';
+    $('buono-fascia').classList.add('show');
+    $('buono-box').style.display = 'none';
+    aggiornaSalvadanaio();
+    $('calendario').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  // riga sopra il bottone e testo del bottone, col prezzo della fascia scelta
+  function aggiornaSalvadanaio(){
+    const el = $('salv-riga');
+    if (!salvadanaio || !selezione || !window.kcSalvadanaio) { el.classList.remove('show'); el.textContent = ''; return; }
+    const q = window.kcSalvadanaio.quota(salvadanaio.saldo, PREZZO[selezione.fascia]);
+    const testo = window.kcSalvadanaio.riga(salvadanaio.nome, q);
+    if (!testo) { el.classList.remove('show'); return; }
+    el.textContent = testo;
+    el.classList.add('show');
+    $('paga-label').textContent = window.kcSalvadanaio.bottone(q);
+  }
+
+  // Il Worker ha aperto il pagamento SENZA salvadanaio: lo diciamo e chiediamo prima di andare a Stripe.
+  function salvadanaioNonUsato(data){
+    if (!salvadanaio || !data.salvadanaio_non_usato) return false;
+    const nome = data.salvadanaio_nome || salvadanaio.nome;
+    const testo = window.kcSalvadanaio.testoNonUsato(data.salvadanaio_non_usato, nome);
+    salvadanaio = null;
+    urlCartaIntera = data.url;
+    $('buono-fascia').classList.remove('show');
+    $('buono-box').style.display = '';
+    $('salv-riga').classList.remove('show');
+    const btn = $('paga-btn');
+    btn.disabled = false; btn.classList.remove('loading');
+    $('paga-label').textContent = 'Paga tutto con la carta · ' + PREZZO[selezione.fascia] + ' €';
+    erroreFormAvviso({ whatsapp:true, testo });
+    return true;
+  }
+
   function avviaBuono(){
     $('btn-apri-buono').onclick = () => {
       $('buono-form').classList.add('show');
@@ -980,7 +1063,7 @@ body.con-buono .buono-solo{display:block}
     $('buono-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const c = $('buono-codice').value.trim();
-      if (!c) { mostraErroreBuono({ whatsapp:false, testo:'Scrivi il codice che trovi sul buono, per esempio KC-7HQM-2XRD.' }); return; }
+      if (!c) { mostraErroreBuono({ whatsapp:false, testo:'Scrivi il codice del buono (per esempio KC-7HQM-2XRD) o del salvadanaio (per esempio KS-7HQM-2XRD).' }); return; }
       verificaBuono(c);
     });
     $('btn-togli-buono').onclick = togliBuono;
