@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<!-- KC-BUILD: salvadanaio v1 · 2026-12-03 · LINK PERSONALE DEL SALVADANAIO (consegna Salvadanaio regalo v1 parte C, stripe-worker v3.106, DB Salvadanaio_passo1). Pagina senza login, noindex, fuori dalla sitemap. ?l=<codice_link> → RPC anon salvadanaio_link_pubblico, che dà solo il nome di battesimo. Link attivo: titolo "Fai un regalo a <Nome>", importo (20 / 30 / 50 € o libero, euro interi da 5 a 1000), "da parte di" (nome, cognome, email, telefono), messaggio fino a 300 caratteri; sotto "Cosa può fare <Nome> con il tuo regalo" con i prezzi veri delle Prime Lezioni presi da GET /buono-info (prezzi, cioè il CATALOGO del Worker), mai scritti qui: senza risposta il riquadro dice solo lezioni e corsi, senza numeri. Bottone "Paga <importo> € e fai il regalo" → POST /salvadanaio-checkout con codice_link → Stripe. Col link il regalo arriva subito (niente "Quando glielo dai?"); grafica del biglietto: Regalo o compleanno. Link non attivo o assente (anche 404 dal Worker): "Questo link non è attivo: chiedi a chi te l'ha mandato di riattivarlo dal suo profilo." e nessun modulo. ?fatto=1: "Fatto! Il tuo regalo è nel salvadanaio di <Nome>." ?cancelled=1: banner come regala.html. Parola sempre "salvadanaio", mai "crediti". Nessuna scrittura sul DB dalla pagina. -->
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="robots" content="noindex,nofollow">
+<title>Fai un regalo nel salvadanaio · Accademia RCC</title>
+<meta name="description" content="Metti un regalo nel salvadanaio dell'Accademia RCC: chi lo riceve lo usa per la lezione o il corso che sceglie.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fai un regalo nel salvadanaio · Accademia RCC">
+<meta property="og:description" content="Chi lo riceve lo usa per la lezione o il corso che sceglie. I soldi non scadono.">
+<meta property="og:image" content="https://kataclimb.com/img/buono/anteprima-regala.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{ --ink:#0A0A0A; --ink2:#404040; --border:#E5E5E5; --border2:#D4D4D4; --bg2:#F4F4F5; --linea:#346db3; --r:8px; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#fff;color:var(--ink);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh}
+.header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--border);gap:12px}
+.header .logo{height:32px;width:auto;display:block}
+.header .logo-rcc{height:28px}
+.wrap{max-width:520px;margin:0 auto;padding:24px 18px 48px}
+.linea{height:4px;background:var(--linea);border-radius:2px;margin:0 0 22px}
+h1{font-size:clamp(28px,7vw,36px);font-weight:900;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+h2{font-size:19px;font-weight:900;margin:22px 0 10px}
+.sotto{font-size:16px;color:var(--ink2);margin:0 0 20px}
+.banner{display:none;margin:0 0 18px;padding:12px 16px;background:#FEF3C7;border:1px solid #FCD34D;border-radius:var(--r);font-size:14px;color:#78350F}
+.banner.show{display:block}
+.carico{font-size:15px;color:var(--ink2);padding:24px 0}
+.vista{display:none}
+.vista.on{display:block}
+.et{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:0 0 6px}
+.importi{display:flex;gap:10px;margin:8px 0 12px}
+.importi button{flex:1;min-height:48px;border:2px solid #d4d4d4;border-radius:var(--r);background:#fff;color:var(--ink);font:inherit;font-size:17px;font-weight:900;cursor:pointer}
+.importi button[aria-checked="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.campo{display:grid;gap:5px;margin:0 0 14px}
+.campo label{font-size:13px;font-weight:800;color:var(--ink2);letter-spacing:.04em;text-transform:uppercase}
+.campo input,.campo textarea{background:#fff;border:2px solid var(--border2);border-radius:var(--r);padding:11px 13px;font-family:inherit;font-size:16px;color:var(--ink);width:100%}
+.campo textarea{min-height:92px;resize:vertical}
+.campo input:focus,.campo textarea:focus{outline:none;border-color:var(--ink)}
+.campo.errore input,.campo.errore textarea{border-color:#DC2626}
+.err-campo{font-size:13px;color:#991B1B;font-weight:600;display:none}
+.campo.errore .err-campo{display:block}
+.conta{font-size:13px;color:var(--ink2);text-align:right}
+.riga2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.riga2{grid-template-columns:1fr}}
+.cosa{border-left:4px solid var(--linea);background:var(--bg2);border-radius:0 var(--r) var(--r) 0;padding:14px 16px;margin:6px 0 18px}
+.cosa b.t{display:block;font-size:15px;margin-bottom:6px}
+.cosa ul{list-style:none;font-size:15px;line-height:1.6}
+.cosa li::before{content:"• "}
+.cosa p{font-size:14px;color:var(--ink2);margin-top:8px;line-height:1.5}
+.btn{width:100%;padding:14px 20px;border-radius:var(--r);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:#fff}
+.btn:disabled{background:#525252;border-color:#525252;cursor:not-allowed}
+.nota{font-size:14px;color:var(--ink2);margin:10px 0 0;line-height:1.5}
+.errore-box{display:none;margin:0 0 12px;padding:10px 12px;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:var(--r);font-size:14px;color:#991B1B;font-weight:500}
+.errore-box.show{display:block}
+.kc-avviso-wa{margin-top:6px}
+.kc-avviso-wa a{color:inherit;font-weight:700;text-decoration:underline}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:gira .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes gira{to{transform:rotate(360deg)}}
+.riquadro{border:2px solid var(--ink);border-radius:10px;padding:20px 18px}
+.riquadro h2{margin-top:0;font-size:22px}
+.riquadro p{font-size:16px;margin-bottom:10px}
+.wa{display:inline-block;margin-top:6px;padding:9px 14px;border-radius:var(--r);border:2px solid var(--ink);color:var(--ink);font-weight:700;text-decoration:none;font-size:14px}
+.foot{margin-top:36px;text-align:center;font-size:13px;color:var(--ink2);line-height:1.6}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <img src="/logo-rcc.png" alt="Accademia RCC" class="logo logo-rcc">
+  <img src="/kataclimb-logo.svg" alt="KataClimb" class="logo">
+</header>
+
+<main class="wrap">
+  <div class="linea"></div>
+  <div id="banner-annullato" class="banner">Hai annullato il pagamento. Puoi riprovare quando vuoi: i dati che avevi scritto vanno inseriti di nuovo.</div>
+
+  <p id="carico" class="carico">Un attimo…</p>
+
+  <!-- link non attivo: nessun modulo -->
+  <section id="vista-spento" class="vista">
+    <div class="riquadro">
+      <h2>Questo link non è attivo</h2>
+      <p>Chiedi a chi te l'ha mandato di riattivarlo dal suo profilo.</p>
+      <p>Vuoi regalare comunque qualcosa in Accademia? <a href="/regala.html?prodotto=salvadanaio" style="color:var(--ink);font-weight:700">Fai un regalo da qui</a>.</p>
+    </div>
+  </section>
+
+  <!-- pagato -->
+  <section id="vista-fatto" class="vista">
+    <div class="riquadro">
+      <h2>Fatto!</h2>
+      <p id="fatto-riga">Il tuo regalo è nel salvadanaio.</p>
+      <p>Ti abbiamo mandato la ricevuta per email, con un biglietto da mostrare o stampare. Se non la trovi entro qualche minuto, guarda nello spam o scrivici su WhatsApp.</p>
+      <a class="wa" href="https://wa.me/393318743953" target="_blank" rel="noopener">Scrivici su WhatsApp</a>
+    </div>
+  </section>
+
+  <!-- modulo -->
+  <section id="vista-modulo" class="vista">
+    <h1 id="titolo">Fai un regalo</h1>
+    <p class="sotto" id="sotto">Il tuo regalo va nel suo salvadanaio dell'Accademia RCC: lo usa per la lezione o il corso che sceglie. I soldi non scadono.</p>
+
+    <form id="modulo" novalidate autocomplete="on">
+      <div class="et" id="importi-et">Quanto vuoi regalare?</div>
+      <div class="importi" role="radiogroup" aria-labelledby="importi-et">
+        <button type="button" role="radio" aria-checked="false" data-importo="20">20 €</button>
+        <button type="button" role="radio" aria-checked="false" data-importo="30">30 €</button>
+        <button type="button" role="radio" aria-checked="false" data-importo="50">50 €</button>
+      </div>
+      <div class="campo" data-campo="importo">
+        <label for="importo">Oppure scrivi l'importo, in euro</label>
+        <input id="importo" type="number" inputmode="numeric" min="5" max="1000" step="1" placeholder="da 5 a 1000">
+        <div class="err-campo">Scegli un importo in euro interi, da 5 a 1000 €.</div>
+      </div>
+
+      <div class="cosa" id="cosa">
+        <b class="t" id="cosa-titolo">Cosa può fare con il tuo regalo</b>
+        <ul id="cosa-lista"></ul>
+        <p>Se il salvadanaio non basta, paga il resto con la carta. Lo usa online quando prenota, o in Accademia.</p>
+      </div>
+
+      <h2>Da parte di</h2>
+      <div class="riga2">
+        <div class="campo" data-campo="da_nome">
+          <label for="da_nome">Il tuo nome</label>
+          <input id="da_nome" type="text" autocomplete="given-name" maxlength="60">
+          <div class="err-campo">Scrivi il tuo nome.</div>
+        </div>
+        <div class="campo" data-campo="da_cognome">
+          <label for="da_cognome">Il tuo cognome</label>
+          <input id="da_cognome" type="text" autocomplete="family-name" maxlength="60">
+          <div class="err-campo">Scrivi il tuo cognome.</div>
+        </div>
+      </div>
+      <div class="campo" data-campo="da_email">
+        <label for="da_email">La tua email</label>
+        <input id="da_email" type="email" autocomplete="email" inputmode="email" maxlength="200">
+        <div class="err-campo">Scrivi un'email valida: la ricevuta arriva lì.</div>
+      </div>
+      <div class="campo" data-campo="da_telefono">
+        <label for="da_telefono">Il tuo telefono</label>
+        <input id="da_telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="40">
+        <div class="err-campo">Scrivi un numero di telefono (almeno 6 cifre).</div>
+      </div>
+      <div class="campo" data-campo="messaggio">
+        <label for="messaggio">Il tuo messaggio <span style="text-transform:none;font-weight:500">(facoltativo)</span></label>
+        <textarea id="messaggio" maxlength="300" placeholder="Per esempio: Buon compleanno, ci vediamo in parete!"></textarea>
+        <div id="conta" class="conta">0 / 300</div>
+      </div>
+
+      <div id="errore" class="errore-box"></div>
+      <button type="submit" class="btn" id="btn-paga" disabled>Paga e fai il regalo</button>
+      <p class="nota" id="nota-arriva">Il regalo arriva subito nel suo salvadanaio, con una mail. A te arriva la ricevuta.</p>
+    </form>
+  </section>
+
+  <div class="foot">Accademia ArrampiKata RCC · Via Cassia 1634, La Storta, Roma<br>Pagamento sicuro tramite Stripe</div>
+</main>
+
+<script src="/kc-avvisi.js?v=2"></script>
+<script>
+(function(){
+  'use strict';
+  var WORKER_URL    = 'https://stripe-worker.marconescatelli.workers.dev';
+  var SUPABASE_URL  = 'https://wbtougychlhnlcnonqge.supabase.co';
+  var SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndidG91Z3ljaGxobmxjbm9ucWdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0MTQ0MTUsImV4cCI6MjA5MDk5MDQxNX0.QwYWbaOkquJCwOHV6e9w38bLGEO-iNzuH7mwBVgTa9E';
+  var MIN = 5, MAX = 1000;   // gli stessi limiti del Worker, che li ricontrolla
+  var RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // nomi completi delle Prime Lezioni; i prezzi arrivano da /buono-info (CATALOGO del Worker)
+  var LEZIONI = [
+    ['prima_lezione',         'Prima Lezione Adulti'],
+    ['prima_lezione_giovani', 'Prima Lezione Giovani (18–24)'],
+    ['prima_lezione_ragazzi', 'Prima Lezione Ragazzi (12–17)'],
+    ['prima_lezione_bambini', 'Prima Lezione Bambini (6–11)']
+  ];
+
+  function $(id){ return document.getElementById(id); }
+  function val(id){ return $(id).value.trim(); }
+  function euro(n){ return String(n).replace('.', ',') + ' €'; }
+  function mostra(id){
+    $('carico').style.display = 'none';
+    ['vista-spento','vista-fatto','vista-modulo'].forEach(function(v){ $(v).classList.toggle('on', v === id); });
+  }
+
+  var params = new URLSearchParams(location.search);
+  var codiceLink = (params.get('l') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
+  var nome = '';
+  var importo = null;
+  var toccato = false, inUscitaVersoStripe = false;
+
+  if(params.get('cancelled') === '1') $('banner-annullato').classList.add('show');
+
+  function spento(){ mostra('vista-spento'); }
+
+  // ── il link: solo il nome di battesimo, dalla RPC pubblica ──
+  function leggiLink(){
+    if(!codiceLink){ spento(); return Promise.resolve(); }
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/salvadanaio_link_pubblico', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON },
+      body: JSON.stringify({ p_codice_link: codiceLink })
+    })
+      .then(function(r){ if(!r.ok) throw new Error('link_pubblico ' + r.status); return r.json(); })
+      .then(function(r){
+        nome = (r && r.ok === true && r.nome) || '';
+        if(params.get('fatto') === '1'){   // pagato: si conferma anche se nel frattempo il link è stato spento
+          $('fatto-riga').textContent = 'Il tuo regalo è nel salvadanaio' + (nome ? ' di ' + nome : '') + ': la mail con il regalo parte subito.';
+          mostra('vista-fatto');
+          return;
+        }
+        if(!r || r.ok !== true){ spento(); return; }
+        if(nome){
+          $('titolo').textContent = 'Fai un regalo a ' + nome;
+          document.title = 'Fai un regalo a ' + nome + ' · Accademia RCC';
+          $('cosa-titolo').textContent = 'Cosa può fare ' + nome + ' con il tuo regalo';
+          $('nota-arriva').textContent = 'Il regalo arriva subito nel salvadanaio di ' + nome + ', con una mail. A te arriva la ricevuta.';
+        }
+        mostra('vista-modulo');
+        caricaEsempi();
+      })
+      .catch(function(e){
+        console.warn(e);
+        $('carico').textContent = 'Non riusciamo a leggere il link in questo momento: ricarica la pagina tra un minuto.';
+      });
+  }
+
+  // ── "Cosa può fare": prezzi veri dal Worker, mai scritti qui ──
+  function caricaEsempi(){
+    var ul = $('cosa-lista');
+    function generico(){
+      ul.innerHTML = '';
+      ['una Prima Lezione', 'un corso o una lezione privata', 'gli ingressi e le uscite dell\'Accademia'].forEach(function(t){
+        var li = document.createElement('li'); li.textContent = t; ul.appendChild(li);
+      });
+    }
+    generico();
+    fetch(WORKER_URL + '/buono-info')
+      .then(function(r){ if(!r.ok) throw new Error('buono-info ' + r.status); return r.json(); })
+      .then(function(r){
+        var prezzi = (r && r.prezzi) || null;
+        if(!prezzi) return;
+        ul.innerHTML = '';
+        LEZIONI.forEach(function(l){
+          if(prezzi[l[0]] == null) return;
+          var li = document.createElement('li');
+          li.textContent = l[1] + ' · ' + euro(prezzi[l[0]]);
+          ul.appendChild(li);
+        });
+        var li = document.createElement('li'); li.textContent = 'i corsi, le lezioni private, gli ingressi e le uscite dell\'Accademia'; ul.appendChild(li);
+      })
+      .catch(function(e){ console.warn(e); });
+  }
+
+  // ── importo ──
+  function importoValido(n){ return Number.isInteger(n) && n >= MIN && n <= MAX; }
+  function segna(campo, male){
+    var box = document.querySelector('.campo[data-campo="' + campo + '"]');
+    if(box) box.classList.toggle('errore', !!male);
+    return !male;
+  }
+  function aggiornaBottone(){
+    var b = $('btn-paga');
+    b.disabled = !importoValido(importo);
+    b.textContent = importoValido(importo) ? 'Paga ' + euro(importo) + ' e fai il regalo' : 'Paga e fai il regalo';
+  }
+  function impostaImporto(n, daBottone){
+    importo = (n === '' || n == null) ? null : Number(n);
+    document.querySelectorAll('.importi button').forEach(function(b){ b.setAttribute('aria-checked', daBottone && Number(b.dataset.importo) === importo ? 'true' : 'false'); });
+    if(daBottone) $('importo').value = '';
+    segna('importo', false);
+    aggiornaBottone();
+  }
+  document.querySelectorAll('.importi button').forEach(function(b){
+    b.addEventListener('click', function(){ toccato = true; impostaImporto(b.dataset.importo, true); });
+  });
+  $('importo').addEventListener('input', function(){
+    var t = $('importo').value.trim();
+    impostaImporto(t === '' ? null : Number(t), false);
+  });
+  document.querySelectorAll('.campo input,.campo textarea').forEach(function(el){
+    el.addEventListener('input', function(){ toccato = true; var box = el.closest('.campo'); if(box) box.classList.remove('errore'); });
+  });
+  $('messaggio').addEventListener('input', function(){ $('conta').textContent = $('messaggio').value.length + ' / 300'; });
+  window.addEventListener('beforeunload', function(e){
+    if(!toccato || inUscitaVersoStripe) return;
+    e.preventDefault(); e.returnValue = '';
+  });
+
+  function controlla(){
+    var ok = true, primo = null;
+    function c(campo, male){ if(!segna(campo, male)){ ok = false; if(!primo) primo = campo; } }
+    c('importo', !importoValido(importo));
+    c('da_nome', !val('da_nome'));
+    c('da_cognome', !val('da_cognome'));
+    c('da_email', !RE_EMAIL.test(val('da_email')));
+    c('da_telefono', val('da_telefono').replace(/\D/g, '').length < 6);
+    if(primo) $(primo).focus();
+    return ok;
+  }
+
+  function mostraErrore(avviso){
+    var box = $('errore');
+    box.innerHTML = '';
+    if(window.kcAvvisi) window.kcAvvisi.mostra(box, avviso); else box.textContent = avviso.testo;
+    box.classList.add('show');
+  }
+
+  $('modulo').addEventListener('submit', async function(e){
+    e.preventDefault();
+    if(!controlla()) return;
+    var btn = $('btn-paga');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Apro il pagamento…';
+    $('errore').classList.remove('show');
+    var consent = 'no';
+    try { consent = localStorage.getItem('kc_consent') === 'granted' ? 'yes' : 'no'; } catch(_){}
+    var corpo = {
+      importo: importo,
+      codice_link: codiceLink,
+      da_nome: val('da_nome'), da_cognome: val('da_cognome'),
+      da_email: val('da_email'), da_telefono: val('da_telefono'),
+      messaggio: $('messaggio').value.trim().slice(0, 300),
+      grafica: 'regalo',
+      consent: consent
+    };
+    try {
+      var res = await fetch(WORKER_URL + '/salvadanaio-checkout', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo)
+      });
+      var data = await res.json().catch(function(){ return {}; });
+      if(res.status === 404 && data.error === 'link_non_attivo'){ inUscitaVersoStripe = true; spento(); return; }
+      if(!res.ok){
+        if(Array.isArray(data.campi)) data.campi.forEach(function(c){ segna(c, true); });
+        var avv = window.kcAvvisi ? window.kcAvvisi.daRisposta(res.status, data)
+                                  : { testo: data.message || data.error || 'Il pagamento non si è aperto: riprova tra un minuto.', whatsapp: false };
+        throw Object.assign(new Error('worker'), { kcAvviso: avv });
+      }
+      if(!data.url){
+        throw Object.assign(new Error('senza url'), { kcAvviso: window.kcAvvisi ? window.kcAvvisi.daCodice('errore_pagamento_nostro')
+          : { testo: 'Il pagamento non si è aperto per un problema nostro. Non ti è stato addebitato nulla.', whatsapp: true } });
+      }
+      inUscitaVersoStripe = true;
+      location.href = data.url;
+    } catch(err){
+      console.error('Salvadanaio, pagamento:', err);
+      var avviso = err.kcAvviso || (window.kcAvvisi ? window.kcAvvisi.daEccezione(err) : { testo: 'Connessione instabile: riprova.', whatsapp: false });
+      mostraErrore(avviso);
+      aggiornaBottone();
+    }
+  });
+
+  leggiLink();
+})();
+</script>
+</body>
+</html>

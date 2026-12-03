@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.192 · 2026-12-03 · SALVADANAIO REGALO (consegna Salvadanaio regalo v1 parte C, DB Salvadanaio_passo1, stripe-worker v3.106). Parola sempre "salvadanaio", mai "crediti" (i crediti sono i soldi che l'allievo deve). (1) PROFILO → "Il mio salvadanaio" (salvadanaio_mio): una card per sé e una per ogni figlio, tutto da salvadanaio_mio() (i figli hanno mio=false; nessuna lettura di profiles); saldo grande, ultime righe ("Anna Rossi ti ha regalato 30 €" col messaggio, "Prima Lezione Adulti −25 €"), codice di spesa con "Copia", interruttore "Attiva il mio link per ricevere regali" (salvadanaio_link_attiva, che crea il salvadanaio se manca) e, a link acceso, "Copia link" e "Condividi su WhatsApp" con il testo "Se vuoi farmi un regalo, qui puoi mettere qualcosa nel mio salvadanaio dell'Accademia: <link>" (per il figlio: "…nel salvadanaio di <nome>…"). Senza salvadanaio la card è corta: una riga e l'interruttore. (2) SEGRETERIA → SCHEDA PERSONA: riquadro "🐷 Salvadanaio" (salvadanaio_persona_staff, chi è staff) con saldo e righe; "Scala dal salvadanaio" (importo + "per cosa", conferma kcGuida) e "Annulla" sulle scalate fatte in segreteria (motivo obbligatorio) solo per la segreteria piena (crPuo, come i crediti); i testi d'errore arrivano già in italiano dal DB. (3) SEGRETERIA → "🐷 Salvadanai" (salvadanai_lista): tessera in "Da fare oggi" col numero di salvadanai con soldi dentro, interruttore e elenco in SOLA LETTURA con ricerca per nome o email (alPuo, come i buoni regalo). Il pagamento online col salvadanaio dal login sta in agenda.html v3.123 (seconda rata): il portale non apre pagamenti Stripe da solo. CUMULA v3.191. -->
 <!-- KC-BUILD: portale v3.191 · 2026-11-30 · BUONI REGALO PER TUTTE LE PRIME LEZIONI IN SEGRETERIA (decisioni Marco 30 nov, stripe-worker v3.105, DB Buono_regalo_tutte_le_prime): nell'elenco "🎁 Buoni regalo" ogni buono mostra in testa il nome completo della lezione (Prima Lezione Adulti / Giovani (18–24) / Ragazzi (12–17) / Bambini (6–11), dal campo prodotto che buoni_regalo_lista() restituisce già; senza prodotto = Adulti, come il DB) e sopra l'elenco un filtro per lezione accanto alla ricerca; la ricerca trova anche il nome della lezione. Titolo "Buoni regalo · Prime Lezioni". Sempre SOLO LETTURA, nessuna modifica al DB. CUMULA v3.190. -->
 <!-- KC-BUILD: portale v3.190 · 2026-11-30 · LISTA KATA v3 + DESCRIZIONI — decisione di Marco, 30 nov 2026 (KataClimb_Lista_Kata_v3, Kata_Descrizioni_v0_1). (1) KN: nuova tabella dei 33 nomi (nuovi l'11 Sviluppo dell'Immaginario, il 26 Manovre base su materassi, il 28 Manovre base su corda; il 2 diventa L'Atterraggio; Buddy Check passa dal 33 al 27; via Test Progressivo in Parete, Mini-Caduta Tecnica, Ammortizzamento del Volo). (2) KD nuovo, subito dopo KN: descrizione breve di ogni Kata, mostrata sotto il nome nella scheda (riga .kdesc a tutta larghezza sotto nome e video, piu' piccola e tenue, va a capo, testo con escape: cosi' sul telefono i riquadri dei video non si stringono) SOLO sui Kata aperti (stessa regola di kataVisibile); sui Kata col lucchetto solo il nome. Mai sul sito pubblico: per questo NON si mostra nemmeno nella griglia DEMO della landing del portale (demo-kata-grid), che vede chiunque senza accesso. (3) CT: open 1-7 e 12-16, advance 8-11 con extra '+ ripasso' (via 'Prep. Kata 27'), intro 17-29, evo 30-33. (4) KATA_PER_CORSO uguale a CT; essence 1-10 e 12-16 (senza l'11, decisione Marco 30 nov); intensivi e tappe (decisioni di Marco, 30 nov sera): Intensivo Open come Essence-K 1-10 e 12-16, Intro Lead e Legami-K 17-19 piu' 26 e 28, Intro Belay e Custode-K 20-29, Evo 27 e 30-33, Fly-K tutti da 1 a 33. (5) Formato del Kata dappertutto dove si mostra (griglia, finestra di caricamento, video, festa della certificazione, spostamento video, avvisi, Il mio percorso): "K28 · Manovre base su corda" con kataNome(k), nel blocco condiviso subito dopo KD; KN resta solo il nome. Nella griglia tolto il quadratino col numero (.knum): il numero e' gia' in "K28 ·" e non va ripetuto; lo stato resta nel colore della scheda, nella ✓ e nelle coppe. Blocchi KN, KD, CT, KATA_PER_CORSO identici byte per byte fra kata.html e portale.html. Va online INSIEME allo SQL di rinumerazione di kata_videos.kata_num. Upload, validazione, slot e durate invariati. Numero 3.190: la 3.188 e la 3.189 sono gia' su dev (private e rettifiche, NON C'ERA LEZIONE). CUMULA v3.189. -->
 <!-- KC-BUILD: portale v3.189 · 2026-11-30 · NON C'ERA LEZIONE CON LA REGOLA SCRITTA (Marco 30 nov: lezione senza allievi = 5 €/ora solo se l'istruttore era in Accademia; se non c'era, lezione non svolta, 0 €). Segreteria → Da sistemare → Presenze da confermare: NON C'ERA LEZIONE non è più mai "suggerito"; senza prenotazioni nessun bottone è suggerito; spiegazione dei bottoni e conferma dicono la regola. Solo testi e suggerimento, nessuna modifica al DB. CUMULA v3.188 (sotto). -->
@@ -1607,6 +1608,8 @@ fill="#1d4ed8" stroke="none">
       <div id="my-da-saldare"></div>
       <!-- v3.155 — pacchetto ingressi dell'allievo (renderMieiPacchetti, get_ingressi_persona) -->
       <div id="my-pacchetti"></div>
+      <!-- v3.192 — Il mio salvadanaio, mio e dei figli (renderMioSalvadanaio, salvadanaio_mio) -->
+      <div id="my-salvadanaio"></div>
       <!-- Profile + Progression -->
       <div class="card fu" style="margin-bottom:22px;padding-bottom:14px" id="my-profile-prog">
         <!-- v3.56 Home Duolingo: streak row -->
@@ -1785,6 +1788,7 @@ fill="#1d4ed8" stroke="none">
           <button type="button" class="seg-t" id="seg-t-paga" onclick="dsVaiCosti()"><span class="seg-t-et">💶 Da pagare</span><span class="seg-t-n">…</span><span class="seg-t-sub"></span><span class="seg-t-conf" id="seg-t-paga-conf" hidden></span></button>
           <button type="button" class="seg-t" id="seg-t-cr" onclick="segMostra('crediti')" style="display:none"><span class="seg-t-et">💶 Da incassare</span><span class="seg-t-n">…</span><span class="seg-t-sub"></span><span class="seg-t-rit" id="seg-t-cr-rit" hidden></span></button>
           <button type="button" class="seg-t" id="seg-t-buoni" onclick="segMostra('buoni')" style="display:none"><span class="seg-t-et">🎁 Buoni regalo</span><span class="seg-t-n">…</span><span class="seg-t-sub"></span></button>
+          <button type="button" class="seg-t" id="seg-t-salv" onclick="segMostra('salvadanai')" style="display:none"><span class="seg-t-et">🐷 Salvadanai</span><span class="seg-t-n">…</span><span class="seg-t-sub"></span></button>
         </div>
       </div>
 
@@ -1798,6 +1802,7 @@ fill="#1d4ed8" stroke="none">
         <button id="seg-sw-allineamento" onclick="segMostra('allineamento')" style="display:none">🔄 Allineamento <span id="seg-all-badge"></span></button>
         <button id="seg-sw-crediti" onclick="segMostra('crediti')" style="display:none">💶 Da incassare</button>
         <button id="seg-sw-buoni" onclick="segMostra('buoni')" style="display:none">🎁 Buoni regalo</button>
+        <button id="seg-sw-salvadanai" onclick="segMostra('salvadanai')" style="display:none">🐷 Salvadanai</button>
       </div>
 
       <!-- v3.137 — Turni e presenze staff, Metà C (codice nel blocco TURNI E PRESENZE STAFF) -->
@@ -2019,6 +2024,17 @@ fill="#1d4ed8" stroke="none">
         </div>
         <div id="bg-msg"></div>
         <div id="bg-lista" class="sc-sez"></div>
+      </div>
+
+      <!-- v3.192 — Salvadanai, solo lettura (codice nel blocco SALVADANAIO) -->
+      <div id="seg-salvadanai-wrap" class="hidden">
+        <div class="sc-sez">
+          <h3 class="sc-h3">🐷 Salvadanai <span id="sv-n" class="sc-conta"></span></h3>
+          <p class="al-guida" style="margin:0">Solo lettura. Per scalare o vedere le righe apri la persona da 👥 Persone.</p>
+          <input id="sv-cerca" class="input" placeholder="🔍 Cerca per nome o email…" style="margin-top:12px;font-size:14px;padding:10px 14px" oninput="svDisegna()">
+        </div>
+        <div id="sv-msg"></div>
+        <div id="sv-lista" class="sc-sez"></div>
       </div>
 
       <!-- v3.144 — Allineamento con il foglio della segreteria (codice nel blocco ALLINEAMENTO PRIMA NOTA) -->
@@ -5866,6 +5882,7 @@ function showLeadDetail(id){
   currentLeadRfUrl=null; // v3.126 — foto di riconoscimento del lead (URL firmato), caricata dopo persona_id
   currentLeadAbb=null;abbStoricoAperto=false; // v3.127 — abbonamenti della persona, caricati dopo persona_id
   crFasc=null; // v3.149 — crediti della persona, caricati dopo persona_id
+  svFasc=null; // v3.192 — salvadanaio della persona, caricato dopo persona_id
   document.getElementById('seg-lead-list-wrap').style.display='none';
   document.getElementById('seg-lead-detail').classList.remove('hidden');
   renderLeadDetail();
@@ -6641,6 +6658,7 @@ async function loadLeadPersonaId(lead){
     if(currentLeadPersonaId)loadLeadFotoRiconoscimento(lead,currentLeadPersonaId); // v3.126
     if(currentLeadPersonaId&&isStaff())loadLeadAbbonamenti(lead,currentLeadPersonaId); // v3.127
     if(currentLeadPersonaId&&crPuo())crCaricaFascicolo(lead,currentLeadPersonaId); // v3.149
+    if(currentLeadPersonaId&&isStaff())svCaricaFascicolo(lead,currentLeadPersonaId); // v3.192
   }catch(e){console.warn('[loadLeadPersonaId]',e.message||e)}
 }
 
@@ -7074,6 +7092,7 @@ function renderLeadDetail(){
     ${esitoBlock}
     ${percorsoBlock}
     ${crBloccoFascicolo()}
+    ${svBloccoFascicolo()}
     ${tessBlock}
     ${prenotBlock}
   `;
@@ -9611,6 +9630,7 @@ function renderApp(){
   renderPromemoriaDomanda(); // v3.160
   renderMieiCrediti(); // v3.149
   renderMieiPacchetti(); // v3.155
+  renderMioSalvadanaio(); // v3.192
   // v3.56 Home Duolingo: streak + hero (async, non blocca render)
   refreshHomeDuolingo();
   // Avatar — v3.126: foto pubblica (foto_url), altrimenti foto di riconoscimento privata, altrimenti iniziali
@@ -11384,7 +11404,7 @@ async function scApriDoc(docId,btn){
 /* ── Interruttore Persone / Scuole nella Segreteria ── */
 function segMostra(quale){
   if(kcG){kcGuidaEsci(()=>segMostra(quale));return;} // v3.145
-  const scuole=quale==='scuole',turni=quale==='turni',manovra=quale==='manovra',allin=quale==='allineamento',dasis=quale==='dasistemare',cred=quale==='crediti',buoni=quale==='buoni',altro=scuole||turni||manovra||allin||dasis||cred||buoni;
+  const scuole=quale==='scuole',turni=quale==='turni',manovra=quale==='manovra',allin=quale==='allineamento',dasis=quale==='dasistemare',cred=quale==='crediti',buoni=quale==='buoni',salv=quale==='salvadanai',altro=scuole||turni||manovra||allin||dasis||cred||buoni||salv;
   if(altro&&!document.getElementById('seg-lead-detail').classList.contains('hidden')&&typeof closeLeadDetail==='function')closeLeadDetail();
   document.getElementById('seg-scuole-wrap').classList.toggle('hidden',!scuole);
   document.getElementById('seg-turni-wrap').classList.toggle('hidden',!turni); // v3.137
@@ -11393,6 +11413,7 @@ function segMostra(quale){
   document.getElementById('seg-dasistemare-wrap').classList.toggle('hidden',!dasis); // v3.147
   document.getElementById('seg-crediti-wrap').classList.toggle('hidden',!cred); // v3.149
   document.getElementById('seg-buoni-wrap').classList.toggle('hidden',!buoni); // v3.187
+  document.getElementById('seg-salvadanai-wrap').classList.toggle('hidden',!salv); // v3.192
   document.getElementById('seg-lead-list-wrap').style.display=altro?'none':'';
   if(altro)document.getElementById('seg-lead-detail').classList.add('hidden');
   document.getElementById('seg-sw-persone').classList.toggle('on',!altro);
@@ -11403,8 +11424,10 @@ function segMostra(quale){
   document.getElementById('seg-sw-dasistemare').classList.toggle('on',dasis);
   document.getElementById('seg-sw-crediti').classList.toggle('on',cred);
   document.getElementById('seg-sw-buoni').classList.toggle('on',buoni); // v3.187
+  document.getElementById('seg-sw-salvadanai').classList.toggle('on',salv); // v3.192
   if(scuole){scChiudiScheda();scCaricaTutto();}
   if(buoni)return bgCarica(); // v3.187
+  if(salv)return svCarica(); // v3.192
   if(allin)return alCaricaTutto(); // v3.144
   if(dasis)return dsCarica(); // v3.147
   if(cred)return crCarica(); // v3.149
@@ -13754,7 +13777,7 @@ async function segOggiCarica(){
   box.style.display=alPuo()?'':'none';
   const sw=document.getElementById('seg-sw-dasistemare');if(sw)sw.style.display=alPuo()?'':'none';
   if(!alPuo())return;
-  await Promise.all([alCaricaBadge(),dsCaricaConto(),dsCaricaPaga(),crCaricaConto(),bgCaricaConto()]);
+  await Promise.all([alCaricaBadge(),dsCaricaConto(),dsCaricaPaga(),crCaricaConto(),bgCaricaConto(),svCaricaConto()]);
 }
 
 /* ── v3.187 BUONI REGALO (solo lettura) ──
@@ -14392,7 +14415,200 @@ async function renderMieiCrediti(){
     </div>`;
   }).join('');
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&typeof profile!=='undefined'&&profile){renderMieiCrediti();renderMieiPacchetti();renderPromemoriaDomanda();}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&typeof profile!=='undefined'&&profile){renderMieiCrediti();renderMieiPacchetti();renderPromemoriaDomanda();renderMioSalvadanaio();}});
+
+/* ── v3.192 SALVADANAIO (DB Salvadanaio_passo1, stripe-worker v3.106) ──
+   Il salvadanaio vive sulla PERSONA. codice_spesa KS-… = segreto, serve a spendere (si vede solo qui e
+   nella mail del regalo); codice_link = pubblico, serve SOLO a ricevere regali (salvadanaio.html?l=…).
+   Parola sempre "salvadanaio", MAI "crediti": nel portale i crediti sono i soldi che l'allievo deve.
+   Righe: tipo ricarica | ricarica_segreteria | spesa_online | spesa_segreteria | rettifica;
+   stato confermato | riservato (pagamento online in corso) | annullato. */
+const SV_SITO='https://kataclimb.com';
+let svFasc=null,svDati=null;
+function svEuroSegno(n){const v=Number(n||0);return (v>0?'+':v<0?'−':'')+crEuro(Math.abs(v));}
+// frase di una riga, per chi guarda il suo salvadanaio (tu=true) o per la segreteria
+function svRigaFrase(r,tu){
+  const imp=Math.abs(Number(r.importo||0)),da=(r.da||[r.da_nome,r.da_cognome].filter(Boolean).join(' ')).trim();
+  switch(r.tipo){
+    case 'ricarica':return da?(tu?`${da} ti ha regalato ${crEuro(imp)}`:`Regalo da ${da}: ${crEuro(imp)}`):`Regalo: ${crEuro(imp)}`;
+    case 'ricarica_segreteria':return `Messo in segreteria: ${crEuro(imp)}`;
+    case 'spesa_online':return `${r.descrizione||'Pagamento online'} −${crEuro(imp)}`+(r.stato==='riservato'?' (pagamento in corso)':'');
+    case 'spesa_segreteria':return `${r.descrizione||'In Accademia'} −${crEuro(imp)}`+(tu?'':' (in segreteria)');
+    default:return `${r.descrizione||'Correzione'} ${svEuroSegno(r.importo)}`;
+  }
+}
+function svCopia(testo,cosa){
+  navigator.clipboard.writeText(testo).then(()=>toast(cosa+' copiato')).catch(()=>toast('Copia non riuscita: '+testo));
+}
+
+/* ── Profilo: "Il mio salvadanaio" (mio e dei figli) ── */
+async function renderMioSalvadanaio(){
+  const el=document.getElementById('my-salvadanaio');if(!el||!sb||!user||!profile)return;
+  let L=[];
+  try{const{data,error}=await sb.rpc('salvadanaio_mio');if(error)throw error;L=Array.isArray(data)?data:[];}
+  catch(e){console.warn('[salvadanaio]',e.message||e);el.innerHTML='';return;}
+  // i figli arrivano da salvadanaio_mio (mio=false); la persona collegata senza salvadanaio si mostra lo stesso: l'interruttore del link lo crea
+  const ci=new Set(L.map(x=>x.persona_id));
+  if(profile.persona_id&&!ci.has(profile.persona_id))L.unshift({persona_id:profile.persona_id,nome:profile.nome,mio:true,saldo:0,righe:[],link_attivo:false,vuoto:true});
+  L.sort((a,b)=>(b.mio?1:0)-(a.mio?1:0));
+  el.innerHTML=L.map(svCardHtml).join('');
+}
+function svCardHtml(s){
+  const mio=!!s.mio,nome=s.nome||'';
+  const tit=mio?'Il mio salvadanaio':'Il salvadanaio di '+escHtml(nome);
+  const pid=escHtml(s.persona_id);
+  const righe=(s.righe||[]).slice(0,5).map(r=>`<div style="padding:8px 0;border-top:1px solid #E5E5E5;font-size:14px;color:#111">
+      <div>${escHtml(svRigaFrase(r,true))}</div>
+      ${r.messaggio&&r.tipo==='ricarica'?`<div style="font-style:italic;color:#404040;margin-top:2px">«${escHtml(r.messaggio)}»</div>`:''}
+      <div style="font-size:13px;color:#404040">${escHtml(scD(r.quando))}</div>
+    </div>`).join('');
+  const link=s.link_attivo&&s.codice_link?`${SV_SITO}/salvadanaio.html?l=${encodeURIComponent(s.codice_link)}`:'';
+  const testoWa=mio?`Se vuoi farmi un regalo, qui puoi mettere qualcosa nel mio salvadanaio dell'Accademia: ${link}`
+                   :`Se vuoi fare un regalo a ${nome}, qui puoi mettere qualcosa nel suo salvadanaio dell'Accademia: ${link}`;
+  const btn='display:inline-block;margin:8px 8px 0 0;font-size:14px;padding:9px 14px;border-radius:8px;font-weight:700;cursor:pointer;text-decoration:none';
+  return `<div class="card fu" style="margin-bottom:16px;padding:16px;border:2px solid #111;background:#fff;color:#111">
+    <div style="font-size:15px;font-weight:800;color:#111">🐷 ${tit}</div>
+    ${s.vuoto&&!s.saldo?`<div style="font-size:14px;margin-top:4px;color:#111">${mio?"Qui arrivano i regali che ti fanno per l'Accademia: li usi per la lezione o il corso che scegli.":"Qui arrivano i regali che fanno a "+escHtml(nome)+" per l'Accademia: li usa per la lezione o il corso che sceglie."}</div>`
+      :`<div style="font-size:34px;font-weight:900;line-height:1.1;margin-top:6px;color:#111">${crEuro(s.saldo)}</div>
+        <div style="font-size:14px;color:#111">I soldi del salvadanaio non scadono. Li usi quando prenoti online o in Accademia.</div>
+        ${s.codice_spesa?`<div style="margin-top:10px;font-size:14px;color:#111">${mio?'Il tuo codice':'Il suo codice'} per usarlo: <b style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em">${escHtml(s.codice_spesa)}</b>
+          <button type="button" style="${btn};margin-top:0;margin-left:6px;padding:5px 10px;border:2px solid #111;background:#fff;color:#111" onclick="svCopia('${escHtml(s.codice_spesa)}','Codice')">Copia</button></div>`:''}
+        ${righe?`<div style="margin-top:10px">${righe}</div>`:''}`}
+    <label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;font-weight:700;color:#111;cursor:pointer">
+      <input type="checkbox" ${s.link_attivo?'checked':''} onchange="svLinkAttiva('${pid}',this.checked,this)" style="width:20px;height:20px">
+      <span>${mio?'Attiva il mio link per ricevere regali':'Attiva il link di '+escHtml(nome)+' per ricevere regali'}</span>
+    </label>
+    ${link?`<div style="font-size:13px;color:#404040;margin-top:6px;word-break:break-all">${escHtml(link)}</div>
+      <button type="button" style="${btn};border:2px solid #111;background:#fff;color:#111" onclick="svCopia('${escHtml(link)}','Link')">Copia link</button>
+      <a href="https://wa.me/?text=${encodeURIComponent(testoWa)}" target="_blank" rel="noopener" style="${btn};background:#111;color:#fff;border:2px solid #111">Condividi su WhatsApp</a>`:''}
+  </div>`;
+}
+async function svLinkAttiva(personaId,attivo,chk){
+  if(chk)chk.disabled=true;
+  try{
+    const{error}=await sb.rpc('salvadanaio_link_attiva',{p_persona_id:personaId,p_attivo:!!attivo});
+    if(error)throw error;
+    toast(attivo?'Link attivo: ora puoi condividerlo':'Link spento: chi lo apre non può più fare regali');
+  }catch(e){toast('Non riesco a cambiare il link: '+scErr(e),true);}
+  renderMioSalvadanaio();
+}
+
+/* ── Segreteria → scheda persona: riquadro salvadanaio ── */
+async function svCaricaFascicolo(lead,pid){
+  try{
+    const{data,error}=await sb.rpc('salvadanaio_persona_staff',{p_persona_id:pid});
+    if(error)throw error;
+    if(!currentLeadDetail||currentLeadDetail.id!==lead.id)return;
+    svFasc={personaId:pid,dati:data||{}};
+    renderLeadDetail();
+  }catch(e){console.warn('[salvadanaio fascicolo]',e.message||e);}
+}
+function svBloccoFascicolo(){
+  const f=svFasc,l=currentLeadDetail;
+  if(!f||!l||!isStaff())return '';
+  const d=f.dati||{},righe=d.righe||[];
+  if(!d.ha_salvadanaio&&!righe.length)return '';
+  const puo=crPuo();
+  const R=righe.map(r=>{
+    const ann=r.stato==='annullato';
+    const az=puo&&r.tipo==='spesa_segreteria'&&r.stato==='confermato'
+      ?` <button class="btn al-sec sc-piccolo" onclick="svAnnulla('${escHtml(r.id)}')">Annulla</button>`:'';
+    return `<div class="cr-sto"${ann?' style="text-decoration:line-through"':''}><b>${escHtml(scD(r.quando))}</b> · ${escHtml(svRigaFrase(r,false))}${az}
+      ${r.messaggio?`<br><i>«${escHtml(r.messaggio)}»</i>`:''}
+      ${ann&&r.nota_chiusura?`<br><span style="text-decoration:none">Annullata · motivo: ${escHtml(r.nota_chiusura)}</span>`:''}</div>`;
+  }).join('');
+  const btn=puo&&Number(d.saldo)>0?alAz(true,'svScala()','− SCALA DAL SALVADANAIO','Quando paga in Accademia con il salvadanaio: togli l’importo e scrivi per cosa'):'';
+  return `<div class="ld-section">
+    <div class="ld-section-h">🐷 Salvadanaio · ${crEuro(d.saldo)}</div>
+    ${R||'<div class="al-ctx" style="margin-top:0">Nessun movimento.</div>'}
+    ${btn?`<div class="al-azioni">${btn}</div>`:''}
+  </div>`;
+}
+function svImporto(){const n=Number(String(alVal('sv-imp')).replace(',','.'));return isFinite(n)?Math.round(n*100)/100:0}
+function svDopo(){
+  const p=[svCaricaConto()];
+  if(!document.getElementById('seg-salvadanai-wrap').classList.contains('hidden'))p.push(svCarica());
+  if(currentLeadDetail&&svFasc)p.push(svCaricaFascicolo(currentLeadDetail,svFasc.personaId));
+  return Promise.all(p);
+}
+function svScala(){
+  const l=currentLeadDetail;if(!l||!svFasc||!crPuo())return;
+  const nome=((l.nome||'')+' '+(l.cognome||'')).trim(),saldo=Number((svFasc.dati||{}).saldo||0),pid=svFasc.personaId;
+  kcGuida({titolo:`Scala dal salvadanaio: ${nome}`,
+    corpo:`<div class="al-ctx" style="margin-top:0">Nel salvadanaio ci sono <b>${crEuro(saldo)}</b>.</div>
+      <label class="sc-lbl" for="sv-imp">Importo €</label><input id="sv-imp" class="input sc-in" type="number" min="0.01" step="0.01" inputmode="decimal">
+      <label class="sc-lbl" for="sv-cosa">Per cosa</label><input id="sv-cosa" class="input sc-in" maxlength="200" placeholder="es. Corso Open KataClimb">`,
+    succede:()=>{const imp=svImporto();return[`Dal salvadanaio di <b>${escHtml(nome)}</b> togli <b>${imp>0?crEuro(imp):'…'}</b>${alVal('sv-cosa')?' per '+escHtml(alVal('sv-cosa')):''}`,
+      `Restano ${imp>0&&imp<=saldo?crEuro(Math.round((saldo-imp)*100)/100):'…'}`,'Lo vede nel suo profilo, nel suo salvadanaio'];},
+    attenzione:()=>svImporto()>saldo?`Nel salvadanaio ci sono solo ${crEuro(saldo)}.`:'',
+    pronto:()=>!(svImporto()>0)?'Scrivi l’importo':svImporto()>saldo?'L’importo è più del salvadanaio':!alVal('sv-cosa')?'Scrivi per cosa usa il salvadanaio':true,
+    cosa:'scalare dal salvadanaio',chi:nome,
+    ok:'Sì, scala',annulla:'No, torna indietro',
+    azione:async()=>{
+      const{data,error}=await sb.rpc('salvadanaio_scala_segreteria',{p_persona_id:pid,p_importo_eur:svImporto(),p_descrizione:alVal('sv-cosa')});
+      if(error)throw error;return data;
+    },
+    dopo:(r)=>`Fatto: tolti ${crEuro(svImporto())} dal salvadanaio di ${nome}.`+(r&&r.saldo!=null?` Restano ${crEuro(r.saldo)}.`:''),
+    poi:svDopo});
+}
+function svAnnulla(rigaId){
+  const l=currentLeadDetail;if(!l||!svFasc||!crPuo())return;
+  const r=((svFasc.dati||{}).righe||[]).find(x=>x.id===rigaId);if(!r)return;
+  const nome=((l.nome||'')+' '+(l.cognome||'')).trim();
+  kcGuida({titolo:`Annulla una scalata: ${nome}`,
+    corpo:`<div class="al-ctx" style="margin-top:0">${escHtml(scD(r.quando))} · ${escHtml(svRigaFrase(r,false))}</div>
+      <label class="sc-lbl" for="sv-motivo">Motivo</label><textarea id="sv-motivo" class="input sc-in" maxlength="300" placeholder="es. scalato due volte per sbaglio"></textarea>`,
+    succede:()=>[`<b>${crEuro(Math.abs(Number(r.importo||0)))}</b> tornano nel salvadanaio di <b>${escHtml(nome)}</b>`,'La riga resta, segnata come annullata con il motivo'],
+    pronto:()=>!alVal('sv-motivo')?'Scrivi il motivo':true,
+    cosa:'annullare una scalata',chi:nome,
+    ok:'Sì, annulla la scalata',annulla:'No, torna indietro',
+    azione:async()=>{
+      const{data,error}=await sb.rpc('salvadanaio_annulla_riga_segreteria',{p_riga_id:rigaId,p_motivo:alVal('sv-motivo')});
+      if(error)throw error;return data;
+    },
+    dopo:`Fatto: la scalata è annullata e i soldi sono tornati nel salvadanaio di ${nome}.`,
+    poi:svDopo});
+}
+
+/* ── Segreteria → 🐷 Salvadanai: elenco in sola lettura ── */
+async function svLeggi(){
+  const{data,error}=await sb.rpc('salvadanai_lista');
+  if(error)throw error;
+  svDati=data||[];return svDati;
+}
+function svConto(L){
+  if(L===null){dsTessera('seg-t-salv','—','','Non riesco a leggere ora');return;}
+  const n=L.filter(x=>Number(x.saldo)>0).length;
+  dsTessera('seg-t-salv',String(n),'','con soldi dentro');
+}
+async function svCaricaConto(){
+  const t=document.getElementById('seg-t-salv'),sw=document.getElementById('seg-sw-salvadanai');
+  if(t)t.style.display=alPuo()?'':'none';
+  if(sw)sw.style.display=alPuo()?'':'none';
+  if(!alPuo())return;
+  try{svConto(await svLeggi());}
+  catch(e){console.warn('[salvadanai] conto:',e.message||e);svConto(null);}
+}
+async function svCarica(){
+  if(!alPuo())return;
+  scMsg('sv-msg','');
+  document.getElementById('sv-lista').innerHTML='<div class="sc-sub">Carico i salvadanai…</div>';
+  try{const L=await svLeggi();svConto(L);svDisegna();}
+  catch(e){console.warn('[salvadanai]',e.message||e);document.getElementById('sv-lista').innerHTML='';scMsg('sv-msg','Non riesco a leggere i salvadanai in questo momento: riprova tra un minuto.');}
+}
+function svDisegna(){
+  const el=document.getElementById('sv-lista');if(!el||!svDati)return;
+  const q=(document.getElementById('sv-cerca')?.value||'').trim().toLowerCase();
+  const L=svDati.filter(x=>!q||[x.nome,x.cognome,x.email].join(' ').toLowerCase().includes(q));
+  const tot=svDati.reduce((a,x)=>a+Number(x.saldo||0),0);
+  document.getElementById('sv-n').textContent=`${svDati.length} in tutto · ${crEuro(Math.round(tot*100)/100)} dentro`;
+  if(!L.length){el.innerHTML=`<div class="sc-sub">${svDati.length?'Nessun salvadanaio con questa ricerca.':'Ancora nessun salvadanaio.'}</div>`;return;}
+  el.innerHTML=L.map(x=>`<div class="bg-riga">
+      <div class="bg-testa"><b style="font-size:15px">${escHtml([x.nome,x.cognome].filter(Boolean).join(' ')||'—')}</b><span style="font-size:16px;font-weight:900">${crEuro(x.saldo)}</span></div>
+      ${x.email?`<div class="bg-dato"><a href="mailto:${escHtml(x.email)}">${escHtml(x.email)}</a></div>`:''}
+      <div class="bg-dato">Ricevuto ${crEuro(x.ricevuto)} · speso ${crEuro(x.speso)}${x.ultima_riga?' · ultimo movimento il '+escHtml(bgData(x.ultima_riga)):''}</div>
+    </div>`).join('');
+}
 
 /* ── v3.155 Area personale: "Il tuo pacchetto ingressi". Niente card se non ce ne sono o sono scaduti.
    Si passa il tipo del pacchetto toccato: senza, con due pacchetti la RPC scalerebbe quello che scade prima. ── */
