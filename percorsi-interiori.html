@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+<!-- KC-BUILD: percorsi-interiori v1.1 · 2026-12-04 · LINGUAGGIO NEUTRO (Marco 4 dic: frase neutra dove si può, "o/a" solo se non c'è alternativa): d.8 "Quanto vuoi metterti in gioco per risolverlo, da 1 a 10?" e "Cosa puoi lasciare andare per riuscirci?"; consenso "…per preparare la chiamata e ricontattarmi." CUMULA v1.0 -->
 <!-- KC-BUILD: percorsi-interiori v1.0 · 2026-12-04 · "RACCONTAMI DI TE" (consegna Percorsi interiori v1 parte B, decisioni Marco 3 dic 2026). Modulo prima della chiamata per i Percorsi interiori: una domanda per schermata (il portale guida), barra di avanzamento, Indietro, "vuoi uscire?" se si lascia a metà. 11 schermate: chi_sei, perche_ora, da_affrontare (obbligatoria), peso (1–10), altre_strade, nel_corpo, alla_fine, disponibilita (1–10) + lasciare, arrampicata (mai / qualche_volta / con_continuita), salute (facoltativa), quando (giorni + fasce + nota) con nome, cognome, telefono, email facoltativa. Invio alla RPC invia_candidatura_percorsi_interiori (anon, SQL Percorsi_interiori_candidature_2026-12-03): errori del DB mostrati così come arrivano; il DB avvisa Marco (worker notifiche v3.9, percorsi_interiori.candidatura) e, se c'è l'email, manda la conferma alla persona. Stessa meccanica di arrampichi-gia v1.7. noindex: ci si arriva dal sito dell'Accademia (pagina /percorsi-interiori/). -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -128,10 +129,10 @@
 
   <!-- 8 · due domande nella stessa schermata -->
   <section class="schermo nascosto" data-k="disponibilita" data-tipo="scala_testo">
-    <p class="domanda">Quanto sei disposto a metterti in gioco per risolverlo, da 1 a 10?</p>
+    <p class="domanda">Quanto vuoi metterti in gioco per risolverlo, da 1 a 10?</p>
     <div class="scala" data-nome="disponibilita"></div>
     <div class="scala-estremi"><span>1 = poco</span><span>10 = tutto quello che serve</span></div>
-    <p class="domanda seconda">Cosa sei pronto a lasciare andare per riuscirci?</p>
+    <p class="domanda seconda">Cosa puoi lasciare andare per riuscirci?</p>
     <textarea name="lasciare" maxlength="1000"></textarea>
   </section>
 
@@ -188,7 +189,7 @@
     <div class="campo"><label class="et" for="email">Email <span class="facolt">(facoltativa)</span></label>
       <p class="aiuto" style="margin-bottom:8px">Se la scrivi, ti arriva una mail quando ho ricevuto il tuo racconto.</p>
       <input type="email" id="email" autocomplete="email" maxlength="200"></div>
-    <label class="consenso"><input type="checkbox" id="consenso"><span>Acconsento al trattamento dei miei dati, compresi quelli sulla salute, per preparare la chiamata e per essere ricontattato/a.</span></label>
+    <label class="consenso"><input type="checkbox" id="consenso"><span>Acconsento al trattamento dei miei dati, compresi quelli sulla salute, per preparare la chiamata e ricontattarmi.</span></label>
   </section>
 
   <!-- GRAZIE -->
