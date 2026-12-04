@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<!-- KC-BUILD: percorsi-interiori v1.0 · 2026-12-04 · "RACCONTAMI DI TE" (consegna Percorsi interiori v1 parte B, decisioni Marco 3 dic 2026). Modulo prima della chiamata per i Percorsi interiori: una domanda per schermata (il portale guida), barra di avanzamento, Indietro, "vuoi uscire?" se si lascia a metà. 11 schermate: chi_sei, perche_ora, da_affrontare (obbligatoria), peso (1–10), altre_strade, nel_corpo, alla_fine, disponibilita (1–10) + lasciare, arrampicata (mai / qualche_volta / con_continuita), salute (facoltativa), quando (giorni + fasce + nota) con nome, cognome, telefono, email facoltativa. Invio alla RPC invia_candidatura_percorsi_interiori (anon, SQL Percorsi_interiori_candidature_2026-12-03): errori del DB mostrati così come arrivano; il DB avvisa Marco (worker notifiche v3.9, percorsi_interiori.candidatura) e, se c'è l'email, manda la conferma alla persona. Stessa meccanica di arrampichi-gia v1.7. noindex: ci si arriva dal sito dell'Accademia (pagina /percorsi-interiori/). -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Raccontami di te — Percorsi interiori</title>
+<style>
+  :root { --crema:#F5F0E8; --inchiostro:#2C2418; --blu:#1E8FE6; --bordo:#d9d2c6; --grigio:#7d776b; --rosso:#b3261e; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',system-ui,-apple-system,sans-serif; background:var(--crema);
+         color:var(--inchiostro); line-height:1.65; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:640px; margin:0 auto; padding:28px 20px 80px; }
+  .logo { font-weight:800; letter-spacing:.02em; margin-bottom:18px; font-size:.95rem; color:var(--grigio); }
+  .testa { margin-bottom:22px; }
+  .testa h1 { font-size:1.7rem; font-weight:800; line-height:1.25; margin-bottom:8px; }
+  .testa p { font-size:1.05rem; }
+  .barra { height:6px; background:#e6e0d4; border-radius:3px; overflow:hidden; margin-bottom:8px; }
+  .barra i { display:block; height:100%; width:0; background:var(--inchiostro); transition:width .25s; }
+  .passo { font-size:.9rem; color:var(--grigio); margin-bottom:26px; min-height:1.4em; }
+  .domanda { font-weight:700; font-size:1.25rem; margin-bottom:6px; line-height:1.35; }
+  .domanda.seconda { margin-top:28px; }
+  .aiuto { color:var(--grigio); font-size:.95rem; margin-bottom:16px; }
+  .scelte { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+  .scelte label { border:1.5px solid var(--bordo); border-radius:12px; padding:14px 16px; cursor:pointer;
+                  background:#fff; font-weight:600; font-size:1.02rem; display:flex; align-items:center; gap:12px; }
+  .scelte input { width:20px; height:20px; accent-color:var(--inchiostro); flex:none; }
+  .scelte label:has(input:checked) { border-color:var(--inchiostro); background:#efe8dc; }
+  /* scala 1–10: dieci bottoni, 5 per riga sul telefono */
+  .scala { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; margin-top:8px; }
+  @media (min-width:560px){ .scala { grid-template-columns:repeat(10, 1fr); } }
+  .scala label { position:relative; border:1.5px solid var(--bordo); border-radius:10px; background:#fff; cursor:pointer;
+                 text-align:center; font-weight:700; font-size:1.1rem; padding:12px 0; }
+  .scala input { position:absolute; opacity:0; pointer-events:none; }
+  .scala label:has(input:checked) { background:var(--inchiostro); border-color:var(--inchiostro); color:#fff; }
+  .scala label:has(input:focus-visible) { outline:2px solid var(--blu); outline-offset:2px; }
+  .scala-estremi { display:flex; justify-content:space-between; gap:10px; font-size:.9rem; color:var(--grigio); margin-top:8px; }
+  .chip { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .chip label { position:relative; border:1.5px solid var(--bordo); border-radius:999px; background:#fff; cursor:pointer;
+                font-weight:600; font-size:.98rem; padding:9px 16px; }
+  .chip input { position:absolute; opacity:0; pointer-events:none; }
+  .chip label:has(input:checked) { background:var(--inchiostro); border-color:var(--inchiostro); color:#fff; }
+  .chip label:has(input:focus-visible) { outline:2px solid var(--blu); outline-offset:2px; }
+  textarea, input[type=text], input[type=tel], input[type=email] {
+    width:100%; padding:14px; border:1.5px solid var(--bordo); border-radius:10px; font-family:inherit;
+    font-size:1.02rem; background:#fff; color:var(--inchiostro); }
+  textarea { min-height:140px; resize:vertical; }
+  textarea:focus, input:focus { outline:none; border-color:var(--inchiostro); }
+  .campo { margin-bottom:16px; }
+  .campo label.et, .campo .et { display:block; font-weight:600; font-size:.95rem; margin-bottom:6px; }
+  .facolt { font-weight:400; color:var(--grigio); }
+  .tel { display:flex; gap:8px; }
+  .tel .pref { flex:none; width:72px; padding:14px 0; text-align:center; border:1.5px solid var(--bordo);
+               border-radius:10px; background:#f0ebe2; font-weight:700; }
+  .consenso { display:flex; gap:10px; align-items:flex-start; font-size:.95rem; margin-top:6px; }
+  .consenso input { width:20px; height:20px; accent-color:var(--inchiostro); flex:none; margin-top:3px; }
+  .azioni { display:flex; gap:10px; margin-top:26px; }
+  button { background:var(--inchiostro); color:#fff; border:none; border-radius:10px; padding:16px; font-size:1.08rem;
+           font-weight:700; cursor:pointer; font-family:inherit; flex:1; }
+  button.secondario { background:transparent; color:var(--inchiostro); border:1.5px solid var(--bordo); flex:0 0 auto; padding:16px 18px; }
+  button:disabled { opacity:.5; cursor:default; }
+  .errore-msg { color:var(--rosso); margin-top:14px; min-height:1.4em; font-weight:600; }
+  .privacy { font-size:.9rem; color:var(--grigio); margin-top:12px; }
+  .nascosto { display:none; }
+  .stato { text-align:center; padding:40px 10px; }
+  .stato h2 { margin-bottom:14px; font-size:1.45rem; line-height:1.3; }
+  .stato p { margin-bottom:12px; font-size:1.05rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">PERCORSI INTERIORI · Marco Nescatelli</div>
+  <div class="testa" id="testa">
+    <h1>Raccontami di te</h1>
+    <p>Leggo io ogni risposta. Se sento che è il momento giusto, ti chiamo.</p>
+  </div>
+  <div class="barra" id="barra-box"><i id="barra"></i></div>
+  <div class="passo" id="passo"></div>
+
+  <!-- 1 -->
+  <section class="schermo" data-k="chi_sei" data-tipo="testo">
+    <p class="domanda">Chi sei, con parole tue?</p>
+    <p class="aiuto">Non il lavoro: una cosa che sei oggi.</p>
+    <textarea name="chi_sei" maxlength="1000"></textarea>
+  </section>
+
+  <!-- 2 -->
+  <section class="schermo nascosto" data-k="perche_ora" data-tipo="testo">
+    <p class="domanda">Cosa ti ha portato qui, adesso?</p>
+    <p class="aiuto">Perché proprio in questo momento.</p>
+    <textarea name="perche_ora" maxlength="1000"></textarea>
+  </section>
+
+  <!-- 3 · obbligatoria -->
+  <section class="schermo nascosto" data-k="da_affrontare" data-tipo="testo" data-obbl="1">
+    <p class="domanda">C'è qualcosa che vuoi affrontare?</p>
+    <p class="aiuto">Una paura, un blocco, una situazione che si ripete. Scrivila come la senti.</p>
+    <textarea name="da_affrontare" maxlength="1500"></textarea>
+  </section>
+
+  <!-- 4 -->
+  <section class="schermo nascosto" data-k="peso" data-tipo="scala">
+    <p class="domanda">Quanto pesa oggi nella tua vita, da 1 a 10?</p>
+    <div class="scala" data-nome="peso"></div>
+    <div class="scala-estremi"><span>1 = quasi niente</span><span>10 = mi blocca</span></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="schermo nascosto" data-k="altre_strade" data-tipo="testo">
+    <p class="domanda">Hai già provato altre strade per risolverlo?</p>
+    <p class="aiuto">Quali? Hanno funzionato, in parte o per niente? Cosa ti è mancato?</p>
+    <textarea name="altre_strade" maxlength="1500"></textarea>
+  </section>
+
+  <!-- 6 -->
+  <section class="schermo nascosto" data-k="nel_corpo" data-tipo="testo">
+    <p class="domanda">Come ti senti quando ci pensi?</p>
+    <p class="aiuto">Non cosa pensi: cosa senti nel corpo.</p>
+    <textarea name="nel_corpo" maxlength="1000"></textarea>
+  </section>
+
+  <!-- 7 -->
+  <section class="schermo nascosto" data-k="alla_fine" data-tipo="testo">
+    <p class="domanda">Cosa ti piacerebbe sentire alla fine del percorso?</p>
+    <textarea name="alla_fine" maxlength="1000"></textarea>
+  </section>
+
+  <!-- 8 · due domande nella stessa schermata -->
+  <section class="schermo nascosto" data-k="disponibilita" data-tipo="scala_testo">
+    <p class="domanda">Quanto sei disposto a metterti in gioco per risolverlo, da 1 a 10?</p>
+    <div class="scala" data-nome="disponibilita"></div>
+    <div class="scala-estremi"><span>1 = poco</span><span>10 = tutto quello che serve</span></div>
+    <p class="domanda seconda">Cosa sei pronto a lasciare andare per riuscirci?</p>
+    <textarea name="lasciare" maxlength="1000"></textarea>
+  </section>
+
+  <!-- 9 -->
+  <section class="schermo nascosto" data-k="arrampicata" data-tipo="single">
+    <p class="domanda">Hai già arrampicato?</p>
+    <div class="scelte">
+      <label><input type="radio" name="arrampicata" value="mai"> Mai</label>
+      <label><input type="radio" name="arrampicata" value="qualche_volta"> Qualche volta</label>
+      <label><input type="radio" name="arrampicata" value="con_continuita"> Sì, con continuità</label>
+    </div>
+  </section>
+
+  <!-- 10 · facoltativa -->
+  <section class="schermo nascosto" data-k="salute" data-tipo="testo">
+    <p class="domanda">C'è qualcosa sul tuo corpo o sulla tua salute che devo sapere per farti lavorare in sicurezza?</p>
+    <p class="aiuto">Facoltativa. Se non c'è niente, vai avanti.</p>
+    <textarea name="salute" maxlength="1000"></textarea>
+  </section>
+
+  <!-- 11 · QUANDO + CONTATTI -->
+  <section class="schermo nascosto" data-k="contatti" data-tipo="contatti">
+    <p class="domanda">Quando ti posso chiamare?</p>
+    <div class="campo">
+      <span class="et">Giorni</span>
+      <div class="chip">
+        <label><input type="checkbox" name="giorni" value="lunedì">Lunedì</label>
+        <label><input type="checkbox" name="giorni" value="martedì">Martedì</label>
+        <label><input type="checkbox" name="giorni" value="mercoledì">Mercoledì</label>
+        <label><input type="checkbox" name="giorni" value="giovedì">Giovedì</label>
+        <label><input type="checkbox" name="giorni" value="venerdì">Venerdì</label>
+        <label><input type="checkbox" name="giorni" value="sabato">Sabato</label>
+        <label><input type="checkbox" name="giorni" value="domenica">Domenica</label>
+      </div>
+    </div>
+    <div class="campo">
+      <span class="et">Fasce orarie</span>
+      <div class="chip">
+        <label><input type="checkbox" name="fasce" value="mattina">Mattina</label>
+        <label><input type="checkbox" name="fasce" value="ora di pranzo">Ora di pranzo</label>
+        <label><input type="checkbox" name="fasce" value="pomeriggio">Pomeriggio</label>
+        <label><input type="checkbox" name="fasce" value="sera">Sera</label>
+      </div>
+    </div>
+    <div class="campo"><label class="et" for="quando_nota">Altro sugli orari <span class="facolt">(facoltativo)</span></label>
+      <input type="text" id="quando_nota" maxlength="300" placeholder="Per esempio: dopo le 18, non il martedì"></div>
+
+    <p class="domanda seconda">E i tuoi contatti</p>
+    <div class="campo"><label class="et" for="nome">Nome</label><input type="text" id="nome" autocomplete="given-name" maxlength="150"></div>
+    <div class="campo"><label class="et" for="cognome">Cognome</label><input type="text" id="cognome" autocomplete="family-name" maxlength="150"></div>
+    <div class="campo"><label class="et" for="telefono">Telefono</label>
+      <div class="tel"><span class="pref">+39</span><input type="tel" id="telefono" autocomplete="tel-national" inputmode="numeric" placeholder="3xx xxx xxxx" maxlength="20"></div>
+    </div>
+    <div class="campo"><label class="et" for="email">Email <span class="facolt">(facoltativa)</span></label>
+      <p class="aiuto" style="margin-bottom:8px">Se la scrivi, ti arriva una mail quando ho ricevuto il tuo racconto.</p>
+      <input type="email" id="email" autocomplete="email" maxlength="200"></div>
+    <label class="consenso"><input type="checkbox" id="consenso"><span>Acconsento al trattamento dei miei dati, compresi quelli sulla salute, per preparare la chiamata e per essere ricontattato/a.</span></label>
+  </section>
+
+  <!-- GRAZIE -->
+  <section class="schermo nascosto stato" data-k="grazie">
+    <h2 id="grazie-titolo">Grazie.</h2>
+    <p>Ho ricevuto il tuo racconto.</p>
+    <p>Se sento che è il momento giusto, ti chiamo&nbsp;io.</p>
+  </section>
+
+  <div class="errore-msg" id="err"></div>
+  <div class="azioni" id="azioni">
+    <button type="button" class="secondario nascosto" id="indietro">Indietro</button>
+    <button type="button" id="avanti">Avanti</button>
+  </div>
+  <p class="privacy nascosto" id="privacy">Le tue risposte le legge solo Marco e servono solo a preparare la chiamata.</p>
+</div>
+
+<script>
+const SB_URL = 'https://wbtougychlhnlcnonqge.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndidG91Z3ljaGxobmxjbm9ucWdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0MTQ0MTUsImV4cCI6MjA5MDk5MDQxNX0.QwYWbaOkquJCwOHV6e9w38bLGEO-iNzuH7mwBVgTa9E';
+
+const $ = id => document.getElementById(id);
+const schermi = Array.from(document.querySelectorAll('.schermo'));
+const domande = schermi.filter(s => s.dataset.k !== 'grazie');
+let i = 0;            // indice in schermi
+let iniziato = false; // per il "vuoi uscire?"
+let inviato = false;
+
+// Le due scale 1–10: dieci bottoni (radio nascosti)
+document.querySelectorAll('.scala').forEach(box => {
+  const nome = box.dataset.nome;
+  for (let n = 1; n <= 10; n++) {
+    const l = document.createElement('label');
+    l.innerHTML = '<input type="radio" name="' + nome + '" value="' + n + '">' + n;
+    box.appendChild(l);
+  }
+});
+
+function mostra(n) {
+  i = n;
+  schermi.forEach((s, k) => s.classList.toggle('nascosto', k !== n));
+  const s = schermi[n], k = s.dataset.k;
+  const pos = domande.indexOf(s);
+  $('barra').style.width = (k === 'grazie' ? 100 : Math.round((pos / domande.length) * 100)) + '%';
+  $('passo').textContent = pos >= 0 ? ('Domanda ' + (pos + 1) + ' di ' + domande.length) : '';
+  $('err').textContent = '';
+  $('indietro').classList.toggle('nascosto', n === 0 || k === 'grazie');
+  $('azioni').classList.toggle('nascosto', k === 'grazie');
+  $('avanti').textContent = (k === 'contatti') ? 'Invia a Marco' : 'Avanti';
+  $('privacy').classList.toggle('nascosto', k !== 'contatti');
+  $('testa').classList.toggle('nascosto', k === 'grazie');
+  $('barra-box').classList.toggle('nascosto', k === 'grazie');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const primo = s.querySelector('textarea');
+  if (primo && s.dataset.tipo === 'testo') setTimeout(() => primo.focus({ preventScroll: true }), 150);
+}
+
+const scelto = (nome) => { const c = document.querySelector('input[name="' + nome + '"]:checked'); return c ? c.value : null; };
+const spuntati = (nome) => Array.from(document.querySelectorAll('input[name="' + nome + '"]:checked')).map(c => c.value);
+const testo = (nome) => { const t = document.querySelector('textarea[name="' + nome + '"]'); return t ? t.value.trim() : ''; };
+
+function controlla(s) {
+  if (s.dataset.k === 'da_affrontare' && !testo('da_affrontare')) return 'Scrivi anche solo due righe: è la domanda più importante.';
+  return '';
+}
+
+// "Giorni: lunedì, giovedì · Fasce: sera · dopo le 18" (una sola riga per Marco)
+function quando() {
+  const g = spuntati('giorni'), f = spuntati('fasce'), nota = $('quando_nota').value.trim();
+  const p = [];
+  if (g.length) p.push('Giorni: ' + g.join(', '));
+  if (f.length) p.push('Fasce: ' + f.join(', '));
+  if (nota) p.push(nota);
+  return p.join(' · ');
+}
+
+function raccogli() {
+  const r = {
+    chi_sei: testo('chi_sei'),
+    perche_ora: testo('perche_ora'),
+    da_affrontare: testo('da_affrontare'),
+    altre_strade: testo('altre_strade'),
+    nel_corpo: testo('nel_corpo'),
+    alla_fine: testo('alla_fine'),
+    lasciare: testo('lasciare'),
+    salute: testo('salute'),
+    quando: quando(),
+  };
+  const peso = scelto('peso'), disp = scelto('disponibilita'), arr = scelto('arrampicata');
+  if (peso) r.peso = Number(peso);
+  if (disp) r.disponibilita = Number(disp);
+  if (arr) r.arrampicata = arr;
+  Object.keys(r).forEach(k => { if (r[k] === '') delete r[k]; });
+  return r;
+}
+
+async function rpc(fn, args) {
+  const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args)
+  });
+  if (!r.ok) {
+    let msg = 'Qualcosa non ha funzionato. Riprova tra un attimo.';
+    try { const j = await r.json(); if (j && j.message) msg = j.message; } catch (e) {}
+    throw new Error(msg);
+  }
+  return r.json();
+}
+
+async function invia() {
+  const err = $('err');
+  const nome = $('nome').value.trim(), cognome = $('cognome').value.trim();
+  const telRaw = $('telefono').value.replace(/\D/g, '');
+  const email = $('email').value.trim();
+  if (!nome) { err.textContent = 'Scrivi il tuo nome.'; $('nome').focus(); return; }
+  if (telRaw.length < 9) { err.textContent = 'Scrivi il numero a cui ti chiamo (almeno 9 cifre).'; $('telefono').focus(); return; }
+  if (email && email.indexOf('@') < 0) { err.textContent = 'L\'email non sembra valida: controllala o lasciala vuota.'; $('email').focus(); return; }
+  if (!$('consenso').checked) { err.textContent = 'Spunta il consenso: senza, non posso leggere le tue risposte né chiamarti.'; return; }
+
+  const btn = $('avanti');
+  btn.disabled = true; btn.textContent = 'Un attimo…';
+  try {
+    await rpc('invia_candidatura_percorsi_interiori', {
+      p_nome: nome, p_cognome: cognome || null,
+      p_telefono: '+39 ' + telRaw, p_email: email || null,
+      p_risposte: raccogli(), p_pagina: 'percorsi-interiori.html'
+    });
+    inviato = true;
+    $('grazie-titolo').textContent = 'Grazie, ' + nome + '.';
+    btn.disabled = false;
+    mostra(schermi.findIndex(s => s.dataset.k === 'grazie'));
+  } catch (e) {
+    err.textContent = e.message;
+    btn.disabled = false; btn.textContent = 'Invia a Marco';
+  }
+}
+
+$('avanti').addEventListener('click', () => {
+  const s = schermi[i];
+  if (s.dataset.k === 'contatti') { invia(); return; }
+  const e = controlla(s);
+  if (e) { $('err').textContent = e; return; }
+  mostra(i + 1);
+});
+$('indietro').addEventListener('click', () => { if (i > 0) mostra(i - 1); });
+document.querySelectorAll('.schermo input, .schermo textarea').forEach(el => {
+  el.addEventListener('input', () => { iniziato = true; }, { once: true });
+  el.addEventListener('change', () => { iniziato = true; }, { once: true });
+});
+
+// Scelta singola e scala da sola: si va avanti da soli dopo un attimo (una domanda, una risposta)
+schermi.forEach(s => {
+  if (s.dataset.tipo === 'single' || s.dataset.tipo === 'scala') {
+    s.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => setTimeout(() => { if (schermi[i] === s) mostra(i + 1); }, 260)));
+  }
+});
+
+// Vuoi uscire? Le risposte non salvate si perdono (il browser mostra il suo avviso)
+window.addEventListener('beforeunload', e => { if (iniziato && !inviato) { e.preventDefault(); e.returnValue = 'Vuoi uscire? Le risposte non salvate si perdono.'; } });
+
+mostra(0);
+</script>
+</body>
+</html>
