@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- KC-BUILD: grazie v13 · 2026-12-11 · LEZIONE SINGOLA DI GRUPPO (decisione Marco 11 dic, stripe-worker v3.108): con tipo=lezione_singola_gruppo la pagina dice "La Lezione Singola di Gruppo è prenotata: una lezione insieme al gruppo del Corso Bambini", l'importo vero dalla success_url (20 €, oppure 60 € con l'iscrizione annuale: allora anche la scadenza vera da &valida=) e tre passi propri (email di conferma, spostare o annullare fino al giorno prima scrivendo a Marco su WhatsApp, il giorno della lezione con Claudia e Mattia). Mai "Prima Lezione". Con questo tipo niente Meta Pixel, niente Purchase e niente banner cookie (la pagina di partenza è riservata e manda consent 'no'); l'etichetta "Lezione Singola di Gruppo" resta nella mappa per coerenza. CUMULA v12.2. -->
 <!-- KC-BUILD: grazie v12.2 · 2026-11-18 · nuovo tipo saldo_open_mono = "Corso Open KataClimb · 1 volta a settimana" (215 € tutto insieme, stripe-worker v3.100). Solo l'etichetta. CUMULA v12.1. -->
 <!-- KC-BUILD: grazie v12.1 · 2026-11-07 · festa: "con il gruppo minimo di 8 bambini, fino a 4 giorni prima" (era "con un gruppo fino a 8 bambini"), come festa.html v1.2. CUMULA v12 -->
 <!-- KC-BUILD: grazie v12 · 2026-11-07 · FESTA: BAMBINI IN PIÙ (stripe-worker v3.98): con tipo=festa_aggiunta la pagina dice "Bambini aggiunti. Ora sono <totale> 🎉" (totale dal parametro &totale= della success_url; senza, "Bambini aggiunti, grazie!") con l'importo pagato e i passi giusti. Etichetta in KC_TIPO_LABEL. CUMULA grazie v11 -->
@@ -343,6 +344,25 @@ h1 .accent{color:var(--sky)}
       '</ol>';
     return;
   }
+  // v13 · Lezione Singola di Gruppo (stripe-worker v3.108): NON è una Prima Lezione
+  if (tipo === 'lezione_singola_gruppo') {
+    var impS = parseFloat(qs.get('importo') || '');
+    var vs = /^(\d{4})-(\d{2})-(\d{2})$/.exec(qs.get('valida') || '');
+    var MESI_S = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+    var finoS = vs ? (parseInt(vs[3], 10) + ' ' + MESI_S[parseInt(vs[2], 10) - 1] + ' ' + vs[1]) : '';
+    document.title = 'Lezione Singola di Gruppo prenotata · Accademia RCC';
+    var slead = document.getElementById('g-lead');
+    if (slead) slead.innerHTML = 'Il pagamento' + (impS > 0 ? ' di <strong>' + impS + ' €</strong>' : '') + ' è andato a buon fine. La <strong>Lezione Singola di Gruppo</strong> è prenotata: una lezione insieme al gruppo del Corso Bambini.'
+      + (impS > 20 ? ' L\'iscrizione annuale all\'Accademia ' + (finoS ? 'vale fino al ' + finoS : 'è registrata') + ', assicurazione compresa.' : '');
+    var sst = document.getElementById('g-steps');
+    if (sst) sst.innerHTML =
+      '<h2>Cosa succede ora</h2><ol>' +
+      '<li><div><div class="step-title">Email di conferma</div><div class="step-desc">Tra pochi minuti ricevete una email con giorno, orario e come arrivare al cancello.</div></div></li>' +
+      '<li><div><div class="step-title">Spostare o annullare</div><div class="step-desc">Fino al giorno prima, scrivendo a Marco su <a href="https://wa.me/393318743953">WhatsApp</a>; dopo, la lezione è persa.</div></div></li>' +
+      '<li><div><div class="step-title">Il giorno della lezione</div><div class="step-desc">Via Cassia 1634, La Storta (Roma), 10 minuti prima dell\'orario. Abiti comodi e calzini: scarpette e materiale li mettiamo noi. Claudia e Mattia lo accolgono all\'ingresso.</div></div></li>' +
+      '</ol>';
+    return;
+  }
   if (tipo === 'prima_lezione_privata') {
     // v9 · importo oltre il prezzo della lezione = c'era anche l'iscrizione annuale (stripe-worker v3.95)
     var impP = parseFloat(qs.get('importo') || '');
@@ -450,6 +470,7 @@ h1 .accent{color:var(--sky)}
     prima_lezione_ragazzi:  'Prima Lezione Ragazzi (12-17)',
     prima_famiglia:         'Prima Lezione in Famiglia',
     prima_lezione_privata:  'Lezione Privata Bambini',
+    lezione_singola_gruppo: 'Lezione Singola di Gruppo', // v13
     festa_sabato:           'Festa ed Esperienza Arrampicata',
     festa_aggiunta:         'Festa ed Esperienza Arrampicata · bambini in più',
     pacchetto_intero:       'Pacchetto Open intero',
@@ -476,6 +497,7 @@ h1 .accent{color:var(--sky)}
       sessionId ? { eventID: sessionId } : {});
   }
   (function(){
+    if (kcTipo === 'lezione_singola_gruppo') return; // v13 — pagina riservata, consent 'no': niente Pixel e niente banner
     var consent = null;
     try { consent = localStorage.getItem('kc_consent'); } catch(e){}
     if (consent === 'granted') {
