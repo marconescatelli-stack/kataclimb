@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+<!-- KC-BUILD: agenda v3.124 · 2026-12-11 · LEZIONE SINGOLA DI GRUPPO (decisione Marco 11 dic, stripe-worker v3.108, DB lezione_singola_gruppo/01_lezione_singola_gruppo_2026-12-11.sql): le righe di prenotazioni_prima_lezione con tipo_prenotazione 'lezione_singola_gruppo' stanno nello slot del Corso Bambini e compaiono DENTRO quella lezione (tab Tutti e Bambini e Ragazzi) col nome del bambino e l'etichetta "Lezione Singola di Gruppo" (sempre, non lo stadio del percorso). Contano tra i bambini della lezione con gli stati della Prima Lezione (prenotato, fatto, no_show), anche nella griglia della settimana. P/A come la Lezione Privata Bambini: marca_presenza_prima_lezione (fatto / no_show), senza la domanda del ricordo (non è una Prima Lezione). Sposta ↔ come la privata (sposta_prima_lezione): solo tra gli slot del Corso Bambini, posti liberi = lezione_singola_gruppo_posti() meno le Lezioni Singole di Gruppo già lì, niente "tutto il gruppo"; nessuna mail di spostamento (il trigger la salta). Annulla ✗ come la privata: non c'è dall'agenda (è pagata, resta in segreteria). Se la colonna tipo_prenotazione non c'è ancora (SQL non applicato) le letture ripiegano sulla select di prima e tutto resta com'era. CUMULA v3.123. -->
 <!-- KC-BUILD: agenda v3.123 · 2026-12-03 · SALVADANAIO SUL PAGAMENTO DELLA SECONDA RATA (consegna Salvadanaio regalo v1 parte C "Pagamenti dal portale", stripe-worker v3.106). L'unico pagamento online che parte da una pagina con il login è "💳 Paga seconda rata" del Corso Open KataClimb (POST /genera-checkout-mezza2 col token): quando il bottone si vede, la pagina chiede salvadanaio_mio() una volta e, se il salvadanaio della persona collegata ha saldo > 0, sotto il bottone compare la casella "Usa il mio salvadanaio (<saldo> €)" spuntata. Spuntata → nel body usa_salvadanaio:true (il Worker trova il salvadanaio dal token e fa il conto). Se il Worker risponde salvadanaio_non_usato si chiede prima di andare a Stripe: "…Vuoi pagare tutto con la carta?". Senza salvadanaio, o salvadanaio vuoto, la pagina è la v3.122. Parola sempre "salvadanaio", mai "crediti". CUMULA v3.122. -->
 <!-- KC-BUILD: agenda v3.122 · 2026-11-30 · PRESENZA DI RECUPERO SULLE LEZIONI BAMBINI E RAGAZZI APERTA A TUTTI I MINORI ISCRITTI (Marco 30 nov, richiesta di Roberta: sul Corso Bambini (6–11) del mercoledì 17–18 non riusciva ad aggiungere i bambini). Sulle lezioni del Corso Bambini (6–11) e del Corso Ragazzi (12–17) la tendina di "+ Presenza di recupero" elenca ora tutti gli iscritti ai corsi dei minori degli altri giorni (Corso Bambini, Corso Ragazzi, Corso Evo Ragazzi, Corso Expert), con il corso accanto al nome; prima solo stesso corso e stessa fascia. DB presenza_recupero_minori_tutti_2026_11_30 (marca_presenza_abbonato accetta sulle lezioni Bambini e Ragazzi anche Evo Ragazzi ed Expert). Solo registro: scadenze, pagamenti e giorni fissi non si toccano. Altri corsi invariati. CUMULA v3.121. -->
 <!-- KC-BUILD: agenda v3.121 · 2026-11-27 · PRESENZA DI RECUPERO (Marco 27 nov, richiesta di Roberta, caso Fiorenza Felici: abbonata al Corso Genitori KataClimb del giovedì, venuta il mercoledì; "+ Aggiungi retroattivo" rispondeva con un errore del database). Nei corsi con iscritti e abbonati (Corso Bambini (6–11), Corso Ragazzi (12–17), Corso Evo Ragazzi, Corso Expert, Corso Genitori KataClimb, Corso Senior KataClimb, Fly, Corso Giovani KataClimb (18–24)), sulle lezioni di oggi o passate, sotto l'elenco c'è per tutto lo staff "+ Presenza di recupero": si sceglie chi è iscritto allo stesso corso in un altro giorno e lo si segna presente su questa lezione (DB presenza_di_recupero_abbonati_2026_11_27, stessa marca_presenza_abbonato). Chi è stato segnato così compare in elenco con il tag "Recupero" e gli stessi tasti Presente / Assente / Togli il segno. Solo registro: scadenze, pagamenti e giorni fissi non si toccano. Nel Corso Genitori, Senior, Fly i bottoni "+ Prenota allievo" e "+ Aggiungi retroattivo" sono tolti: lì non si prenota a pacchetto e il DB li rifiutava sempre. CUMULA v3.120. -->
@@ -767,6 +768,24 @@
   // v3.79 — famiglia Prima Lezione (split tipi 15 lug): tre tipo_corso, stessa logica e stessa tabella prenotazioni_prima_lezione
   const PRIMA_FAMILY = ['prima_lezione', 'prima_lezione_bambini', 'prima_lezione_ragazzi', 'prima_lezione_genitori', 'prima_lezione_privata']; // v3.101 + privata
   const isPrimaTipo = (t) => PRIMA_FAMILY.includes(t);
+  // v3.124 — Lezione Singola di Gruppo: riga di prenotazioni_prima_lezione nello slot del Corso Bambini, NON Prima Lezione
+  const LSG_TIPO = 'lezione_singola_gruppo';
+  const LSG_NOME = 'Lezione Singola di Gruppo';
+  const isLsg = (p) => !!(p && p._prima && p.tipo_prenotazione === LSG_TIPO);
+  const STATI_LSG = ['prenotato', 'fatto', 'no_show'];
+  // select delle prime lezioni con tipo_prenotazione; se la colonna non c'è ancora, la select di prima
+  const PPL_SEL = 'id, slot_id, lead_id, data_lezione, stato, presente, crm_leads(nome, cognome, telefono, funnel_stage)';
+  let pplConTipo = true;
+  async function leggiPplSettimana(lun, dom) {
+    if (pplConTipo) {
+      const r = await sb.from('prenotazioni_prima_lezione').select(PPL_SEL + ', tipo_prenotazione')
+        .gte('data_lezione', isoD(lun)).lte('data_lezione', isoD(dom));
+      if (!r.error || !/tipo_prenotazione/.test(r.error.message || '')) return r;
+      pplConTipo = false;
+    }
+    return sb.from('prenotazioni_prima_lezione').select(PPL_SEL)
+      .gte('data_lezione', isoD(lun)).lte('data_lezione', isoD(dom));
+  }
 
   // v3.83 — tab Bambini e Ragazzi integrato: corsi minori + prime lezioni minori insieme
   const BAMBINI_TAB = ['bambini', 'prima_lezione_bambini', 'prima_lezione_ragazzi', 'prima_lezione_privata']; // v3.101 + privata
@@ -1780,9 +1799,7 @@
         sb.from('prenotazioni_corso')
           .select('id, slot_id, user_id, data_lezione, stato, tipo_corso, abbonamento_id')
           .gte('data_lezione', isoD(lun)).lte('data_lezione', isoD(dom)),
-        sb.from('prenotazioni_prima_lezione')
-          .select('id, slot_id, lead_id, data_lezione, stato, presente, crm_leads(nome, cognome, telefono, funnel_stage)')
-          .gte('data_lezione', isoD(lun)).lte('data_lezione', isoD(dom))
+        leggiPplSettimana(lun, dom) // v3.124 — con tipo_prenotazione
       ]);
       if (rc.error) throw rc.error;
       if (rp.error) throw rp.error;
@@ -1806,12 +1823,9 @@
 
     if (isPrimaTipo(currentTipo) || currentTipo === 'scuole') { // v3.99 — anche il tab Scuole
       // Tabella diversa: prenotazioni_prima_lezione (FK su crm_leads) — copre tutta la famiglia via slot_id
-      const { data, error } = await sb.from('prenotazioni_prima_lezione')
-        .select('id, slot_id, lead_id, data_lezione, stato, presente, crm_leads(nome, cognome, telefono, funnel_stage)')
-        .gte('data_lezione', isoD(lun))
-        .lte('data_lezione', isoD(dom));
+      const { data, error } = await leggiPplSettimana(lun, dom); // v3.124
       if (error) throw error;
-      return data || [];
+      return (data || []).filter(p => p.tipo_prenotazione !== LSG_TIPO); // la Lezione Singola di Gruppo sta nel Corso Bambini
     }
 
     if (currentTipo === 'bambini') {
@@ -1821,9 +1835,7 @@
           .select('id, slot_id, user_id, data_lezione, stato, tipo_corso')
           .eq('tipo_corso', 'bambini')
           .gte('data_lezione', isoD(lun)).lte('data_lezione', isoD(dom)),
-        sb.from('prenotazioni_prima_lezione')
-          .select('id, slot_id, lead_id, data_lezione, stato, presente, crm_leads(nome, cognome, telefono, funnel_stage)')
-          .gte('data_lezione', isoD(lun)).lte('data_lezione', isoD(dom))
+        leggiPplSettimana(lun, dom) // v3.124 — con tipo_prenotazione
       ]);
       if (rc.error) throw rc.error;
       if (rp.error) throw rp.error;
@@ -2136,7 +2148,7 @@
           const statiAttivi = usaTabellaPrima(tipo) ? ['prenotato','fatto','no_show'] : isManovra(tipo) ? STATI_MANOVRA : ['prenotato','presente','assente']; // v3.99 — anche Prima Lezione Scuola · v3.102 Manovra
           // v3.83 — iscritti fissi minori nel conteggio; capienza dello slot per Prima e minori (NULL = illimitata)
           const nIscr = MINORI_ISCRITTI_TIPI.includes(tipo) ? (iscrittiMinori[s.id] || []).length : 0;
-          const occ = lez.prenotazioni.filter(p => statiAttivi.includes(p.stato)).length + nIscr;
+          const occ = lez.prenotazioni.filter(p => (isLsg(p) ? STATI_LSG : statiAttivi).includes(p.stato)).length + nIscr; // v3.124
           const cap = (isPrimaTipo(tipo) || isScuolaTipo(tipo) || isManovra(tipo) || MINORI_ISCRITTI_TIPI.includes(tipo)) ? (s.capienza_max ?? null) : cfg.capienza_max;
           const oi = s.ora_inizio.slice(0,5);
           const of = s.ora_fine.slice(0,5);
@@ -2198,7 +2210,7 @@
     const STATI_ATTIVI_PRIMA = ['prenotato', 'fatto', 'no_show'];
     const statiAttivi = usaTabellaPrima(tipoEff) ? STATI_ATTIVI_PRIMA : isManovra(tipoEff) ? STATI_MANOVRA : STATI_ATTIVI_CORSO; // v3.99 — anche Prima Lezione Scuola · v3.102 Manovra
 
-    const prenotAttive = prenotazioni.filter(p => statiAttivi.includes(p.stato));
+    const prenotAttive = prenotazioni.filter(p => (isLsg(p) ? STATI_LSG : statiAttivi).includes(p.stato)); // v3.124 — Lezione Singola di Gruppo con gli stati della Prima
     // v3.83 — slot minori: gli iscritti fissi occupano posti insieme alle prenotazioni del giorno
     const iscrittiSlot = MINORI_ISCRITTI_TIPI.includes(tipoEff) ? (iscrittiMinori[s.id] || []) : [];
     // v3.96 — abbonati adulti: solo elenco, fuori dal conteggio occupati (comportamento slot invariato)
@@ -2300,7 +2312,12 @@
             return `<li><span class="nome" ${kpAttr({ pid: p.persona_id })}>${escAttr(nomeM)} <span class="stage-tag">${tag}</span></span></li>`;
           }
           let nome, stageTag = '', nomeAttr = '';
-          if (usaTabellaPrima(tipoEff)) { // v3.99 — anche Prima Lezione Scuola
+          const lsg = isLsg(p); // v3.124
+          if (lsg) {
+            nome = `${p.crm_leads?.nome || ''} ${p.crm_leads?.cognome || ''}`.trim() || '—';
+            stageTag = `<span class="stage-tag">${LSG_NOME}</span>`;
+            nomeAttr = kpAttr({ lead: p.lead_id });
+          } else if (usaTabellaPrima(tipoEff)) { // v3.99 — anche Prima Lezione Scuola
             nome = `${p.crm_leads?.nome || ''} ${p.crm_leads?.cognome || ''}`.trim() || '—';
             const stage = p.crm_leads?.funnel_stage;
             if (isStaffCompleto() && stage) stageTag = `<span class="stage-tag">${labelStage(stage)}</span>`;
@@ -2312,7 +2329,11 @@
           }
           // Bottoni P/A
           let paLabels;
-          if (usaTabellaPrima(tipoEff)) { // v3.99 — Prima Lezione Scuola: stesse presenze fatto/no_show
+          if (lsg) { // v3.124 — come la Lezione Privata Bambini: fatto / no_show
+            paLabels = `
+              <button class="pa-btn${p.stato === 'fatto' ? ' attivo-p' : ''}" data-prenot="${p.id}" data-action="fatto" data-tipo="${LSG_TIPO}">P</button>
+              <button class="pa-btn${p.stato === 'no_show' ? ' attivo-a' : ''}" data-prenot="${p.id}" data-action="no_show" data-tipo="${LSG_TIPO}">A</button>`;
+          } else if (usaTabellaPrima(tipoEff)) { // v3.99 — Prima Lezione Scuola: stesse presenze fatto/no_show
             // Prima lezione: 'fatto' / 'no_show'
             const paP = p.stato === 'fatto'   ? ' attivo-p' : '';
             const paA = p.stato === 'no_show' ? ' attivo-a' : '';
@@ -2340,7 +2361,13 @@
 
           // Bottoni Sposta/Annulla — segreteria su Open/Adv/Intro/Evo (corsi a credito)
           let sposterHtml = '';
-          if (currentTipo !== 'tutti' && isStaffCompleto() && p.abbonamento_id && (p.stato === 'prenotato' || p.stato === 'presente')) {
+          if (lsg) {
+            // v3.124 — come la privata: solo ↔ (sposta_prima_lezione tra le lezioni del Corso Bambini), niente ✗
+            if (currentTipo !== 'tutti' && isStaffCompleto() && p.stato === 'prenotato') sposterHtml = `
+              <div class="pa-buttons">
+                <button class="pa-btn" data-prenot="${p.id}" data-act="sposta" data-kind="prima" title="Sposta">↔</button>
+              </div>`;
+          } else if (currentTipo !== 'tutti' && isStaffCompleto() && p.abbonamento_id && (p.stato === 'prenotato' || p.stato === 'presente')) {
             // v3.115 — riga del Corso Giovani: si disdice e si riprenota (regola della settimana), niente ↔
             sposterHtml = `
               <div class="pa-buttons">
@@ -2361,7 +2388,7 @@
               </div>`;
           }
           // v3.95 — foto di riconoscimento accanto al nome: solo famiglia Prima Lezione, solo staff
-          const fotoHtml = (usaTabellaPrima(tipoEff) && isStaff() && p.lead_id)
+          const fotoHtml = ((usaTabellaPrima(tipoEff) || lsg) && isStaff() && p.lead_id) // v3.124 — anche la Lezione Singola di Gruppo
             ? rfMiniaturaHtml(p.lead_id, nome, rfIniziali(p.crm_leads?.nome, p.crm_leads?.cognome))
             : '';
           return `<li>${fotoHtml}<span class="nome" ${nomeAttr}>${escAttr(nome)} ${stageTag}</span>${paHtml}${sposterHtml}</li>`; // v3.99 — escape: i nomi dei ragazzi delle scuole li scrive la scuola
@@ -2720,7 +2747,7 @@
   async function avvisoAppello(prenotId, tipo) {
     if (!isStaffIstruttore()) return;
     try {
-      const tab = usaTabellaPrima(tipo) || tipo === 'prima_lezione' ? 'prenotazioni_prima_lezione' : 'prenotazioni_corso';
+      const tab = usaTabellaPrima(tipo) || tipo === 'prima_lezione' || tipo === LSG_TIPO ? 'prenotazioni_prima_lezione' : 'prenotazioni_corso'; // v3.124
       const { data: p } = await sb.from(tab).select('slot_id, data_lezione').eq('id', prenotId).maybeSingle();
       if (!p) return;
       const k = p.slot_id + '|' + p.data_lezione;
@@ -3567,7 +3594,7 @@
     btn.disabled = true;
     let error;
 
-    if (isPrimaTipo(tipo)) {
+    if (isPrimaTipo(tipo) || tipo === LSG_TIPO) { // v3.124 — anche la Lezione Singola di Gruppo
       // RPC v3.40: marca_presenza_prima_lezione(p_prenotazione_id, p_nuovo_stato)
       const res = await sb.rpc('marca_presenza_prima_lezione', {
         p_prenotazione_id: prenotId,
@@ -4173,17 +4200,27 @@
   // liberi = null quando lo slot non ha capienza_max (nessun limite).
   // v3.94 — dal/giorni: di default la finestra di 3 settimane da oggi; "Altra data"
   // la chiama con il giorno scelto e giorni = 1.
-  async function slotPrimaDisponibili(tipoOrig, escludi, dal = null, giorni = SPOSTA_GIORNI_FINESTRA) {
+  async function slotPrimaDisponibili(tipoOrig, escludi, dal = null, giorni = SPOSTA_GIORNI_FINESTRA, singola = false) {
+    // v3.124 — singola: Lezione Singola di Gruppo → slot del Corso Bambini, posti = lezione_singola_gruppo_posti()
+    let postiLsg = null;
+    if (singola) {
+      const { data: np, error: eNp } = await sb.rpc('lezione_singola_gruppo_posti');
+      if (eNp) throw eNp;
+      postiLsg = Number(np);
+      if (!(postiLsg >= 1)) throw new Error('posti della Lezione Singola di Gruppo non letti');
+    }
     const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
     const inizio0 = dal ? new Date(dal) : oggi; inizio0.setHours(0, 0, 0, 0);
     const partoDaOggi = isoD(inizio0) === isoD(oggi);
     const dalIso = isoD(inizio0);
     const alIso  = isoD(addG(inizio0, giorni - 1));
 
-    const { data: slots, error: eSlot } = await sb.from('corsi_attivi_settimanali')
+    let qSlot = sb.from('corsi_attivi_settimanali')
       .select('id, giorno_settimana, ora_inizio, ora_fine, tipo_corso, fascia, capienza_max, status')
-      .eq('tipo_corso', tipoOrig)
+      .eq('tipo_corso', singola ? 'bambini' : tipoOrig)
       .eq('status', 'attivo');
+    if (singola) qSlot = qSlot.eq('fascia', 'bambini').is('data_evento', null); // v3.124
+    const { data: slots, error: eSlot } = await qSlot;
     if (eSlot) throw eSlot;
     if (!slots || !slots.length) return [];
 
@@ -4192,8 +4229,9 @@
       sb.from('slot_chiusure')
         .select('slot_id, data')
         .in('slot_id', ids).gte('data', dalIso).lte('data', alIso),
-      sb.from('prenotazioni_prima_lezione')
-        .select('slot_id, data_lezione')
+      (singola
+        ? sb.from('prenotazioni_prima_lezione').select('slot_id, data_lezione').eq('tipo_prenotazione', LSG_TIPO)
+        : sb.from('prenotazioni_prima_lezione').select('slot_id, data_lezione'))
         .in('slot_id', ids).gte('data_lezione', dalIso).lte('data_lezione', alIso)
         .in('stato', STATI_OCCUPA_PRIMA)
     ]);
@@ -4225,7 +4263,7 @@
           const inizio = new Date(d); inizio.setHours(Number(hh), Number(mm), 0, 0);
           if (inizio <= adesso) continue;
         }
-        const cap = sl.capienza_max;
+        const cap = singola ? postiLsg : sl.capienza_max; // v3.124
         out.push({
           slot: sl, data: d, dataIso: dIso,
           liberi: (cap == null) ? null : cap - (occupati[`${sl.id}|${dIso}`] || 0)
@@ -4250,25 +4288,27 @@
     //   'prima' → prenotazioni_prima_lezione (nome dal join crm_leads) → sposta_prima_lezione
     //   'corso' → prenotazioni_corso (nome da profile_data)            → sposta_corso
     const tipoOrig = lezOriginale.slot.tipo_corso;
-    const kind = isPrimaTipo(tipoOrig) ? 'prima' : 'corso';
+    const singola = isLsg(prenotInfo); // v3.124 — Lezione Singola di Gruppo: si sposta come la Prima, tra le lezioni del Corso Bambini
+    const kind = (isPrimaTipo(tipoOrig) || singola) ? 'prima' : 'corso';
     const nomeAllievo = (kind === 'prima'
       ? `${prenotInfo.crm_leads?.nome || ''} ${prenotInfo.crm_leads?.cognome || ''}`
       : `${prenotInfo.profile_data?.nome || ''} ${prenotInfo.profile_data?.cognome || ''}`).trim() || 'allievo';
     currentPrenotForSposta = {
       prenotId, nome: nomeAllievo, kind,
       // v3.94 — servono a "Altra data" per richiedere gli orari di un altro giorno
-      tipoOrig, escludi: { slotId: lezOriginale.slot.id, dataIso: lezOriginale.dataIso }
+      tipoOrig, escludi: { slotId: lezOriginale.slot.id, dataIso: lezOriginale.dataIso },
+      singola // v3.124
     };
 
     document.getElementById('sposta-info').textContent =
-      `${nomeAllievo} · ${labelSlot(tipoOrig, lezOriginale.slot.fascia)} · oggi su ${GIORNI[lezOriginale.slot.giorno_settimana-1]} ${lezOriginale.data.getDate()} ${MESI_BR[lezOriginale.data.getMonth()]} ${lezOriginale.slot.ora_inizio.slice(0,5)}`;
+      `${nomeAllievo} · ${singola ? LSG_NOME + ' · ' : ''}${labelSlot(tipoOrig, lezOriginale.slot.fascia)} · oggi su ${GIORNI[lezOriginale.slot.giorno_settimana-1]} ${lezOriginale.data.getDate()} ${MESI_BR[lezOriginale.data.getMonth()]} ${lezOriginale.slot.ora_inizio.slice(0,5)}`;
 
     // Checkbox "tutto il gruppo": solo Prima Lezione, spuntata di default
     // (il caso reale e' quasi sempre il gruppo intero dello stesso checkout).
     const gruppoRow = document.getElementById('sposta-gruppo-row');
     const gruppoCb = document.getElementById('sposta-gruppo');
-    gruppoRow.style.display = (kind === 'prima') ? '' : 'none';
-    gruppoCb.checked = true;
+    gruppoRow.style.display = (kind === 'prima' && !singola) ? '' : 'none';
+    gruppoCb.checked = !singola; // v3.124 — la Lezione Singola di Gruppo si sposta da sola
 
     // v3.94 — "Altra data": solo Prima Lezione, vuota a ogni apertura, da domani in poi
     // (oggi e' gia' nel menu delle 3 settimane).
@@ -4303,7 +4343,7 @@
     const req = ++_spostaAltraReq; // v3.94: se nel frattempo si sceglie "Altra data", vince quella
     let disponibili;
     try {
-      disponibili = await slotPrimaDisponibili(tipoOrig, cur.escludi);
+      disponibili = await slotPrimaDisponibili(tipoOrig, cur.escludi, null, SPOSTA_GIORNI_FINESTRA, !!cur.singola);
     } catch (e) {
       if (req !== _spostaAltraReq || cur !== currentPrenotForSposta) return;
       // Meglio niente modale che un menu vuoto, che si legge come "nessun posto".
@@ -4378,8 +4418,8 @@
     let disponibili;
     try {
       disponibili = giorno
-        ? await slotPrimaDisponibili(cur.tipoOrig, cur.escludi, giorno, 1)
-        : await slotPrimaDisponibili(cur.tipoOrig, cur.escludi);
+        ? await slotPrimaDisponibili(cur.tipoOrig, cur.escludi, giorno, 1, !!cur.singola)
+        : await slotPrimaDisponibili(cur.tipoOrig, cur.escludi, null, SPOSTA_GIORNI_FINESTRA, !!cur.singola);
     } catch (e) {
       if (req !== _spostaAltraReq || cur !== currentPrenotForSposta) return;
       // Il modale resta aperto: la data e' gia' scelta, basta riprovare.
@@ -4392,7 +4432,7 @@
 
     if (!disponibili.length) {
       sel.innerHTML = giorno
-        ? `<option value="" disabled selected>Nessun orario di Prima Lezione il ${gTxt}</option>`
+        ? `<option value="" disabled selected>Nessun orario di ${cur.singola ? LSG_NOME : 'Prima Lezione'} il ${gTxt}</option>`
         : '<option value="" disabled selected>Nessun orario disponibile nelle prossime 3 settimane</option>';
       return;
     }
@@ -4420,7 +4460,7 @@
           p_prenotazione_id: currentPrenotForSposta.prenotId,
           p_nuovo_slot_id: nuovoSlotId,
           p_nuova_data: nuovaData,
-          p_tutto_il_gruppo: !!document.getElementById('sposta-gruppo').checked
+          p_tutto_il_gruppo: !currentPrenotForSposta.singola && !!document.getElementById('sposta-gruppo').checked // v3.124
         })
       : await sb.rpc('sposta_corso', {
           p_prenotazione_id: currentPrenotForSposta.prenotId,
