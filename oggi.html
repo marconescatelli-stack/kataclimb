@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<!-- KC-BUILD: oggi v2.74 · 2026-12-11 · PERCORSI INTERIORI SU OGGI (Marco 11 dic: "ho notifiche anche su oggi in rosso come i lead da sentire?", poi "vai"). Console segreteria, solo staff_creator: sotto CHIAMA una tessera rossa "LEGGI. N persone ti hanno raccontato di sé · Percorsi interiori" che compare solo quando ci sono candidature in stato nuova; al tocco apre portale.html#percorsi-interiori. Sola lettura da candidature_percorsi_lista(); nessuna scrittura, niente altro toccato. CUMULA v2.73 (sotto). -->
 <!-- KC-BUILD: oggi v2.73 · 2026-11-30 · NON C'ERA LEZIONE CON LA REGOLA SCRITTA (Marco 30 nov: lezione senza allievi = 5 €/ora solo se l'istruttore era in Accademia; se non c'era, lezione non svolta, 0 €). In Da sistemare → Presenze da confermare: NON C'ERA LEZIONE non è più mai "suggerito" (che l'istruttore ci fosse lo sa solo lui); senza prenotazioni nessun bottone è suggerito; riga d'aiuto e conferma dicono la regola. Solo testi e suggerimento, nessuna modifica al DB. CUMULA v2.72 (sotto). -->
 <!-- KC-BUILD: oggi v2.72 · 2026-11-30 · IL RIQUADRO DELLE PERSONE DI INTERESSE SI SPIEGA DA SOLO (Marco 30 nov: "facciamo che il portale spiega il colore, se no li riempio di messaggi e poi si dimenticano"). Nel riquadro arancione "Persone di interesse · sicurezza" due righe fisse dicono cos'è, cosa fare, chi lo vede e a chi scrivere per correggerlo. Sulla scheda della persona la riga arancione diventa "Attenzione · persona di interesse". Solo testi, nessuna modifica al DB. CUMULA v2.71 (sotto). -->
 <!-- KC-BUILD: oggi v2.71 · 2026-11-30 · PERSONE DI INTERESSE ONLINE (Marco 30 nov: "risolviamo i conflitti e chiudiamo le PR aperte"). Porta in pagina la parte della PR #155 del 19 nov, rimasta aperta per un conflitto sulla sola riga di versione: lista fissa "Persone di interesse · sicurezza" nel pannello del turno e in "Chi segui stasera?", riga "Attenzione" sulla card della persona (RPC persone_di_interesse, DB persone_di_interesse_2026_11_19). Nessuna riga di codice cambiata rispetto alla PR. CUMULA v2.70 (sotto). -->
@@ -111,6 +112,7 @@ a{color:inherit; text-decoration:none}
 #app{display:none}
 /* v2.33 Da saldare: testo nero su bianco, bordo col colore del portale, nessun allarme */
 #t-saldare[hidden]{display:none}
+#t-percorsi[hidden]{display:none}
 .saldare{background:#FFF;color:#111;border:2px solid #1B74E4;border-radius:var(--r);padding:16px;margin-bottom:7px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .saldare-t{font-size:18px;font-weight:800;line-height:1.3}
 .saldare-c{font-size:15px;margin-top:4px;line-height:1.4}
@@ -876,7 +878,7 @@ async function init(){
   if(pdata.staff_role) setTimeout(loadNonCiMie,0); // v2.32
   if(pdata.staff_role) setTimeout(loadDaCoprire,0); // v2.37 tessera Da coprire (stessa funzione della bacheca di Turni)
 
-  if(vista==='segreteria'){ renderSegreteria(); loadSegAdesso(); loadSegSala(); loadSegCode(); if(segPuoConti())loadSegPaga(); if(segPuoSistemare())loadSegSistema(); loadIstrValida(); loadRendiconto(); loadDiario(); loadAllievi(); if(['creator','admin'].includes(profilo.role))loadCompensi(); loadEventi(); loadTurniTutti(); loadFineCorso(); }
+  if(vista==='segreteria'){ renderSegreteria(); loadSegAdesso(); loadSegPercorsi(); loadSegSala(); loadSegCode(); if(segPuoConti())loadSegPaga(); if(segPuoSistemare())loadSegSistema(); loadIstrValida(); loadRendiconto(); loadDiario(); loadAllievi(); if(['creator','admin'].includes(profilo.role))loadCompensi(); loadEventi(); loadTurniTutti(); loadFineCorso(); }
   else if(vista==='istruttore'){ renderIstruttore(); loadIstrLezioni(); loadAllievi(); loadMonitor(); loadEventi(); loadFineCorso(); }
   else if(vista==='monitor'){ renderMonitor(); loadMonitor(); loadEventi(); }
   else { renderAllievo(); loadAdesso(); loadSentiero(); loadEventi(); mostraDichiarazione(); loadManovra(); loadDaSaldare(); loadPacchetti(); }
@@ -1345,6 +1347,7 @@ function renderSegreteria(){
   <a class="t t-adesso full" id="t-adesso" href="/portale.html?nav=segreteria">
     <div class="cosa"><b>UN ATTIMO…</b><span>Sto guardando i contatti</span></div>
   </a>
+${segPuoPercorsi()?'<a class="t t-adesso full" id="t-percorsi" href="/portale.html#percorsi-interiori" hidden></a>':''}
 
   ${htmlImpegniOggi()}
 
@@ -1483,6 +1486,40 @@ async function loadSegAdesso(){
   }catch(e){
     el.innerHTML=`<div class="cosa"><b>APRI LA SEGRETERIA</b><span>Non riesco a leggere i contatti ora</span></div>`;
     console.error('[seg-adesso]',e);
+  }
+}
+
+/* ════ v2.74 PERCORSI INTERIORI — tessera rossa su Oggi, solo Marco (staff_creator) ════
+   Le candidature dal modulo percorsi-interiori.html ("Raccontami di te") arrivano a Marco per mail e
+   push e stanno in Portale → Segreteria → Percorsi interiori. Marco pero' atterra su Oggi: qui la
+   tessera compare SOLO se ce ne sono di nuove da leggere, rossa come CHIAMA, e apre quell'elenco.
+   Sola lettura: candidature_percorsi_lista() (la RPC rifiuta chi non e' creator). Nessuna scrittura. */
+function segPuoPercorsi(){ return pdata.staff_role==='staff_creator'; }
+async function loadSegPercorsi(){
+  const el=document.getElementById('t-percorsi');
+  if(!el||!segPuoPercorsi())return;
+  try{
+    const{data,error}=await sb.rpc('candidature_percorsi_lista');
+    if(error)throw error;
+    const n=(data||[]).filter(x=>x.stato==='nuova').length;
+    if(n>0){
+      el.classList.add('pulsa');
+      el.innerHTML=`
+        <div class="ora">${n}</div>
+        <div class="cosa">
+          <b>LEGGI.</b>
+          <span>${n===1?'1 persona ti ha raccontato di sé':n+' persone ti hanno raccontato di sé'} · Percorsi interiori</span>
+        </div>
+        <div class="bell">🌀 CHIAMATA</div>`;
+      el.hidden=false;
+    }else{
+      el.hidden=true;
+    }
+  }catch(e){
+    el.classList.remove('pulsa');
+    el.innerHTML=`<div class="cosa"><b>PERCORSI INTERIORI</b><span>Non riesco a leggere le richieste ora: tocca qui per aprirle nel portale</span></div>`;
+    el.hidden=false;
+    console.error('[seg-percorsi]',e);
   }
 }
 
