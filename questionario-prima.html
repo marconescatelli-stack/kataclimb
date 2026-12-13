@@ -2,6 +2,9 @@
 <html lang="it">
 <head>
 <!-- KC-BUILD: questionario-prima v1.0 · 2026-07-22 -->
+<!-- KC-BUILD: questionario-prima v1.1 · 2026-12-12 · VERSIONE PER IL GENITORE (Master v5.10 §4, sql/questionario/01, notifiche v3.14):
+     se get_questionario_prima_context dice minore, si mostra #form-gen (domande g1–g5, versione "genitore", proposta del
+     Corso Genitori KataClimb, niente Open). La versione adulti (#form, d1–d7, proposta Open) resta identica alla v1.0. -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>La tua esperienza — KataClimb</title>
@@ -37,6 +40,7 @@
   .stato h2 { margin-bottom:14px; }
   .nascosto { display:none; }
   .errore-msg { color:#b3261e; text-align:center; margin-top:14px; min-height:1.4em; }
+  .sezione-tit { font-size:1.25rem; font-weight:700; margin:6px 0 10px; }
   .logo { font-weight:800; letter-spacing:.02em; margin-bottom:26px; font-size:.95rem; color:var(--grigio); }
 </style>
 </head>
@@ -54,6 +58,11 @@
   <div id="giafatto" class="stato nascosto">
     <h2>Le tue parole sono già con noi 🧗</h2>
     <p>Hai già ripercorso la tua esperienza — e ti ringraziamo per averlo fatto. Ci vediamo in Accademia.</p>
+  </div>
+
+  <div id="giafatto-gen" class="stato nascosto">
+    <h2>Le tue parole sono già con noi 🧗</h2>
+    <p>Ci hai già raccontato la Prima Lezione di <span class="n-nome"></span> — e ti ringraziamo. Ci vediamo in Accademia.</p>
   </div>
 
   <div id="form" class="nascosto">
@@ -135,6 +144,65 @@
     <div class="errore-msg" id="err"></div>
   </div>
 
+  <!-- v1.1 — versione per il genitore (minore). [nome] = nome del bambino o ragazzo. -->
+  <div id="form-gen" class="nascosto">
+    <h1 id="saluto-gen">Ciao,</h1>
+    <div class="intro">
+      <p>ieri <span class="n-nome"></span> ha vissuto la sua <span class="n-prima"></span>. Ci interessa come
+      l'ha vissuta, con le sue parole e con le tue.</p>
+    </div>
+
+    <div class="blocco">
+      <div class="domanda">1. Com'era <span class="n-nome"></span> prima di entrare in Accademia? Cosa ti ha detto, come stava?</div>
+      <textarea id="g1"></textarea>
+    </div>
+
+    <div class="blocco">
+      <div class="domanda">2. Cosa ti ha raccontato dopo la lezione? Scrivilo con le sue parole.</div>
+      <textarea id="g2"></textarea>
+    </div>
+
+    <div class="blocco">
+      <div class="domanda">3. Hai colto qualcosa di diverso in <span class="n-nome"></span>, uscendo o a casa?</div>
+      <textarea id="g3"></textarea>
+    </div>
+
+    <div class="blocco">
+      <div class="domanda">4. Cosa vorresti per <span class="n-nome"></span> da un percorso così?</div>
+      <textarea id="g4"></textarea>
+    </div>
+
+    <div class="blocco">
+      <div class="sezione-tit">E tu?</div>
+      <p style="margin-bottom:16px">Lo sai che c'è il Corso Genitori KataClimb? Mentre <span class="n-nome"></span> fa
+      lezione con il suo gruppo, nella stessa ora arrampichi anche tu, con il tuo istruttore. Si comincia dalla
+      Prima Lezione Genitori (20 €), <span class="n-giorni"></span>.</p>
+      <div class="domanda">5. Hai domande? Dubbi? Vorresti fare a turni con l'altro genitore? Scrivilo qui.</div>
+      <textarea id="g5"></textarea>
+    </div>
+
+    <div class="gradino">
+      <div class="domanda">Vuoi che la segreteria ti scriva per il <span class="n-corso"></span> di
+      <span class="n-nome"></span> e per il Corso Genitori KataClimb?</div>
+      <div class="scelta">
+        <label><input type="radio" name="proposta-gen" value="si"><span>Sì, scrivetemi</span></label>
+        <label><input type="radio" name="proposta-gen" value="no"><span>Non ora</span></label>
+      </div>
+    </div>
+
+    <div class="gradino">
+      <div class="domanda">Le tue parole aiutano altri genitori a capire cos'è questa esperienza.
+      Possiamo pubblicarne un estratto, senza nomi?</div>
+      <div class="scelta">
+        <label><input type="radio" name="consenso-gen" value="si"><span>Sì</span></label>
+        <label><input type="radio" name="consenso-gen" value="no"><span>Preferisco di no</span></label>
+      </div>
+    </div>
+
+    <button id="invia-gen">Consegna le tue parole</button>
+    <div class="errore-msg" id="err-gen"></div>
+  </div>
+
   <div id="grazie" class="stato nascosto">
     <h2 id="grazie-titolo">Grazie 🧗</h2>
     <p id="grazie-testo">Le tue parole sono con noi. Ci vediamo in Accademia.</p>
@@ -147,7 +215,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 const P = new URLSearchParams(location.search).get('p') || '';
 
 function mostra(id) {
-  ['caricamento','nonvalida','giafatto','form','grazie'].forEach(function(x){
+  ['caricamento','nonvalida','giafatto','giafatto-gen','form','form-gen','grazie'].forEach(function(x){
     document.getElementById(x).classList.toggle('nascosto', x !== id);
   });
 }
@@ -168,6 +236,7 @@ async function init() {
   try {
     const ctx = await rpc('get_questionario_prima_context', { p_prenotazione_id: P });
     if (!ctx || !ctx.valida) { mostra('nonvalida'); return; }
+    if (ctx.minore === true) { initGenitore(ctx); return; } // v1.1
     if (ctx.gia_compilato) { mostra('giafatto'); return; }
     document.getElementById('saluto').textContent = 'Ciao ' + (ctx.nome || '') + ',';
     mostra('form');
@@ -203,6 +272,67 @@ document.getElementById('invia').addEventListener('click', async function() {
       window.scrollTo(0, 0);
     } else if (out && out.errore === 'gia_compilato') {
       mostra('giafatto');
+    } else {
+      throw new Error((out && out.errore) || 'errore');
+    }
+  } catch (e) {
+    err.textContent = 'Qualcosa non ha funzionato. Riprova tra un attimo.';
+    btn.disabled = false; btn.textContent = 'Consegna le tue parole';
+  }
+});
+
+/* ═══ v1.1 — VERSIONE PER IL GENITORE ═══ */
+const FASCE_GEN = {
+  bambino: { prima: 'Prima Lezione Bambini (6–11)', corso: 'Corso Bambini (6–11)',
+             giorni: 'il mercoledì 17–18 o il giovedì 17–18' },
+  ragazzo: { prima: 'Prima Lezione Ragazzi (12–17)', corso: 'Corso Ragazzi (12–17)',
+             giorni: 'il giovedì 18–19' }
+};
+function riempi(cls, testo) {
+  document.querySelectorAll('.' + cls).forEach(function(el){ el.textContent = testo; });
+}
+function initGenitore(ctx) {
+  const f = FASCE_GEN[ctx.fascia] || FASCE_GEN.bambino;
+  riempi('n-nome', ctx.nome || '');
+  riempi('n-prima', f.prima);
+  riempi('n-corso', f.corso);
+  riempi('n-giorni', f.giorni);
+  if (ctx.gia_compilato) { mostra('giafatto-gen'); return; }
+  const g = (ctx.nome_genitore || '').trim();
+  document.getElementById('saluto-gen').textContent = g ? 'Ciao ' + g + ',' : 'Ciao,';
+  mostra('form-gen');
+}
+
+document.getElementById('invia-gen').addEventListener('click', async function() {
+  const btn = this, err = document.getElementById('err-gen');
+  err.textContent = '';
+  const risposte = {};
+  for (let i = 1; i <= 5; i++) {
+    risposte['g' + i] = document.getElementById('g' + i).value.trim();
+  }
+  const qualcosa = Object.values(risposte).some(function(v){ return v.length > 0; });
+  if (!qualcosa) { err.textContent = 'Scrivi almeno una risposta: anche due parole vere valgono.'; return; }
+  risposte.versione = 'genitore';
+  const prop = document.querySelector('input[name="proposta-gen"]:checked');
+  const cons = document.querySelector('input[name="consenso-gen"]:checked');
+
+  btn.disabled = true; btn.textContent = 'Un attimo…';
+  try {
+    const out = await rpc('salva_questionario_prima', {
+      p_prenotazione_id: P,
+      p_risposte: risposte,
+      p_vuole_proposta: prop ? prop.value === 'si' : null,
+      p_consenso: cons ? cons.value === 'si' : false
+    });
+    if (out && out.ok) {
+      if (out.segreteria_avvisata) {
+        document.getElementById('grazie-testo').textContent =
+          'Le tue parole sono con noi. La segreteria ti scrive su WhatsApp.';
+      }
+      mostra('grazie');
+      window.scrollTo(0, 0);
+    } else if (out && out.errore === 'gia_compilato') {
+      mostra('giafatto-gen');
     } else {
       throw new Error((out && out.errore) || 'errore');
     }
