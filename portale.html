@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.194 · 2026-12-12 · QUESTIONARIO DEL GENITORE (consegna Questionario genitore v1, sql/questionario/01, questionario-prima v1.1): blocco "📝 Questionario" del fascicolo, se risposte.versione = 'genitore' si leggono le 5 domande al genitore (g1–g5) al posto delle 7 dell'adulto, "Le parole del genitore", e al posto della proposta Open "Vuole che la segreteria gli scriva (corso del figlio e Corso Genitori KataClimb)". Estratto proposto da g2/g4. Il diario del percorso mostra solo le parole della persona stessa: le risposte del genitore non ci entrano. Questionari degli adulti identici. -->
 <!-- KC-BUILD: portale v3.193 · 2026-12-04 · PERCORSI INTERIORI (consegna Percorsi interiori v1 parte B, SQL Percorsi_interiori_candidature_2026-12-03, worker notifiche v3.9). Segreteria → "🌀 Percorsi interiori", SOLO staff_creator (pcPuo = profile.staff_role, stesso criterio di _is_creator() nel DB): tessera in "Da fare oggi" con le nuove da leggere, interruttore e sezione seg-percorsi-wrap. Elenco da candidature_percorsi_lista() (nuove in alto): nome, stato, data, Peso X/10 · Disponibilità Y/10, telefono con Chiama e WhatsApp, email, nota; al tocco del nome tutte le risposte (etichette PC_DOMANDE) e i bottoni Chiamata · Non ora · Iscritta · Archivia con nota facoltativa (kcGuida → candidatura_percorsi_aggiorna). Archiviate nascoste, con la spunta "Mostra anche le archiviate". Ancora #percorsi-interiori (link della mail a Marco): letta in init dalla fotografia KC_HASH0 (KC_APRI), salta il reindirizzamento del creator a oggi.html e apre la sezione; vale anche ?nav=segreteria&tab=percorsi. Etichette delle risposte neutre (Marco 4 dic): «Perché adesso», «Quanto vuole mettersi in gioco», «Cosa può lasciare andare», «Quando chiamare». Nient'altro. -->
 <!-- KC-BUILD: portale v3.192 · 2026-12-03 · SALVADANAIO REGALO (consegna Salvadanaio regalo v1 parte C, DB Salvadanaio_passo1, stripe-worker v3.106). Parola sempre "salvadanaio", mai "crediti" (i crediti sono i soldi che l'allievo deve). (1) PROFILO → "Il mio salvadanaio" (salvadanaio_mio): una card per sé e una per ogni figlio, tutto da salvadanaio_mio() (i figli hanno mio=false; nessuna lettura di profiles); saldo grande, ultime righe ("Anna Rossi ti ha regalato 30 €" col messaggio, "Prima Lezione Adulti −25 €"), codice di spesa con "Copia", interruttore "Attiva il mio link per ricevere regali" (salvadanaio_link_attiva, che crea il salvadanaio se manca) e, a link acceso, "Copia link" e "Condividi su WhatsApp" con il testo "Se vuoi farmi un regalo, qui puoi mettere qualcosa nel mio salvadanaio dell'Accademia: <link>" (per il figlio: "…nel salvadanaio di <nome>…"). Senza salvadanaio la card è corta: una riga e l'interruttore. (2) SEGRETERIA → SCHEDA PERSONA: riquadro "🐷 Salvadanaio" (salvadanaio_persona_staff, chi è staff) con saldo e righe; "Scala dal salvadanaio" (importo + "per cosa", conferma kcGuida) e "Annulla" sulle scalate fatte in segreteria (motivo obbligatorio) solo per la segreteria piena (crPuo, come i crediti); i testi d'errore arrivano già in italiano dal DB. (3) SEGRETERIA → "🐷 Salvadanai" (salvadanai_lista): tessera in "Da fare oggi" col numero di salvadanai con soldi dentro, interruttore e elenco in SOLA LETTURA con ricerca per nome o email (alPuo, come i buoni regalo). Il pagamento online col salvadanaio dal login sta in agenda.html v3.123 (seconda rata): il portale non apre pagamenti Stripe da solo. CUMULA v3.191. -->
 <!-- KC-BUILD: portale v3.191 · 2026-11-30 · BUONI REGALO PER TUTTE LE PRIME LEZIONI IN SEGRETERIA (decisioni Marco 30 nov, stripe-worker v3.105, DB Buono_regalo_tutte_le_prime): nell'elenco "🎁 Buoni regalo" ogni buono mostra in testa il nome completo della lezione (Prima Lezione Adulti / Giovani (18–24) / Ragazzi (12–17) / Bambini (6–11), dal campo prodotto che buoni_regalo_lista() restituisce già; senza prodotto = Adulti, come il DB) e sopra l'elenco un filtro per lezione accanto alla ricerca; la ricerca trova anche il nome della lezione. Titolo "Buoni regalo · Prime Lezioni". Sempre SOLO LETTURA, nessuna modifica al DB. CUMULA v3.190. -->
@@ -6123,6 +6124,16 @@ const QUEST_DOMANDE=[
   ['d6','Cosa ha scoperto di sé'],
   ['d7','La trasformazione possibile']
 ];
+// v3.194 — versione per il genitore (questionario-prima v1.1): chiavi g1–g5 e risposte.versione = 'genitore'.
+const QUEST_DOMANDE_GEN=[
+  ['g1','Prima di entrare in Accademia'],
+  ['g2','Cosa ha raccontato dopo la lezione'],
+  ['g3','Qualcosa di diverso, uscendo o a casa'],
+  ['g4','Cosa vorrebbe da un percorso così'],
+  ['g5','Domande, dubbi, turni con l\'altro genitore']
+];
+function questGenitore(q){return !!(q&&q.risposte&&q.risposte.versione==='genitore')}
+function questDomande(q){return questGenitore(q)?QUEST_DOMANDE_GEN:QUEST_DOMANDE}
 // tappa è pronta per open/advance/intro/evo: oggi il DB produce solo prima_lezione.
 const QUEST_TAPPA_LBL={prima_lezione:'Prima Lezione'};
 function questTappaLbl(t){return QUEST_TAPPA_LBL[t]||'Prima Lezione'}
@@ -6135,7 +6146,7 @@ function questDataOra(iso){
   }catch(e){return''}
 }
 function questRisposta(q,k){return(((q&&q.risposte&&q.risposte[k])||'')+'').trim()}
-function questHaParole(q){return QUEST_DOMANDE.some(function(d){return questRisposta(q,d[0]).length>0})}
+function questHaParole(q){return questDomande(q).some(function(d){return questRisposta(q,d[0]).length>0})}
 
 let _questCache={};              // persona_id -> righe (evita di ri-chiamare la RPC a ogni renderLeadDetail)
 const _questMounts=new Map();    // elemento contenitore -> {personaId, opts}
@@ -6556,13 +6567,14 @@ function questFascicoloHtml(righe,opts){
     const consegnato=q.compilato_at?' · consegnato il '+questDataLunga(q.compilato_at):'';
     const vp=q.vuole_proposta===true?'Sì':(q.vuole_proposta===false?'No':'non indicato');
     const cons=q.consenso_pubblicazione===true?'Sì':(q.consenso_pubblicazione===false?'No':'non indicato');
-    const dom=QUEST_DOMANDE.map(function(d,i){
+    const gen=questGenitore(q); // v3.194
+    const dom=questDomande(q).map(function(d,i){
       const t=questRisposta(q,d[0]);
       if(!t)return'';
       return'<div class="quest-d"><div class="quest-lbl">'+(i+1)+'. '+d[1]+'</div>'
         +'<div class="quest-txt">"'+escapeHtml(t)+'"</div></div>';
     }).filter(Boolean).join('');
-    const parole=dom?'<details class="quest-parole"><summary>Le sue parole</summary><div style="margin-top:8px">'+dom+'</div></details>':'';
+    const parole=dom?'<details class="quest-parole"><summary>'+(gen?'Le parole del genitore':'Le sue parole')+'</summary><div style="margin-top:8px">'+dom+'</div></details>':'';
     // Curatela: solo creator e solo se la persona ha dato il consenso (senza consenso la RPC rifiuta comunque)
     let testim='';
     if(creator&&q.consenso_pubblicazione===true&&questIdOk(q.questionario_id)){
@@ -6571,7 +6583,7 @@ function questFascicoloHtml(righe,opts){
         ?'<span style="color:#15803D;font-weight:700">✅ approvata'+(q.approvata_at?' il '+questDataLunga(q.approvata_at):'')+'</span>'
           +(q.estratto?' <span style="color:var(--text2)">(estratto: "'+escapeHtml(q.estratto)+'")</span>':'')
         :'<span style="color:#B45309;font-weight:700">⏳ da approvare</span>';
-      const pre=q.estratto||questRisposta(q,'d6')||questRisposta(q,'d7')||'';
+      const pre=q.estratto||(gen?(questRisposta(q,'g2')||questRisposta(q,'g4')):(questRisposta(q,'d6')||questRisposta(q,'d7')))||'';
       const btns=approvata
         ?'<button class="btn quest-btn quest-btn-dark" onclick="approvaTestimonianza(\''+q.questionario_id+'\',true)">✓ Aggiorna estratto</button>'
           +'<button class="btn btn-g quest-btn" style="color:#B91C1C" onclick="approvaTestimonianza(\''+q.questionario_id+'\',false)">Revoca</button>'
@@ -6584,7 +6596,9 @@ function questFascicoloHtml(righe,opts){
     }
     return'<div class="ld-prenot-row quest-row">'
       +'<div style="font-weight:700;font-size:14px">'+escapeHtml(testa+consegnato)+'</div>'
-      +'<div class="quest-meta">Vuole la proposta per il percorso KataClimb Open: <strong style="color:var(--text)">'+vp+'</strong></div>'
+      +(gen
+        ?'<div class="quest-meta">Ha risposto il genitore. Vuole che la segreteria gli scriva (corso del figlio e Corso Genitori KataClimb): <strong style="color:var(--text)">'+vp+'</strong></div>'
+        :'<div class="quest-meta">Vuole la proposta per il percorso KataClimb Open: <strong style="color:var(--text)">'+vp+'</strong></div>')
       +'<div class="quest-meta">Consenso testimonianza: <strong style="color:var(--text)">'+cons+'</strong></div>'
       +parole
       +testim
@@ -6595,7 +6609,7 @@ function questFascicoloHtml(righe,opts){
 
 /* "Il tuo diario del percorso" — la persona guarda sé stessa: SOLO le sue parole. */
 function questDiarioHtml(righe){
-  const conParole=(righe||[]).filter(function(q){return q.questionario_id&&questHaParole(q)});
+  const conParole=(righe||[]).filter(function(q){return q.questionario_id&&!questGenitore(q)&&questHaParole(q)}); // v3.194: le parole del genitore non entrano nel diario
   if(!conParole.length)return'';
   const blocchi=conParole.map(function(q){
     const dom=QUEST_DOMANDE.map(function(d,i){
