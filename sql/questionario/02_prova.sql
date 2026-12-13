@@ -32,11 +32,12 @@ DECLARE
   v_r_adulto jsonb := '{"d1":"prova d1","d2":"prova d2","d7":"prova d7"}';
   v_r_gen    jsonb := '{"g1":"prova g1","g2":"prova g2","g3":"","g4":"prova g4","g5":"Possiamo fare a turni io e l''altro genitore?","versione":"genitore"}';
 BEGIN
-  -- un orario e un giorno passato senza prenotazioni né chiusure (i 5 casi stanno nella capienza)
+  -- un orario di Prima Lezione Genitori (capienza 6) e un giorno passato senza prenotazioni né chiusure: i 5 casi ci stanno
+  -- (la Prima Lezione Bambini (6–11) ha capienza 4: la prova non trovava posto)
   SELECT cas.id, d::date INTO v_slot, v_data
     FROM corsi_attivi_settimanali cas
     CROSS JOIN generate_series(CURRENT_DATE - 30, CURRENT_DATE - 1, interval '1 day') d
-   WHERE cas.tipo_corso = 'prima_lezione_bambini' AND cas.status = 'attivo'
+   WHERE cas.tipo_corso = 'prima_lezione_genitori' AND cas.status = 'attivo'
      AND COALESCE(cas.capienza_max, 6) >= 5
      AND NOT EXISTS (SELECT 1 FROM giorni_chiusi g WHERE g.data = d::date)
      AND NOT EXISTS (SELECT 1 FROM slot_chiusure sc WHERE sc.slot_id = cas.id AND sc.data = d::date)
