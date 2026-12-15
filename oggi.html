@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<!-- KC-BUILD: oggi v2.76 · 2026-12-15 · LEZIONE SINGOLA GENITORI (decisioni Marco 15 dic, stripe-worker v3.110, DB lezione_singola_genitori/01_lezione_singola_genitori_2026-12-15.sql): nella tessera delle lezioni di oggi l'istruttore vede una riga per ogni genitore in Lezione Singola Genitori nel suo Corso Genitori KataClimb, con nome e SCHEDA, come già per la Lezione Singola di Gruppo. Sole letture. CUMULA v2.75. -->
 <!-- KC-BUILD: oggi v2.75 · 2026-12-11 · LEZIONE SINGOLA DI GRUPPO (decisione Marco 11 dic, stripe-worker v3.108, DB lezione_singola_gruppo/01_lezione_singola_gruppo_2026-12-11.sql): nella tessera delle lezioni di oggi dell'istruttore, in AGGIUNTA alle righe di sempre, una riga per ogni bambino in Lezione Singola di Gruppo oggi nel Corso Bambini di cui l'istruttore fa parte (istruttore dello slot = la sua riga istruttori oppure un gruppo di istruttori_membri a cui appartiene, es. "Claudia e Mattia"): ora, "Corso Bambini", "Lezione Singola di Gruppo · Nome Cognome" e il bottone SCHEDA che apre la scheda del bambino con le Note di accompagnamento di sempre (apriScheda). Solo letture (istruttori_membri, corsi_attivi_settimanali, prenotazioni_prima_lezione con tipo_prenotazione, lead_data, persone); se la colonna non c'è ancora o una lettura fallisce non compare niente e il resto resta com'era. CUMULA v2.74. -->
 <!-- KC-BUILD: oggi v2.74 · 2026-12-11 · PERCORSI INTERIORI SU OGGI (Marco 11 dic: "ho notifiche anche su oggi in rosso come i lead da sentire?", poi "vai"). Console segreteria, solo staff_creator: sotto CHIAMA una tessera rossa "LEGGI. N persone ti hanno raccontato di sé · Percorsi interiori" che compare solo quando ci sono candidature in stato nuova; al tocco apre portale.html#percorsi-interiori. Sola lettura da candidature_percorsi_lista(); nessuna scrittura, niente altro toccato. CUMULA v2.73 (sotto). -->
 <!-- KC-BUILD: oggi v2.73 · 2026-11-30 · NON C'ERA LEZIONE CON LA REGOLA SCRITTA (Marco 30 nov: lezione senza allievi = 5 €/ora solo se l'istruttore era in Accademia; se non c'era, lezione non svolta, 0 €). In Da sistemare → Presenze da confermare: NON C'ERA LEZIONE non è più mai "suggerito" (che l'istruttore ci fosse lo sa solo lui); senza prenotazioni nessun bottone è suggerito; riga d'aiuto e conferma dicono la regola. Solo testi e suggerimento, nessuna modifica al DB. CUMULA v2.72 (sotto). -->
@@ -1216,13 +1217,13 @@ async function righeLezioniSingole(iid,gOggi,oggiIso,righe){
     const{data:mb}=await sb.from('istruttori_membri').select('istruttore_id').eq('user_id',uid);
     const istrIds=[...new Set([iid,...(mb||[]).map(x=>x.istruttore_id)].filter(Boolean))];
     if(!istrIds.length)return;
-    const{data:sl,error:es}=await sb.from('corsi_attivi_settimanali').select('id,ora_inizio,data_evento')
-      .eq('tipo_corso','bambini').eq('fascia','bambini').eq('status','attivo').eq('giorno_settimana',gOggi).in('istruttore_id',istrIds);
+    const{data:sl,error:es}=await sb.from('corsi_attivi_settimanali').select('id,ora_inizio,data_evento,tipo_corso,fascia')
+      .in('tipo_corso',['bambini','genitori']).eq('status','attivo').eq('giorno_settimana',gOggi).in('istruttore_id',istrIds);
     if(es)throw es;
-    const slots=(sl||[]).filter(s=>!s.data_evento||s.data_evento===oggiIso);
+    const slots=(sl||[]).filter(s=>(!s.data_evento||s.data_evento===oggiIso)&&(s.tipo_corso==='genitori'||s.fascia==='bambini')); // v2.76
     if(!slots.length)return;
     const{data:pp,error:ep}=await sb.from('prenotazioni_prima_lezione').select('slot_id,lead_id,stato')
-      .eq('tipo_prenotazione','lezione_singola_gruppo').eq('data_lezione',oggiIso).in('stato',['prenotato','fatto'])
+      .in('tipo_prenotazione',['lezione_singola_gruppo','lezione_singola_genitori']).eq('data_lezione',oggiIso).in('stato',['prenotato','fatto'])
       .in('slot_id',slots.map(s=>s.id));
     if(ep)throw ep;
     if(!pp||!pp.length)return;
@@ -1232,11 +1233,12 @@ async function righeLezioniSingole(iid,gOggi,oggiIso,righe){
     const{data:pe}=pids.length?await sb.from('persone').select('id,nome,cognome').in('id',pids):{data:[]};
     const nomi={}; (pe||[]).forEach(x=>{nomi[x.id]=((x.nome||'')+' '+(x.cognome||'')).trim();});
     const ora={}; slots.forEach(s=>{ora[s.id]=String(s.ora_inizio).slice(0,5);});
+    const gen=new Set(slots.filter(s=>s.tipo_corso==='genitori').map(s=>s.id)); // v2.76
     const html=pp.slice().sort((a,b)=>(ora[a.slot_id]||'').localeCompare(ora[b.slot_id]||'')).map(x=>{
       const pid=perL[x.lead_id]||'';
       return `<div class="riga lsg"><span class="h">${esc(ora[x.slot_id]||'')}</span>`+
-        `<span class="tag altro">Corso Bambini</span>`+
-        `<span>Lezione Singola di Gruppo · ${esc(nomi[pid]||'—')}</span>`+
+        `<span class="tag altro">${gen.has(x.slot_id)?'Corso Genitori':'Corso Bambini'}</span>`+
+        `<span>${gen.has(x.slot_id)?'Lezione Singola Genitori':'Lezione Singola di Gruppo'} · ${esc(nomi[pid]||'—')}</span>`+
         (pid?`<button class="btn br-btn" onclick="apriScheda('${esc(pid)}')">SCHEDA</button>`:'')+`</div>`;
     }).join('');
     if(righe.querySelector('.vuota'))righe.innerHTML='';
