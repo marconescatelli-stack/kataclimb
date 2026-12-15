@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.195 · 2026-12-15 · APRI E SISTEMA PER CHI NON È NEL PORTALE (caso Edoardo Angelè, Prima Lezione Bambini pagata in Accademia il 02/12; DB minore_referente_ruoli_staff_veri, agenda v3.126). Voce "Da sistemare nel portale" senza persona e senza lead: non si apre più l’agenda (dove la persona non c’è) ma alInserisciPrima: per un minore (pupi, bambini, ragazzi nel testo della voce) "Nuovo minore con referente" con nome e cognome già scritti, per un adulto Inserisci contatto. Creato il minore, alDopoMinore propone l’agenda sulla data della lezione (?data=&tipo=prima_lezione_bambini|ragazzi) dove la segreteria usa "+ Aggiungi chi c’era" e poi P/A; al ritorno la console chiede "L’hai sistemato?" come sempre. Menu fascia del modulo: "Bambini (fino a 11 anni)" al posto di "Bambini 6–11" (i più piccoli li inserisce la segreteria come eccezione, Master v4.0 §4.1). Nessuna RPC nuova, nessuna scrittura nuova. Nient’altro. -->
 <!-- KC-BUILD: portale v3.194 · 2026-12-12 · QUESTIONARIO DEL GENITORE (consegna Questionario genitore v1, sql/questionario/01, questionario-prima v1.1): blocco "📝 Questionario" del fascicolo, se risposte.versione = 'genitore' si leggono le 5 domande al genitore (g1–g5) al posto delle 7 dell'adulto, "Le parole del genitore", e al posto della proposta Open "Vuole che la segreteria gli scriva (corso del figlio e Corso Genitori KataClimb)". Estratto proposto da g2/g4. Il diario del percorso mostra solo le parole della persona stessa: le risposte del genitore non ci entrano. Questionari degli adulti identici. -->
 <!-- KC-BUILD: portale v3.193 · 2026-12-04 · PERCORSI INTERIORI (consegna Percorsi interiori v1 parte B, SQL Percorsi_interiori_candidature_2026-12-03, worker notifiche v3.9). Segreteria → "🌀 Percorsi interiori", SOLO staff_creator (pcPuo = profile.staff_role, stesso criterio di _is_creator() nel DB): tessera in "Da fare oggi" con le nuove da leggere, interruttore e sezione seg-percorsi-wrap. Elenco da candidature_percorsi_lista() (nuove in alto): nome, stato, data, Peso X/10 · Disponibilità Y/10, telefono con Chiama e WhatsApp, email, nota; al tocco del nome tutte le risposte (etichette PC_DOMANDE) e i bottoni Chiamata · Non ora · Iscritta · Archivia con nota facoltativa (kcGuida → candidatura_percorsi_aggiorna). Archiviate nascoste, con la spunta "Mostra anche le archiviate". Ancora #percorsi-interiori (link della mail a Marco): letta in init dalla fotografia KC_HASH0 (KC_APRI), salta il reindirizzamento del creator a oggi.html e apre la sezione; vale anche ?nav=segreteria&tab=percorsi. Etichette delle risposte neutre (Marco 4 dic): «Perché adesso», «Quanto vuole mettersi in gioco», «Cosa può lasciare andare», «Quando chiamare». Nient'altro. -->
 <!-- KC-BUILD: portale v3.192 · 2026-12-03 · SALVADANAIO REGALO (consegna Salvadanaio regalo v1 parte C, DB Salvadanaio_passo1, stripe-worker v3.106). Parola sempre "salvadanaio", mai "crediti" (i crediti sono i soldi che l'allievo deve). (1) PROFILO → "Il mio salvadanaio" (salvadanaio_mio): una card per sé e una per ogni figlio, tutto da salvadanaio_mio() (i figli hanno mio=false; nessuna lettura di profiles); saldo grande, ultime righe ("Anna Rossi ti ha regalato 30 €" col messaggio, "Prima Lezione Adulti −25 €"), codice di spesa con "Copia", interruttore "Attiva il mio link per ricevere regali" (salvadanaio_link_attiva, che crea il salvadanaio se manca) e, a link acceso, "Copia link" e "Condividi su WhatsApp" con il testo "Se vuoi farmi un regalo, qui puoi mettere qualcosa nel mio salvadanaio dell'Accademia: <link>" (per il figlio: "…nel salvadanaio di <nome>…"). Senza salvadanaio la card è corta: una riga e l'interruttore. (2) SEGRETERIA → SCHEDA PERSONA: riquadro "🐷 Salvadanaio" (salvadanaio_persona_staff, chi è staff) con saldo e righe; "Scala dal salvadanaio" (importo + "per cosa", conferma kcGuida) e "Annulla" sulle scalate fatte in segreteria (motivo obbligatorio) solo per la segreteria piena (crPuo, come i crediti); i testi d'errore arrivano già in italiano dal DB. (3) SEGRETERIA → "🐷 Salvadanai" (salvadanai_lista): tessera in "Da fare oggi" col numero di salvadanai con soldi dentro, interruttore e elenco in SOLA LETTURA con ricerca per nome o email (alPuo, come i buoni regalo). Il pagamento online col salvadanaio dal login sta in agenda.html v3.123 (seconda rata): il portale non apre pagamenti Stripe da solo. CUMULA v3.191. -->
@@ -2878,7 +2879,7 @@ fill="#1d4ed8" stroke="none">
       <input id="am-f-nome" class="inp" placeholder="Nome *">
       <input id="am-f-cognome" class="inp" placeholder="Cognome *">
       <input id="am-f-nascita" class="inp" type="date" title="Data di nascita">
-      <select id="am-f-fascia" class="inp"><option value="bambino">Bambini 6–11</option><option value="ragazzo">Ragazzi 12–17</option></select>
+      <select id="am-f-fascia" class="inp"><option value="bambino">Bambini (fino a 11 anni)</option><option value="ragazzo">Ragazzi 12–17</option></select>
     </div>
 
     <div style="font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);margin-bottom:6px">Genitore referente</div>
@@ -5117,6 +5118,7 @@ let addLeadState={pendingData:null,existingLead:null,conflictField:null};
 
 // v3.112 — Minore + referente in UN atto (RPC atomica, nessun INSERT diretto)
 function openAddMinoreModal(){
+  alMinDopo=null; // v3.195 ogni apertura riparte pulita; APRI E SISTEMA la reimposta subito dopo
   ['am-f-nome','am-f-cognome','am-f-nascita','am-g-nome','am-g-cognome','am-g-email','am-g-telefono','am-note'].forEach(id=>{
     const el=document.getElementById(id);if(el)el.value='';
   });
@@ -5151,6 +5153,7 @@ async function submitAddMinore(){
     await loadCrmLeads();
     renderCrmLeads();
     if(crmLeadsData.find(l=>l.id===data.figlio_lead_id))showLeadDetail(data.figlio_lead_id);
+    if(typeof alDopoMinore==='function')alDopoMinore(v('am-f-fascia')); // v3.195 si riprende la voce dell'Allineamento
   }catch(err){
     msg.innerHTML='<div class="ib warn">Errore: '+(err.message||err)+'</div>';
   }finally{
@@ -13700,6 +13703,7 @@ function alApriESistema(id){
   const r=alTrova(id);if(!r)return;
   const nome=r.persona_nome||'',lead=alLeadDiVoce(r),data=alDataDiVoce(r);
   const testoV=(r.proposta||'')+' '+(r.nel_foglio||'')+' '+(r.nel_portale||'');
+  if(!r.persona_id&&!lead)return alInserisciPrima(r,data,testoV); // v3.195 la persona non c'e': l'agenda non serve finche' non e' inserita
   const fascicolo=!!lead&&(/prima lezione/i.test(testoV)||!data);
   kcGuida({
     titolo:`Apri e sistema · ${nome}`,
@@ -13721,6 +13725,58 @@ function alApriESistema(id){
       }
     }
   });
+}
+/* v3.195 — voce "Da sistemare nel portale" di una persona che nel portale non c'e' (caso Edoardo Angelè, 15 dic 2026:
+   Prima Lezione Bambini pagata in Accademia). Prima si inserisce la persona: un minore con "Minore + referente",
+   un adulto con Inserisci contatto. Per il minore, appena creato, si propone l'agenda sulla data della lezione. */
+var alMinDopo=null; // {id,data,nome,prima}: voce da riprendere dopo "Crea minore"
+function alVoceDiMinore(t){return /pupi|bambin|ragazz|minor|expert/i.test(t||'')}
+function alInserisciPrima(r,data,testoV){
+  const nome=r.persona_nome||'',minore=alVoceDiMinore(testoV),prima=/(prima|\bI)\s+lezione/i.test(testoV);
+  const p=String(nome).trim().split(/\s+/);
+  kcGuida({
+    titolo:`${nome||'Questa persona'} non è ancora nel portale`,
+    corpo:r.proposta?`<p class="al-prop" style="margin-top:0">${escHtml(r.proposta)}</p>`:'',
+    succede:minore
+      ?['Si apre <b>Nuovo minore con referente</b> con nome e cognome già scritti',
+        'Aggiungi la data di nascita e il genitore: nome, cognome e almeno il telefono',
+        prima&&data?`Appena l’hai creato, ti porto sull’agenda del <b>${alGM(data)}</b> per segnare la lezione`:'Appena l’hai creato si apre il suo fascicolo']
+      :['Si apre <b>Inserisci contatto</b> con nome e cognome già scritti','Appena l’hai salvata si apre il suo fascicolo'],
+    ok:minore?'Apri Nuovo minore':'Apri Inserisci contatto',annulla:'No, torna indietro',
+    poi:()=>{
+      if(minore){
+        openAddMinoreModal();
+        alMinDopo={id:r.id,data:data,nome:nome,prima:prima};
+        if(p[0]){document.getElementById('am-f-nome').value=p[0];document.getElementById('am-f-cognome').value=p.slice(1).join(' ');}
+      }else{
+        openAddLeadModal();
+        if(p[0]){document.getElementById('add-lead-nome').value=p[0];document.getElementById('add-lead-cognome').value=p.slice(1).join(' ');}
+      }
+    }
+  });
+}
+/* chiamata da submitAddMinore: il minore e' nel portale, si riprende la voce */
+function alDopoMinore(fascia){
+  if(!alMinDopo)return false;
+  const v=alMinDopo;alMinDopo=null;
+  if(!v.prima||!v.data)return false;
+  const ragazzo=fascia==='ragazzo';
+  const lezione=ragazzo?'Prima Lezione Ragazzi (12–17)':'Prima Lezione Bambini (6–11)';
+  kcGuida({
+    titolo:`${v.nome||'Il minore'} è nel portale. Ora segni la lezione del ${alGM(v.data)}?`,
+    succede:[`Si apre l’agenda sulla settimana del <b>${alGM(v.data)}</b> in una nuova scheda`,
+      `Sulla <b>${lezione}</b> di quel giorno tocca <b>+ Aggiungi chi c’era</b>, scegli ${escHtml(v.nome||'il suo nome')} e conferma`,
+      'Accanto al suo nome tocca <b>P</b> se è venuto, <b>A</b> se non è venuto',
+      'Quando torni nell’Allineamento, ti chiedo se l’hai sistemato'],
+    ok:"Apri l'agenda",annulla:'Non ora',
+    azione:()=>{ // sincrona: la nuova scheda si apre dentro il clic
+      try{sessionStorage.setItem('kc_al_apri',v.id)}catch(_){}
+      window.open('/agenda.html?data='+v.data+'&tipo='+(ragazzo?'prima_lezione_ragazzi':'prima_lezione_bambini'),'_blank');
+      return null;
+    },
+    poi:()=>{}
+  });
+  return true;
 }
 /* al ritorno nella console: "L'hai sistemato?" */
 function alChiediSeSistemato(){
