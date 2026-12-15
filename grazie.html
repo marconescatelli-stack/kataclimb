@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- KC-BUILD: grazie v14 · 2026-12-15 · LEZIONE SINGOLA GENITORI (decisioni Marco 15 dic, stripe-worker v3.110): con tipo=lezione_singola_genitori testo, importo vero e tre passi propri; con l'iscrizione la scadenza vera da &valida=, alla prima lezione senza iscrizione quanto si paga la volta dopo da &prossima=. Mai "Prima Lezione". Niente Pixel, Purchase e banner (pagina riservata). CUMULA v13.1. -->
 <!-- KC-BUILD: grazie v13.1 · 2026-12-11 · SCARPETTE, LA REGOLA DELLE 4 LEZIONI (Marco 11 dic): nel passo "Il giorno della lezione" della Lezione Singola di Gruppo, al posto di "scarpette e materiale li mettiamo noi": "Abiti comodi e calzini. Imbrago e materiale li mettiamo noi; le scarpette le fornisce l'Accademia per le prime 4 lezioni, poi servono le proprie: chiedete all'istruttore quali prendere." La Lezione Privata Bambini non usava quella frase (passi standard) e la festa resta com'è. CUMULA v13. -->
 <!-- KC-BUILD: grazie v13 · 2026-12-11 · LEZIONE SINGOLA DI GRUPPO (decisione Marco 11 dic, stripe-worker v3.108): con tipo=lezione_singola_gruppo la pagina dice "La Lezione Singola di Gruppo è prenotata: una lezione insieme al gruppo del Corso Bambini", l'importo vero dalla success_url (20 €, oppure 60 € con l'iscrizione annuale: allora anche la scadenza vera da &valida=) e tre passi propri (email di conferma, spostare o annullare fino al giorno prima scrivendo a Marco su WhatsApp, il giorno della lezione con Claudia e Mattia). Mai "Prima Lezione". Con questo tipo niente Meta Pixel, niente Purchase e niente banner cookie (la pagina di partenza è riservata e manda consent 'no'); l'etichetta "Lezione Singola di Gruppo" resta nella mappa per coerenza. CUMULA v12.2. -->
 <!-- KC-BUILD: grazie v12.2 · 2026-11-18 · nuovo tipo saldo_open_mono = "Corso Open KataClimb · 1 volta a settimana" (215 € tutto insieme, stripe-worker v3.100). Solo l'etichetta. CUMULA v12.1. -->
@@ -364,6 +365,26 @@ h1 .accent{color:var(--sky)}
       '</ol>';
     return;
   }
+  // v14 · Lezione Singola Genitori (stripe-worker v3.110): NON è una Prima Lezione
+  if (tipo === 'lezione_singola_genitori') {
+    var impG = parseFloat(qs.get('importo') || ''), prosG = parseFloat(qs.get('prossima') || '');
+    var vg = /^(\d{4})-(\d{2})-(\d{2})$/.exec(qs.get('valida') || '');
+    var MESI_G = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+    var finoG = vg ? (parseInt(vg[3], 10) + ' ' + MESI_G[parseInt(vg[2], 10) - 1] + ' ' + vg[1]) : '';
+    document.title = 'Lezione Singola Genitori prenotata · Accademia RCC';
+    var glead = document.getElementById('g-lead');
+    if (glead) glead.innerHTML = 'Il pagamento' + (impG > 0 ? ' di <strong>' + impG + ' €</strong>' : '') + ' è andato a buon fine. La <strong>Lezione Singola Genitori</strong> è prenotata: una lezione insieme al gruppo del Corso Genitori.'
+      + (finoG ? ' L\'iscrizione annuale all\'Accademia vale fino al ' + finoG + ', assicurazione compresa.' : '')
+      + (prosG > 0 ? ' La prossima volta pagherai ' + prosG + ' €: la lezione più l\'iscrizione annuale all\'Accademia.' : '');
+    var gst = document.getElementById('g-steps');
+    if (gst) gst.innerHTML =
+      '<h2>Cosa succede ora</h2><ol>' +
+      '<li><div><div class="step-title">Email di conferma</div><div class="step-desc">Tra pochi minuti ricevi una email con giorno, orario e come arrivare al cancello.</div></div></li>' +
+      '<li><div><div class="step-title">Spostare o annullare</div><div class="step-desc">Fino al giorno prima, scrivendo a Marco su <a href="https://wa.me/393318743953">WhatsApp</a>; dopo, la lezione è persa.</div></div></li>' +
+      '<li><div><div class="step-title">Il giorno della lezione</div><div class="step-desc">Via Cassia 1634, La Storta (Roma), 10 minuti prima dell\'orario. Abiti comodi e calzini. Imbrago e materiale li mettiamo noi; le scarpette le fornisce l\'Accademia per le prime 4 lezioni, poi servono le proprie: chiedi all\'istruttore quali prendere.</div></div></li>' +
+      '</ol>';
+    return;
+  }
   if (tipo === 'prima_lezione_privata') {
     // v9 · importo oltre il prezzo della lezione = c'era anche l'iscrizione annuale (stripe-worker v3.95)
     var impP = parseFloat(qs.get('importo') || '');
@@ -472,6 +493,7 @@ h1 .accent{color:var(--sky)}
     prima_famiglia:         'Prima Lezione in Famiglia',
     prima_lezione_privata:  'Lezione Privata Bambini',
     lezione_singola_gruppo: 'Lezione Singola di Gruppo', // v13
+    lezione_singola_genitori: 'Lezione Singola Genitori', // v14
     festa_sabato:           'Festa ed Esperienza Arrampicata',
     festa_aggiunta:         'Festa ed Esperienza Arrampicata · bambini in più',
     pacchetto_intero:       'Pacchetto Open intero',
@@ -498,7 +520,7 @@ h1 .accent{color:var(--sky)}
       sessionId ? { eventID: sessionId } : {});
   }
   (function(){
-    if (kcTipo === 'lezione_singola_gruppo') return; // v13 — pagina riservata, consent 'no': niente Pixel e niente banner
+    if (kcTipo === 'lezione_singola_gruppo' || kcTipo === 'lezione_singola_genitori') return; // v13 — pagina riservata, consent 'no': niente Pixel e niente banner
     var consent = null;
     try { consent = localStorage.getItem('kc_consent'); } catch(e){}
     if (consent === 'granted') {

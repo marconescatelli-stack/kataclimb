@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<!-- KC-BUILD: lezione-singola-genitori v1 · 2026-12-15 · LEZIONE SINGOLA GENITORI (decisioni Marco 15 dic 2026, stripe-worker v3.110, DB lezione_singola_genitori/01_lezione_singola_genitori_2026-12-15.sql): pagina RISERVATA (noindex, fuori sitemap, nessun link dal sito; il link si manda a mano su WhatsApp, anche con ?d=AAAA-MM-GG), niente Meta Pixel e niente banner cookie, consent 'no' al Worker. Copia di lezione-singola-gruppo.html v1.1 (che resta com'è) per il genitore che ha già fatto la Prima Lezione Genitori: una lezione alla volta nel Corso Genitori KataClimb, 20 €. NON è una Prima Lezione. Slot = corsi_attivi_settimanali tipo_corso 'genitori', status 'attivo'; riga orari e istruttore letti dagli slot. Calendario da domani, 21 giorni: LIBERO / PIENO / CHIUSO, posti e capienza da conteggi_lezione_singola_genitori (abbonati + Prime Lezioni Genitori della stessa ora + Lezioni Singole Genitori); il Worker ricontrolla sempre. Totale da POST /singola-genitori-preventivo: la prima è 20 € senza iscrizione, dalla seconda chi non è iscritto paga anche i 40 €; il riquadro dice cosa si paga oggi e cosa la prossima volta. -->
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Lezione Singola Genitori · Accademia RCC · KataClimb</title>
+<meta name="description" content="Lezione Singola Genitori all'Accademia RCC, La Storta Roma: una lezione con il gruppo del Corso Genitori.">
+<link rel="icon" href="/favicon-192x192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF; --bg2:#F4F4F5; --bg3:#0A0A0A;
+  --ink:#0A0A0A; --ink2:#404040; --ink3:#737373;
+  --ink-on-dark:#FFFFFF; --ink-on-dark2:#D4D4D4;
+  --border:#E5E5E5; --border2:#D4D4D4;
+  --sky:#0EA5E9; --sky-dark:#0284C7;
+  --yellow:#FACC15; --red:#EF4444;
+  --r:8px; --r-pill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.55}
+@keyframes spin{to{transform:rotate(360deg)}}
+.header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--border);gap:12px}
+.header .logo{height:32px;width:auto;display:block}
+.header .logo-rcc{height:28px}
+.cancel-banner{display:none;margin:16px 16px 0;padding:12px 16px;background:#FEF3C7;border:1px solid #FCD34D;border-radius:var(--r);font-size:14px;color:#78350F}
+.cancel-banner.show{display:block}
+.hero{background:#0A0A0A;color:#fff;text-align:center;padding:36px 22px 40px}
+.hero h1{font-size:clamp(28px,7vw,42px);font-weight:900;line-height:1.1;letter-spacing:-.025em;margin:0 auto 14px;max-width:680px}
+.hero h1 em{font-style:normal;color:var(--yellow)}
+.hero p{color:var(--ink-on-dark2);font-size:17px;max-width:560px;margin:0 auto}
+.card-prezzo{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.10);max-width:520px;margin:-22px auto 0;text-align:center}
+.card-prezzo .riga{font-size:15px;color:var(--ink2)}
+.card-prezzo .prezzo{font-size:26px;font-weight:900;margin-top:4px}
+.section{max-width:720px;margin:0 auto;padding:32px 16px}
+.section h2{font-size:clamp(22px,5vw,28px);font-weight:900;letter-spacing:-.02em;margin-bottom:6px}
+.section .sub{color:var(--ink2);font-size:15px;margin-bottom:18px}
+.info-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.info-item{display:flex;gap:12px;font-size:15px;color:var(--ink2)}
+.info-item .ic{flex-shrink:0}
+.nota{background:#F0F9FF;border:1px solid #BAE6FD;border-radius:var(--r);padding:12px 14px;font-size:14px;color:#0C4A6E;margin-bottom:18px}
+#slot-loading{display:flex;align-items:center;gap:10px;color:var(--ink2);font-size:14px;padding:18px 0}
+#slot-loading .sp{width:18px;height:18px;border:2.5px solid var(--border2);border-top-color:var(--sky);border-radius:50%;animation:spin .8s linear infinite}
+#slot-err{display:none;color:var(--red);font-size:14px;padding:12px 0}
+.slot-list{display:flex;flex-direction:column;gap:10px}
+.slot-card{border:1.5px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;background:#fff}
+.slot-card.sel{border-color:var(--sky);box-shadow:0 0 0 3px rgba(14,165,233,.15)}
+.slot-card.off{background:#FAFAFA;border-color:var(--border2);cursor:default}
+.slot-card .data{font-weight:900;font-size:16px;text-transform:capitalize}
+.slot-card .riga2{margin-top:4px;font-size:14px;color:var(--ink2)}
+.slot-card .riga2 b{color:var(--ink)}
+.slot-badge{display:inline-block;margin-top:8px;font-size:13px;font-weight:900;padding:4px 10px;letter-spacing:.06em;border-radius:var(--r-pill)}
+.slot-badge.ok{background:var(--sky);color:#fff}
+.slot-badge.full{background:var(--red);color:#fff}
+.slot-badge.chiuso{background:#404040;color:#fff}
+.slot-nota{margin-top:8px;font-size:13px;line-height:1.45;color:var(--ink2)}
+.slot-nota a,.kc-avviso-wa a{color:inherit;font-weight:700;text-decoration:underline}
+.form-wrap{background:var(--bg2);border-radius:14px;padding:20px 16px;margin-top:26px;display:none}
+.form-wrap.show{display:block}
+.form-wrap h3{font-size:17px;font-weight:900;margin-bottom:2px}
+.form-wrap .riep{font-size:14px;color:var(--ink2);margin-bottom:16px}
+.form-wrap .riep b{color:var(--ink)}
+.fgroup{margin-bottom:14px}
+.fgroup label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.fgroup input{width:100%;padding:12px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-family:inherit;font-size:16px;background:#fff}
+.fgroup input:focus{outline:none;border-color:var(--sky)}
+.fsplit{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fsezione{font-size:13px;font-weight:900;letter-spacing:.06em;color:var(--ink2);text-transform:uppercase;margin:20px 0 10px}
+.fsezione:first-child{margin-top:0}
+.terms{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:14px;color:var(--ink2)}
+.terms input{width:20px;height:20px;margin-top:1px;flex-shrink:0}
+.terms a{color:var(--sky-dark)}
+.paga-btn{width:100%;background:var(--sky);color:#fff;border:none;border-radius:var(--r-pill);padding:16px;font-family:inherit;font-size:17px;font-weight:900;cursor:pointer}
+.paga-btn:disabled{opacity:.6;cursor:default}
+.paga-btn .sp{display:none;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:8px}
+.paga-btn.loading .sp{display:inline-block}
+#form-err{display:none;color:#B91C1C;font-size:14px;margin-top:10px;text-align:center}
+#form-err a{color:inherit;font-weight:700}
+.iscrizione-box{display:none;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:var(--r);padding:12px 14px;font-size:14px;line-height:1.5;color:#14532D;margin:0 0 14px}
+.iscrizione-box.show{display:block}
+.iscrizione-box p+p{margin-top:8px}
+.iscrizione-box .dett{font-weight:700}
+.iscrizione-box ul{margin:6px 0 0 20px}
+.iscrizione-box li+li{margin-top:4px}
+#prev-err{display:none;background:#FEF2F2;border:1px solid #FECACA;border-radius:var(--r);padding:10px 12px;font-size:14px;color:#991B1B;margin:0 0 14px}
+#prev-err a{color:inherit;font-weight:700}
+.condizioni{background:#F0F9FF;border:1px solid #BAE6FD;border-radius:var(--r);padding:12px 14px;font-size:14px;line-height:1.5;color:#0C4A6E;margin:0 0 14px}
+.condizioni a{color:inherit;font-weight:700}
+.privacy-note{font-size:13px;color:var(--ink2);margin-top:12px;line-height:1.5}
+.footer{background:var(--bg3);color:var(--ink-on-dark2);text-align:center;padding:28px 20px;font-size:13px;margin-top:44px}
+.footer a{color:#fff}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <img src="/logo-rcc.png" alt="Accademia RCC" class="logo logo-rcc">
+  <img src="/kataclimb-logo.svg" alt="KataClimb" class="logo">
+</header>
+
+<div class="cancel-banner" id="cancel-banner">Pagamento annullato, nessun addebito. Quando vuoi, la data è ancora qui sotto.</div>
+
+<section class="hero">
+  <h1>Lezione Singola <em>Genitori</em></h1>
+  <p>Una lezione con il gruppo del Corso Genitori, mentre tuo figlio è in parete col suo gruppo.</p>
+</section>
+
+<div class="card-prezzo">
+  <div class="riga" id="riga-orario">Mercoledì e giovedì</div>
+  <div class="prezzo">20 €</div>
+</div>
+
+<section class="section">
+  <h2>Come funziona</h2>
+  <div class="info-list">
+    <div class="info-item"><span class="ic">🧗</span><span><b>Una lezione insieme agli altri genitori</b> del Corso Genitori KataClimb, con l'istruttore del corso.</span></div>
+    <div class="info-item"><span class="ic">🤝</span><span><b>Una lezione alla volta</b>, per chi ha già fatto la Prima Lezione Genitori.</span></div>
+    <div class="info-item"><span class="ic">🪪</span><span><b>La prima costa 20 €, senza iscrizione.</b> Dalla seconda serve l'iscrizione annuale all'Accademia (40 €, assicurazione compresa): si paga una volta, insieme alla lezione. Chi è già iscritto paga sempre 20 €.</span></div>
+    <div class="info-item"><span class="ic">👟</span><span><b>Serve abbigliamento comodo e calzini.</b> Imbrago e materiale li mettiamo noi. Le scarpette le fornisce l'Accademia per le prime 4 lezioni: dopo servono le proprie, chiedi all'istruttore quali prendere.</span></div>
+    <div class="info-item"><span class="ic">📍</span><span><b>Accademia ArrampiKata RCC</b> — Via Cassia 1634, La Storta, Roma.</span></div>
+    <div class="info-item"><span class="ic">💬</span><span>Domande? Scrivi a Marco su <a href="https://wa.me/393318743953">WhatsApp</a>.</span></div>
+  </div>
+</section>
+
+<section class="section" id="calendario">
+  <h2>Scegli il giorno</h2>
+  <p class="sub">Ti aspettiamo in Accademia 10 minuti prima dell'orario.</p>
+
+  <div id="slot-loading"><span class="sp"></span> Carico le date disponibili…</div>
+  <div id="slot-err">Le date non si sono caricate. Ricarica la pagina; se si ripete scrivi a Marco su <a href="https://wa.me/393318743953">WhatsApp</a>.</div>
+  <div class="nota" id="avviso-calendario" style="display:none"></div>
+
+  <div class="slot-list" id="slot-list"></div>
+
+  <div class="form-wrap" id="form-wrap">
+    <h3>Prenota la lezione</h3>
+    <p class="riep" id="riepilogo"></p>
+
+    <div class="fsezione">I tuoi dati</div>
+    <div class="fsplit">
+      <div class="fgroup"><label for="f-nome">Nome*</label><input id="f-nome" autocomplete="given-name"></div>
+      <div class="fgroup"><label for="f-cognome">Cognome*</label><input id="f-cognome" autocomplete="family-name"></div>
+    </div>
+    <div class="fgroup"><label for="f-email">Email*</label><input id="f-email" type="email" inputmode="email" autocomplete="email"></div>
+    <div class="fgroup"><label for="f-telefono">Telefono*</label><input id="f-telefono" type="tel" inputmode="tel" autocomplete="tel"></div>
+
+    <label class="terms">
+      <input type="checkbox" id="f-terms">
+      <span>Accetto i <a href="/Termini_Prima_Lezione.pdf" target="_blank" rel="noopener">Termini della Prima Lezione</a> e la creazione del mio profilo sul portale KataClimb.</span>
+    </label>
+
+    <div class="condizioni"><b>Come funziona:</b> si prenota fino al giorno prima. Si può spostare o annullare fino al giorno prima scrivendo a Marco su <a href="https://wa.me/393318743953">WhatsApp</a>; dopo, la lezione è persa.</div>
+
+    <div class="iscrizione-box" id="iscrizione-box">
+      <p><b>Oggi paghi:</b></p>
+      <ul>
+        <li id="isc-riga-iscr"></li>
+        <li id="isc-riga-lez"></li>
+      </ul>
+      <p class="dett" id="isc-totale"></p>
+      <p id="isc-prossima"></p>
+    </div>
+    <div id="prev-err">Non riusciamo a calcolare il totale: riprova tra un minuto o scrivi a Marco su <a href="https://wa.me/393318743953">WhatsApp</a>. <a href="#" id="prev-riprova">Riprova</a></div>
+
+    <button class="paga-btn" id="paga-btn"><span class="sp"></span><span id="paga-label">Paga e prenota</span></button>
+    <div id="form-err"></div>
+    <p class="privacy-note">Scrivi la stessa email della tua Prima Lezione Genitori: così ti riconosciamo.</p>
+  </div>
+</section>
+
+<footer class="footer">
+  Accademia ArrampiKata RCC · Via Cassia 1634, La Storta, Roma<br>
+  <a href="https://kataclimb.com">kataclimb.com</a>
+</footer>
+
+<script src="/kc-avvisi.js?v=2"></script>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL  = 'https://wbtougychlhnlcnonqge.supabase.co';
+  const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndidG91Z3ljaGxobmxjbm9ucWdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0MTQ0MTUsImV4cCI6MjA5MDk5MDQxNX0.QwYWbaOkquJCwOHV6e9w38bLGEO-iNzuH7mwBVgTa9E';
+  const WORKER_URL    = 'https://stripe-worker.marconescatelli.workers.dev';
+  const PRODOTTO      = 'lezione_singola_genitori';
+  const NOME          = 'Lezione Singola Genitori';
+  const PREZZO        = 20;
+  const GIORNI_AVANTI = 21;   // tre settimane, a partire da domani
+  const WA = '<a href="https://wa.me/393318743953">WhatsApp</a>';
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON);
+  const $ = id => document.getElementById(id);
+
+  let giorniChiusi = new Set(), slotChiusi = new Set(), occupati = {}, posti = {};
+  let slotDate = [], selezione = null, versoPagamento = false;
+
+  if (new URLSearchParams(location.search).get('cancelled') === '1') $('cancel-banner').classList.add('show');
+  const dataRichiesta = new URLSearchParams(location.search).get('d') || '';
+
+  // date in LOCALE (trappola #134)
+  function isoLocale(d){
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function labelData(iso){
+    return new Date(iso + 'T00:00:00').toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' });
+  }
+  function oraRange(i, f){ return `${i.substring(0,5)} – ${f ? f.substring(0,5) : ''}`; }
+
+  async function caricaGiorniChiusi(){
+    try { const { data } = await sb.from('giorni_chiusi').select('data'); (data||[]).forEach(r => giorniChiusi.add(r.data)); }
+    catch(e){ console.warn('giorni_chiusi non caricati', e); }
+  }
+  async function caricaSlotChiusure(){
+    try { const { data } = await sb.from('slot_chiusure').select('slot_id, data'); (data||[]).forEach(r => slotChiusi.add(`${r.slot_id}|${r.data}`)); }
+    catch(e){ console.warn('slot_chiusure non caricate', e); }
+  }
+  // posti e capienza per lezione dal DB (abbonati + Prime Lezioni Genitori + Lezioni Singole Genitori); il Worker ricontrolla sempre
+  async function caricaOccupati(righe){
+    if (!righe.length) return;
+    const date = righe.map(r => r.dataISO).sort();
+    try {
+      const { data, error } = await sb.rpc('conteggi_lezione_singola_genitori', { p_dal: date[0], p_al: date[date.length-1] });
+      if (error) throw error;
+      (data||[]).forEach(r => { const k = `${r.slot_id}|${r.data_lezione}`; occupati[k] = r.occupati; posti[k] = r.posti; });
+    } catch(e){ console.warn('conteggi non caricati', e); }
+  }
+  async function caricaSlot(){
+    const base = q => q.eq('tipo_corso', 'genitori').eq('status', 'attivo').is('data_evento', null);
+    let res = await base(sb.from('corsi_attivi_settimanali').select('id, giorno_settimana, ora_inizio, ora_fine, istruttori(nome)'));
+    if (res.error) {   // se il nome degli istruttori non si legge, basta lo slot
+      res = await base(sb.from('corsi_attivi_settimanali').select('id, giorno_settimana, ora_inizio, ora_fine'));
+    }
+    if (res.error) throw res.error;
+    return res.data || [];
+  }
+
+  // si prenota fino al giorno prima, oggi no
+  function statoRiga(s){
+    return s.dataISO <= isoLocale(new Date()) ? 'via' : null;
+  }
+  function chiusa(s){ return giorniChiusi.has(s.dataISO) || slotChiusi.has(s.key); }
+  function presa(s){ return posti[s.key] != null && (occupati[s.key] || 0) >= posti[s.key]; }
+  const libera = s => !chiusa(s) && !presa(s);
+
+  // "Mercoledì 17:00–18:00 · Giovedì 17:00–18:00 e 18:00–19:00 · con …", calcolata dagli slot
+  const GIORNI = ['', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+  const elenco = xs => xs.length < 2 ? (xs[0] || '') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`;
+  function rigaOrari(slots){
+    const fasce = {};
+    [...slots].sort((a, b) => a.ora_inizio.localeCompare(b.ora_inizio)).forEach(s => {
+      (fasce[s.giorno_settimana] = fasce[s.giorno_settimana] || []).push(`${s.ora_inizio.substring(0,5)}–${(s.ora_fine || '').substring(0,5)}`);
+    });
+    const parti = Object.keys(fasce).map(Number).sort((a, b) => a - b).map(g => `${GIORNI[g]} ${elenco(fasce[g])}`);
+    const istr = [...new Set(slots.map(s => s.istruttori && s.istruttori.nome).filter(Boolean))];
+    return parti.length ? parti.join(' · ') + (istr.length ? ` · con ${elenco(istr)}` : '') : '';
+  }
+
+  function generaDate(slots){
+    const out = [];
+    const oggi = new Date(); oggi.setHours(0,0,0,0);
+    for (let offset = 1; offset <= GIORNI_AVANTI; offset++) {
+      const d = new Date(oggi); d.setDate(oggi.getDate() + offset);
+      const iso = isoLocale(d);
+      const dow = d.getDay() === 0 ? 7 : d.getDay();
+      for (const s of slots) {
+        if (s.giorno_settimana !== dow) continue;
+        out.push({ key: `${s.id}|${iso}`, slot_id: s.id, dataISO: iso, ora_inizio: s.ora_inizio, ora_fine: s.ora_fine,
+                   istruttore: (s.istruttori && s.istruttori.nome) || '' });
+      }
+    }
+    out.sort((a,b) => a.dataISO === b.dataISO ? a.ora_inizio.localeCompare(b.ora_inizio) : a.dataISO.localeCompare(b.dataISO));
+    return out;
+  }
+
+  function render(){
+    const list = $('slot-list');
+    list.innerHTML = '';
+    const visibili = slotDate.filter(s => statoRiga(s) !== 'via');
+    if (!visibili.some(libera)) {
+      const p = document.createElement('p');
+      p.style.cssText = 'color:var(--ink2);font-size:14px;margin-bottom:10px';
+      p.innerHTML = `In questo momento non ci sono date libere: scrivi a Marco su ${WA} e troviamo insieme il giorno.`;
+      list.appendChild(p);
+    }
+    for (const s of visibili) {
+      const ch = chiusa(s), pr = !ch && presa(s), off = ch || pr;
+      const div = document.createElement('div');
+      div.className = 'slot-card' + (off ? ' off' : '') + (!off && selezione && selezione.key === s.key ? ' sel' : '');
+      div.innerHTML = `
+        <div class="data">${labelData(s.dataISO)}</div>
+        <div class="riga2"><b>${oraRange(s.ora_inizio, s.ora_fine)}</b>${s.istruttore ? ' · con ' + s.istruttore : ''} · <b>${PREZZO} €</b></div>
+        <span class="slot-badge ${ch ? 'chiuso' : (pr ? 'full' : 'ok')}">${ch ? 'CHIUSO' : (pr ? 'PIENO' : 'LIBERO')}</span>`;
+      if (off) {
+        const nota = document.createElement('div');
+        nota.className = 'slot-nota';
+        nota.innerHTML = ch
+          ? 'Quel giorno la lezione non c\'è: scegli un\'altra data.'
+          : 'Questa lezione è piena: scegli un\'altra data.';
+        div.appendChild(nota);
+      } else {
+        div.addEventListener('click', () => seleziona(s));
+      }
+      list.appendChild(div);
+    }
+  }
+
+  function seleziona(s, scorri = true){
+    selezione = s;
+    $('avviso-calendario').style.display = 'none';
+    render();
+    disegnaRiepilogo();
+    $('form-wrap').classList.add('show');
+    disegnaTotale();
+    if (scorri) $('form-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // totale dal Worker: iscritto 20 €; non iscritto: la prima volta 20 €, dalla seconda iscrizione annuale 40 € + lezione
+  let prev = null, prevChiave = '', prevErrore = false, prevInCorso = null;
+  const totale = () => prev ? prev.totale : PREZZO;
+  const etichettaPaga = () => prevErrore ? 'Totale da calcolare' : (prev ? `Paga ${totale()} € e prenota` : 'Paga e prenota');
+  function disegnaRiepilogo(){
+    if (!selezione) return;
+    const s = selezione;
+    $('riepilogo').innerHTML = `<b>${NOME}</b> · ${labelData(s.dataISO)} · <b>${oraRange(s.ora_inizio, s.ora_fine)}</b>${s.istruttore ? ' · con ' + s.istruttore : ''} · `
+      + (prev && prev.serve_iscrizione ? `lezione ${prev.lezione} € + iscrizione annuale ${prev.iscrizione} € = <b>${prev.totale} €</b>` : `${totale()} €`);
+  }
+  // '2027-12-31' → '31 dicembre 2027' (scadenza vera dal Worker)
+  const MESI_IT = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  function dataLunga(iso){ const p = String(iso || '').slice(0, 10).split('-').map(Number); return (p[0] && p[1] && p[2]) ? `${p[2]} ${MESI_IT[p[1] - 1]} ${p[0]}` : '31 dicembre'; }
+  function disegnaTotale(){
+    const box = $('iscrizione-box');
+    if (prev) {
+      $('isc-riga-iscr').style.display = prev.serve_iscrizione ? '' : 'none';
+      $('isc-riga-iscr').textContent = prev.serve_iscrizione
+        ? `Iscrizione annuale all'Accademia: ${prev.iscrizione} € (vale fino al ${dataLunga(prev.iscrizione_valida_fino)}, assicurazione compresa)` : '';
+      $('isc-riga-lez').textContent = prev.sconto > 0
+        ? `Questa lezione: ${prev.lezione} € invece di ${prev.lezione_pieno} €, grazie allo sconto di fine anno sull'iscrizione (−${prev.sconto} €)`
+        : `Questa lezione: ${prev.lezione} €`;
+      $('isc-totale').textContent = `Totale: ${prev.totale} €`;
+      const pr = prev.prossima || {};
+      $('isc-prossima').innerHTML = pr.serve_iscrizione
+        ? `<b>La prossima volta pagherai ${pr.totale} €:</b> ${pr.lezione} € di lezione + ${pr.iscrizione} € di iscrizione annuale all'Accademia (vale fino al ${dataLunga(pr.iscrizione_valida_fino)}, assicurazione compresa). Poi, finché l'iscrizione è valida, ogni lezione costa ${pr.lezione} €.`
+        : `<b>La prossima volta pagherai ${pr.totale} €</b>, finché la tua iscrizione è valida.`;
+      box.classList.add('show');
+    } else box.classList.remove('show');
+    $('prev-err').style.display = prevErrore ? 'block' : 'none';
+    const btn = $('paga-btn');
+    if (!btn.classList.contains('loading')) { btn.disabled = prevErrore; $('paga-label').textContent = etichettaPaga(); }
+    disegnaRiepilogo();
+  }
+  function chiavePrev(){
+    const email = $('f-email').value.trim().toLowerCase();
+    return emailRe.test(email) ? email : '';
+  }
+  async function aggiornaPreventivo(){
+    const k = chiavePrev();
+    if (!k) { prev = null; prevChiave = ''; prevErrore = false; disegnaTotale(); return true; }
+    if (k === prevChiave && !prevErrore) return true;
+    if (prevInCorso && prevInCorso.k === k) return prevInCorso.p;
+    const p = (async () => {
+      try {
+        const res = await fetch(`${WORKER_URL}/singola-genitori-preventivo`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: k }) });
+        const d = await res.json();
+        if (!res.ok || typeof d.totale !== 'number') throw new Error(d.message || 'preventivo');
+        if (chiavePrev() !== k) return false;   // i campi sono cambiati nel frattempo
+        prev = d; prevChiave = k; prevErrore = false;
+      } catch (e) {
+        console.warn('preventivo non calcolato', e);
+        if (chiavePrev() !== k) return false;
+        prev = null; prevChiave = ''; prevErrore = true;
+      } finally { if (prevInCorso && prevInCorso.k === k) prevInCorso = null; }
+      disegnaTotale();
+      return !prevErrore;
+    })();
+    prevInCorso = { k, p };
+    return p;
+  }
+  $('prev-riprova').addEventListener('click', e => { e.preventDefault(); aggiornaPreventivo(); });
+  ['f-email'].forEach(id => {
+    $(id).addEventListener('blur', aggiornaPreventivo);
+    // campi cambiati dopo un preventivo: il totale torna da ricalcolare
+    $(id).addEventListener('input', () => { if (prevChiave || prevErrore) { prev = null; prevChiave = ''; prevErrore = false; disegnaTotale(); } });
+  });
+
+  // uscire a metà: data scelta o campi scritti → il browser chiede "Sei sicuro?" (non quando si va a pagare)
+  const campi = ['f-nome', 'f-cognome', 'f-email', 'f-telefono'];
+  const aMeta = () => !versoPagamento && (!!selezione || campi.some(id => $(id).value.trim() !== ''));
+  window.addEventListener('beforeunload', e => {
+    if (!aMeta()) return;
+    e.preventDefault();
+    e.returnValue = 'Sei sicuro? La prenotazione non è finita.';
+    return e.returnValue;
+  });
+
+  function erroreForm(msg){ const e = $('form-err'); e.innerHTML = msg; e.style.display = 'block'; }
+
+  $('paga-btn').addEventListener('click', async () => {
+    $('form-err').style.display = 'none';
+    if (!selezione) { erroreForm('Scegli prima una data qui sopra.'); return; }
+    if (statoRiga(selezione)) {
+      selezione = null; render(); $('form-wrap').classList.remove('show');
+      const a = $('avviso-calendario');
+      a.textContent = 'Quella data non si prenota più (si prenota fino al giorno prima): scegline un\'altra qui sotto.';
+      a.style.display = ''; a.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    const nome     = $('f-nome').value.trim();
+    const cognome  = $('f-cognome').value.trim();
+    const email    = $('f-email').value.trim().toLowerCase();
+    const telefono = $('f-telefono').value.trim();
+
+    if (!nome || !cognome) { erroreForm('Scrivi nome e cognome.'); return; }
+    if (!emailRe.test(email)) { erroreForm('Controlla l\'email: lì arriva la conferma.'); return; }
+    if (telefono.replace(/\D/g,'').length < 6) { erroreForm('Controlla il telefono.'); return; }
+    if (!$('f-terms').checked) { erroreForm('Per prenotare spunta l\'accettazione dei Termini.'); return; }
+    const vistoPrima = prev ? prev.totale : PREZZO;   // il totale che era a schermo quando ha toccato il bottone
+    if (!(await aggiornaPreventivo())) { $('prev-err').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (totale() !== vistoPrima) {   // mai un pagamento diverso da quello letto
+      $('iscrizione-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      erroreForm(`Oggi paghi ${totale()} €: leggi il riquadro qui sopra e, se va bene, tocca di nuovo il bottone.`);
+      return;
+    }
+
+    const btn = $('paga-btn');
+    btn.disabled = true; btn.classList.add('loading'); $('paga-label').textContent = 'Un attimo…';
+    try {
+      const res = await fetch(`${WORKER_URL}/create-checkout-session`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prodotto: PRODOTTO,
+          slot_id: selezione.slot_id,
+          data_lezione: selezione.dataISO,
+          nome, cognome, email, telefono,
+          accept_terms: true,
+          consent: 'no',
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.url) { versoPagamento = true; window.location.href = data.url; return; }
+      if (res.status === 409 && (data.error === 'pieno' || data.error === 'chiuso') && selezione) {
+        // il posto è stato preso (o la lezione chiusa) mentre si compilava: il calendario lo mostra
+        if (data.error === 'pieno') { if (posti[selezione.key] == null) posti[selezione.key] = 1; occupati[selezione.key] = Math.max(occupati[selezione.key] || 0, posti[selezione.key]); }
+        else slotChiusi.add(selezione.key);
+        render();
+      }
+      erroreForm(data.message || `Il pagamento non si è aperto. Riprova tra un minuto; se si ripete scrivi a Marco su ${WA}.`);
+    } catch (e) {
+      erroreForm(`Connessione instabile: riprova. Se si ripete scrivi a Marco su ${WA}.`);
+    }
+    btn.disabled = false; btn.classList.remove('loading'); $('paga-label').textContent = etichettaPaga();
+  });
+
+  (async () => {
+    try {
+      await caricaGiorniChiusi();
+      await caricaSlotChiusure();
+      const slots = await caricaSlot();
+      const riga = rigaOrari(slots);
+      if (riga) $('riga-orario').textContent = riga;
+      slotDate = generaDate(slots);
+      await caricaOccupati(slotDate);
+      $('slot-loading').style.display = 'none';
+      render();
+      // ?d=AAAA-MM-GG dal link di Marco o della segreteria: preseleziona quella data se è libera
+      const pre = slotDate.find(s => s.dataISO === dataRichiesta && !statoRiga(s) && libera(s));
+      if (pre) seleziona(pre, false);
+    } catch (e) {
+      console.error(e);
+      $('slot-loading').style.display = 'none';
+      $('slot-err').style.display = 'block';
+    }
+  })();
+</script>
+</body>
+</html>
