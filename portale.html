@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.196 · 2026-12-16 · DATA DI INIZIO A MANO IN "REGISTRA PAGAMENTO" (Marco 16 dic, caso Marco Borini: seconda rata Advance pagata il 16/12 alla seconda lezione del secondo ciclo, la scadenza partiva dal giorno del pagamento). Scheda Corso: sotto "Cosa ha pagato" il campo "Da quando parte" (facoltativo, vuoto = oggi), visibile solo per le voci che lo usano (Open intero, Advance / Intro Corda / Evo Corda: 1° mese, 2° mese, intero, 2 volte a settimana). Parte come data_inizio verso /manual-payment, che la passa gia' ad accredita_pagamento_manuale (p_data_inizio): nessuna RPC nuova, Worker invariato. Nient'altro. -->
 <!-- KC-BUILD: portale v3.195 · 2026-12-15 · APRI E SISTEMA PER CHI NON È NEL PORTALE (caso Edoardo Angelè, Prima Lezione Bambini pagata in Accademia il 02/12; DB minore_referente_ruoli_staff_veri, agenda v3.126). Voce "Da sistemare nel portale" senza persona e senza lead: non si apre più l’agenda (dove la persona non c’è) ma alInserisciPrima: per un minore (pupi, bambini, ragazzi nel testo della voce) "Nuovo minore con referente" con nome e cognome già scritti, per un adulto Inserisci contatto. Creato il minore, alDopoMinore propone l’agenda sulla data della lezione (?data=&tipo=prima_lezione_bambini|ragazzi) dove la segreteria usa "+ Aggiungi chi c’era" e poi P/A; al ritorno la console chiede "L’hai sistemato?" come sempre. Menu fascia del modulo: "Bambini (fino a 11 anni)" al posto di "Bambini 6–11" (i più piccoli li inserisce la segreteria come eccezione, Master v4.0 §4.1). Nessuna RPC nuova, nessuna scrittura nuova. Nient’altro. -->
 <!-- KC-BUILD: portale v3.194 · 2026-12-12 · QUESTIONARIO DEL GENITORE (consegna Questionario genitore v1, sql/questionario/01, questionario-prima v1.1): blocco "📝 Questionario" del fascicolo, se risposte.versione = 'genitore' si leggono le 5 domande al genitore (g1–g5) al posto delle 7 dell'adulto, "Le parole del genitore", e al posto della proposta Open "Vuole che la segreteria gli scriva (corso del figlio e Corso Genitori KataClimb)". Estratto proposto da g2/g4. Il diario del percorso mostra solo le parole della persona stessa: le risposte del genitore non ci entrano. Questionari degli adulti identici. -->
 <!-- KC-BUILD: portale v3.193 · 2026-12-04 · PERCORSI INTERIORI (consegna Percorsi interiori v1 parte B, SQL Percorsi_interiori_candidature_2026-12-03, worker notifiche v3.9). Segreteria → "🌀 Percorsi interiori", SOLO staff_creator (pcPuo = profile.staff_role, stesso criterio di _is_creator() nel DB): tessera in "Da fare oggi" con le nuove da leggere, interruttore e sezione seg-percorsi-wrap. Elenco da candidature_percorsi_lista() (nuove in alto): nome, stato, data, Peso X/10 · Disponibilità Y/10, telefono con Chiama e WhatsApp, email, nota; al tocco del nome tutte le risposte (etichette PC_DOMANDE) e i bottoni Chiamata · Non ora · Iscritta · Archivia con nota facoltativa (kcGuida → candidatura_percorsi_aggiorna). Archiviate nascoste, con la spunta "Mostra anche le archiviate". Ancora #percorsi-interiori (link della mail a Marco): letta in init dalla fotografia KC_HASH0 (KC_APRI), salta il reindirizzamento del creator a oggi.html e apre la sezione; vale anche ?nav=segreteria&tab=percorsi. Etichette delle risposte neutre (Marco 4 dic): «Perché adesso», «Quanto vuole mettersi in gioco», «Cosa può lasciare andare», «Quando chiamare». Nient'altro. -->
@@ -2630,7 +2631,7 @@ fill="#1d4ed8" stroke="none">
     <div id="pm-pane-corso">
 
     <div style="font-size:13px;color:var(--text);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin-bottom:8px">Cosa ha pagato</div>
-    <select id="pagamento-voce" class="input" style="font-size:14px;padding:9px 12px;margin-bottom:14px">
+    <select id="pagamento-voce" class="input" style="font-size:14px;padding:9px 12px;margin-bottom:14px" onchange="pmDataInizioMostra()">
       <option value="">— Scegli cosa registrare —</option>
       <option value="prima">Prima Lezione</option>
       <option value="iscrizione">Iscrizione annuale</option>
@@ -2657,6 +2658,13 @@ fill="#1d4ed8" stroke="none">
         <option value="evo_intero">Evo · 1 volta/sett — intero</option>
       </optgroup>
     </select>
+
+    <!-- v3.196 — data di inizio a mano (facoltativa) -->
+    <div id="pagamento-data-wrap" class="hidden" style="margin-bottom:14px">
+      <div style="font-size:13px;color:var(--text);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin-bottom:6px">Da quando parte</div>
+      <input type="date" id="pagamento-data" class="input" style="font-size:14px;padding:9px 12px">
+      <div id="pagamento-data-aiuto" style="font-size:13px;color:var(--text2);margin-top:4px"></div>
+    </div>
 
     <div style="font-size:13px;color:var(--text);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin-bottom:8px">Come ha pagato</div>
     <div style="display:flex;gap:8px;margin-bottom:14px;font-size:14px">
@@ -7327,6 +7335,7 @@ function openPagamentoManualeModal(){
   document.getElementById('pagamento-info').textContent='Registrazione pagamento per: '+nomeCompleto;
   // Reset campi
   document.getElementById('pagamento-voce').value='';
+  document.getElementById('pagamento-data').value=''; pmDataInizioMostra(); // v3.196
   document.querySelector('input[name="pagamento-metodo"][value="contanti"]').checked=true;
   document.getElementById('pagamento-nota').value='';
   document.getElementById('pagamento-nota-count').textContent='0';
@@ -7337,12 +7346,37 @@ function openPagamentoManualeModal(){
   openModal('mo-pagamento-manuale');
 }
 
+/* v3.196 — "Da quando parte": la data a mano serve quando il pagamento arriva dopo la lezione
+   (es. seconda rata pagata alla seconda lezione del secondo ciclo). Vuoto = oggi.
+   Solo le voci la cui funzione nel DB usa la data (accredita_pagamento_manuale, p_data_inizio). */
+const PM_VOCI_CON_DATA={
+  open_mono:'inizio',open:'inizio',
+  advance_mese1:'inizio',advance_intero:'inizio',advance_2xsett:'inizio',advance_mese2:'rata2',
+  intro_mese1:'inizio',intro_intero:'inizio',intro_mese2:'rata2',
+  evo_mese1:'inizio',evo_intero:'inizio',evo_mese2:'rata2'
+};
+function pmDataInizioMostra(){
+  const w=document.getElementById('pagamento-data-wrap');if(!w)return;
+  const k=PM_VOCI_CON_DATA[document.getElementById('pagamento-voce').value];
+  w.classList.toggle('hidden',!k);
+  if(!k){document.getElementById('pagamento-data').value='';return;}
+  document.getElementById('pagamento-data-aiuto').textContent=(k==='rata2')
+    ? 'Vuoto = oggi. Se ha già fatto la prima lezione del secondo ciclo, metti la data di quella lezione: lezioni e Sala con Monitor si contano da lì.'
+    : 'Vuoto = oggi. Se ha già iniziato il corso, metti la data della sua prima lezione.';
+}
+
 async function confermaPagamentoManuale(){
   if(!currentLeadDetail)return;
   const l=currentLeadDetail;
   const voce=document.getElementById('pagamento-voce').value;
   const metodoEl=document.querySelector('input[name="pagamento-metodo"]:checked');
   const nota=document.getElementById('pagamento-nota').value.trim();
+  // v3.196 — data a mano, solo per le voci che la usano
+  const dataInizio=PM_VOCI_CON_DATA[voce]?(document.getElementById('pagamento-data').value||null):null;
+  if(dataInizio){
+    const n=new Date(),oggi=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+    if(dataInizio>oggi&&PM_VOCI_CON_DATA[voce]==='rata2')return toast('La data della seconda rata non può essere dopo oggi');
+  }
 
   if(!voce)return toast('Scegli una voce di pagamento');
   if(!metodoEl)return toast('Scegli un metodo di pagamento');
@@ -7376,6 +7410,7 @@ async function confermaPagamentoManuale(){
         voce:voce,
         metodo:metodo,
         note:nota||null,
+        data_inizio:dataInizio, // v3.196
       }),
     });
     const j=await r.json();
