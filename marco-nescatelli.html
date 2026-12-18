@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="it" data-l="it">
-<!-- KC-BUILD: marco-nescatelli v1.3 · 2026-12-18 · scheda contatto IT/ES (destinazione del QR personale di Marco) -->
+<!-- KC-BUILD: marco-nescatelli v1.4 · 2026-12-18 · scheda contatto IT/ES (destinazione del QR personale di Marco) -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -95,6 +95,21 @@
   .bio p { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid rgba(14,59,84,0.18); font-size: 1.08rem; line-height: 1.5; }
   .bio p strong { font-weight: 600; }
 
+  .book {
+    margin-top: 1.25rem; display: flex; align-items: center; gap: 1.1rem;
+    background: var(--deep); border: 1.5px solid rgba(245,240,232,0.35);
+    border-radius: 18px; padding: 1.1rem; text-decoration: none; color: var(--chalk);
+  }
+  .book-cover {
+    flex: none; width: 118px; aspect-ratio: 771 / 1050; border-radius: 6px;
+    background: #ddd url('book-cover.jpg') 100% 0 / auto 100% no-repeat;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+  }
+  .book .label { margin-bottom: 0.35rem; letter-spacing: 0.16em; }
+  .book h2 { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 1.4rem; line-height: 1.15; }
+  .book p { margin-top: 0.45rem; font-size: 0.98rem; line-height: 1.4; color: rgba(245,240,232,0.88); }
+  .book .go { margin-top: 0.6rem; font-weight: 600; color: var(--rope-light); font-size: 1rem; }
+
   footer { max-width: 560px; margin: 0 auto; padding: 0 1.25rem 2rem; text-align: center; font-size: 0.85rem; color: rgba(245,240,232,0.75); }
   footer a { color: var(--rope-light); }
 </style>
@@ -165,6 +180,16 @@
     </ul>
     <p><strong>KataClimb</strong> es el método donde el equilibrio se hace concreto: mente, cuerpo y espíritu se alinean.</p>
   </section>
+
+  <a class="book" href="libro.html">
+    <div class="book-cover" role="img" aria-label="Copertina del libro Scalare l'Impossibile di Marco Nescatelli"></div>
+    <div>
+      <div class="label"><span class="it">Il libro</span><span class="es">El libro</span></div>
+      <h2><span class="it">Scalare l'Impossibile</span><span class="es">Escalar lo Imposible</span></h2>
+      <p><span class="it">Il metodo KataClimb per trasformare la paura in un super potere.</span><span class="es">El método KataClimb para transformar el miedo en un superpoder. Edición en español disponible.</span></p>
+      <div class="go"><span class="it">Scopri il libro →</span><span class="es">Descubre el libro →</span></div>
+    </div>
+  </a>
 </main>
 
 <footer>
