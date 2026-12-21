@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.197 · 2026-12-21 · COSA HA SENTITO NEL FASCICOLO (Marco 21 dic, sentito-prima v1.0, sql/sentito/01): nel blocco "📝 Questionario" del fascicolo, sopra i questionari, le risposte date a fine Prima Lezione Adulti dal codice QR (campo "sentito" di get_questionari_persona, che il DB dà solo allo staff): frasi intere e parole della persona. Il diario del percorso non cambia: la persona non le vede. Senza il campo (SQL non applicato) tutto come prima. CUMULA v3.196. -->
 <!-- KC-BUILD: portale v3.196 · 2026-12-18 · CORSO GIOVANI KATACLIMB (18–24): TORNA "📅 CAMBIA GIORNI" (Marco 18 dic, segnalazione di Roberta). La v3.174 (19 nov) l’aveva tolto ai Giovani perché prenotano la lezione settimana per settimana; dal 27 nov (agenda v3.120) chi ha il giovedì come giorno suo è di nuovo in elenco fisso, ma dal fascicolo la segreteria non poteva più collegare nessuno al giovedì. Fascicolo → 🎫 Abbonamenti: il bottone compare anche sull’abbonamento Giovani non scaduto (stessa modale, stessa RPC cambia_giorni_abbonamento, nessuna modifica al DB), con una riga che spiega a chi serve il giorno fisso. Registrazione e rinnovo dell’abbonamento Giovani invariati (non chiedono giorni). Nient’altro. CUMULA v3.195. -->
 <!-- KC-BUILD: portale v3.195 · 2026-12-15 · APRI E SISTEMA PER CHI NON È NEL PORTALE (caso Edoardo Angelè, Prima Lezione Bambini pagata in Accademia il 02/12; DB minore_referente_ruoli_staff_veri, agenda v3.126). Voce "Da sistemare nel portale" senza persona e senza lead: non si apre più l’agenda (dove la persona non c’è) ma alInserisciPrima: per un minore (pupi, bambini, ragazzi nel testo della voce) "Nuovo minore con referente" con nome e cognome già scritti, per un adulto Inserisci contatto. Creato il minore, alDopoMinore propone l’agenda sulla data della lezione (?data=&tipo=prima_lezione_bambini|ragazzi) dove la segreteria usa "+ Aggiungi chi c’era" e poi P/A; al ritorno la console chiede "L’hai sistemato?" come sempre. Menu fascia del modulo: "Bambini (fino a 11 anni)" al posto di "Bambini 6–11" (i più piccoli li inserisce la segreteria come eccezione, Master v4.0 §4.1). Nessuna RPC nuova, nessuna scrittura nuova. Nient’altro. -->
 <!-- KC-BUILD: portale v3.194 · 2026-12-12 · QUESTIONARIO DEL GENITORE (consegna Questionario genitore v1, sql/questionario/01, questionario-prima v1.1): blocco "📝 Questionario" del fascicolo, se risposte.versione = 'genitore' si leggono le 5 domande al genitore (g1–g5) al posto delle 7 dell'adulto, "Le parole del genitore", e al posto della proposta Open "Vuole che la segreteria gli scriva (corso del figlio e Corso Genitori KataClimb)". Estratto proposto da g2/g4. Il diario del percorso mostra solo le parole della persona stessa: le risposte del genitore non ci entrano. Questionari degli adulti identici. -->
@@ -6153,6 +6154,7 @@ function questRisposta(q,k){return(((q&&q.risposte&&q.risposte[k])||'')+'').trim
 function questHaParole(q){return questDomande(q).some(function(d){return questRisposta(q,d[0]).length>0})}
 
 let _questCache={};              // persona_id -> righe (evita di ri-chiamare la RPC a ogni renderLeadDetail)
+let _questSentito={};            // v3.197 — persona_id -> cosa ha sentito a fine lezione (solo staff, lo decide il DB)
 const _questMounts=new Map();    // elemento contenitore -> {personaId, opts}
 const _questLinks={};            // prenotazione_id -> link questionario (i bottoni passano solo l'uuid, mai l'URL)
 const QUEST_UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -6175,12 +6177,14 @@ async function renderQuestionariPersona(personaId,containerEl,opts){
       const{data,error}=await sb.rpc('get_questionari_persona',{p_persona_id:personaId});
       if(error)throw error;
       righe=(data&&data.ok===true&&Array.isArray(data.questionari))?data.questionari:[];
+      _questSentito[personaId]=(data&&data.ok===true&&Array.isArray(data.sentito))?data.sentito:[]; // v3.197
     }catch(e){console.warn('[renderQuestionariPersona]',e.message||e);righe=[]}
     _questCache[personaId]=righe;
   }
   const modo=opts.modo==='diario'?'diario':'staff';
-  const html=modo==='diario'?questDiarioHtml(righe):questFascicoloHtml(righe,opts);
-  const sig=modo+'|'+(opts.telefono||'')+'|'+JSON.stringify(righe);
+  const sentito=modo==='staff'?(_questSentito[personaId]||[]):[]; // v3.197: mai nel diario
+  const html=modo==='diario'?questDiarioHtml(righe):questFascicoloHtml(righe,opts,sentito);
+  const sig=modo+'|'+(opts.telefono||'')+'|'+JSON.stringify(righe)+'|'+JSON.stringify(sentito);
   if(containerEl.dataset.questSig===sig)return; // evita di richiudere "Le sue parole" a ogni re-render
   containerEl.dataset.questSig=sig;
   containerEl.innerHTML=html;
@@ -6543,8 +6547,22 @@ async function renderMieSettimane(){
 function diarioStorico(el){ const s=el&&el.nextElementSibling; if(!s)return; s.hidden=!s.hidden; el.setAttribute('aria-expanded',String(!s.hidden)); }
 
 /* Blocco "📝 Questionario" del fascicolo (Segreteria). */
-function questFascicoloHtml(righe,opts){
-  if(!righe||!righe.length)return'';
+/* v3.197 — cosa ha sentito a fine Prima Lezione Adulti (sentito-prima.html): frasi intere dal DB, dalla più recente. */
+function questSentitoHtml(sentito){
+  return(sentito||[]).map(function(s){
+    const frasi=(Array.isArray(s.frasi)?s.frasi:[]).map(function(f){return'<li>'+escapeHtml(f+'')+'</li>'}).join('');
+    return'<div class="ld-prenot-row quest-row">'
+      +'<div style="font-weight:700;font-size:14px">Cosa ha sentito · Prima Lezione Adulti'+(s.data_lezione?' del '+questDataLunga(s.data_lezione):'')+'</div>'
+      +(frasi?'<ul class="quest-txt" style="white-space:normal;margin:0;padding-left:18px">'+frasi+'</ul>':'')
+      +(s.parole?'<div class="quest-txt">"'+escapeHtml(s.parole+'')+'"</div>':'')
+      +'<div class="quest-meta">Risposto il '+escapeHtml(questDataOra(s.scritto_at))+'</div>'
+      +'</div>';
+  }).join('');
+}
+function questFascicoloHtml(righe,opts,sentito){
+  const sent=questSentitoHtml(sentito); // v3.197
+  righe=righe||[];
+  if(!righe.length&&!sent)return'';
   opts=opts||{};
   const haTelefono=!!regWaNum(opts.telefono||'');
   const creator=(typeof isCreator==='function')&&isCreator();
@@ -6608,7 +6626,7 @@ function questFascicoloHtml(righe,opts){
       +testim
       +'</div>';
   }).join('');
-  return'<div class="ld-section"><div class="ld-section-h">📝 Questionario</div>'+rows+'</div>';
+  return'<div class="ld-section"><div class="ld-section-h">📝 Questionario</div>'+sent+rows+'</div>';
 }
 
 /* "Il tuo diario del percorso" — la persona guarda sé stessa: SOLO le sue parole. */

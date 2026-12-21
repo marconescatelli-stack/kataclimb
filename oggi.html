@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<!-- KC-BUILD: oggi v2.77 · 2026-12-21 · COSA HAI SENTITO PRIMA DELLA PROPOSTA (Marco 21 dic, sentito-prima v1.0, sql/sentito/01): carica /kc-proposta-open.js?v=1.3, il codice QR e il link WhatsApp della Proposta Open aprono prima sentito-prima.html e da lì la proposta. Nient'altro. CUMULA v2.76. -->
 <!-- KC-BUILD: oggi v2.76 · 2026-12-15 · LEZIONE SINGOLA GENITORI (decisioni Marco 15 dic, stripe-worker v3.110, DB lezione_singola_genitori/01_lezione_singola_genitori_2026-12-15.sql): nella tessera delle lezioni di oggi l'istruttore vede una riga per ogni genitore in Lezione Singola Genitori nel suo Corso Genitori KataClimb, con nome e SCHEDA, come già per la Lezione Singola di Gruppo. Sole letture. CUMULA v2.75. -->
 <!-- KC-BUILD: oggi v2.75 · 2026-12-11 · LEZIONE SINGOLA DI GRUPPO (decisione Marco 11 dic, stripe-worker v3.108, DB lezione_singola_gruppo/01_lezione_singola_gruppo_2026-12-11.sql): nella tessera delle lezioni di oggi dell'istruttore, in AGGIUNTA alle righe di sempre, una riga per ogni bambino in Lezione Singola di Gruppo oggi nel Corso Bambini di cui l'istruttore fa parte (istruttore dello slot = la sua riga istruttori oppure un gruppo di istruttori_membri a cui appartiene, es. "Claudia e Mattia"): ora, "Corso Bambini", "Lezione Singola di Gruppo · Nome Cognome" e il bottone SCHEDA che apre la scheda del bambino con le Note di accompagnamento di sempre (apriScheda). Solo letture (istruttori_membri, corsi_attivi_settimanali, prenotazioni_prima_lezione con tipo_prenotazione, lead_data, persone); se la colonna non c'è ancora o una lettura fallisce non compare niente e il resto resta com'era. CUMULA v2.74. -->
 <!-- KC-BUILD: oggi v2.74 · 2026-12-11 · PERCORSI INTERIORI SU OGGI (Marco 11 dic: "ho notifiche anche su oggi in rosso come i lead da sentire?", poi "vai"). Console segreteria, solo staff_creator: sotto CHIAMA una tessera rossa "LEGGI. N persone ti hanno raccontato di sé · Percorsi interiori" che compare solo quando ci sono candidature in stato nuova; al tocco apre portale.html#percorsi-interiori. Sola lettura da candidature_percorsi_lista(); nessuna scrittura, niente altro toccato. CUMULA v2.73 (sotto). -->
@@ -83,7 +84,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/kc-da-coprire.js?v=1.6"></script>
-<script src="/kc-proposta-open.js?v=1.2"></script>
+<script src="/kc-proposta-open.js?v=1.3"></script>
 <script src="/kc-settimane.js?v=1.0"></script>
 <style>
 :root{
