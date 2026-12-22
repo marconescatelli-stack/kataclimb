@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<!-- KC-BUILD: sentito-prima v1.0 · 2026-12-21 · "COSA HAI SENTITO" A FINE PRIMA LEZIONE ADULTI (Marco 21 dic, sql/sentito/01, notifiche v3.16). Si apre dal QR o dal link WhatsApp dell'istruttore (kc-proposta-open.js v1.3), senza login: ?u=<persona_id>&nome=<nome>. Dieci voci da toccare, "Niente di particolare" e una riga libera; "Avanti" salva (salva_sentito_prima, anon) e porta a proposta-open.html con gli stessi parametri. Si nomina la sensazione e basta: tutte le voci hanno lo stesso aspetto, non è una misura e non è un voto. Se il salvataggio non riesce si va alla proposta lo stesso. Se una frase cambia: versione nuova in _sentito_frasi, le chiavi restano. -->
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="robots" content="noindex,nofollow">
+<script>
+// Senza u non c'è una persona a cui legare la risposta: si va alla proposta.
+if (!new URLSearchParams(location.search).get('u')) location.replace('/proposta-open.html');
+</script>
+<title>Com'è andata? · Accademia RCC</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Com'è andata? · Accademia RCC">
+<meta property="og:description" content="La tua Prima Lezione e la proposta per continuare con il Corso Open KataClimb.">
+<meta property="og:image" content="https://kataclimb.com/hero-photo.jpg">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="Accademia RCC · KataClimb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A0A0A;--ink2:#404040;--border2:#D4D4D4;--sky:#0EA5E9;--sky-dark:#0284C7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#fff;color:var(--ink);
+  min-height:100vh;-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.5}
+.hero{background:#0A0A0A;color:#fff;padding:22px 22px 26px;text-align:center}
+.hero img{height:46px;width:auto;display:block;margin:0 auto 18px;background:#fff;padding:7px 12px;border-radius:10px}
+.hero h1{font-size:28px;line-height:1.15;font-weight:900;letter-spacing:-.02em;overflow-wrap:anywhere}
+.hero p{font-size:16px;color:#D4D4D4;margin-top:8px}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px calc(28px + env(safe-area-inset-bottom))}
+.voce{display:block;width:100%;text-align:left;font-family:inherit;font-size:17px;font-weight:600;line-height:1.35;
+  color:var(--ink);background:#fff;border:1.5px solid var(--border2);border-radius:14px;padding:16px 18px;
+  margin-bottom:10px;cursor:pointer;min-height:56px;-webkit-tap-highlight-color:transparent}
+.voce[aria-pressed="true"]{border-color:var(--sky-dark);background:#E0F2FE;box-shadow:inset 0 0 0 1px var(--sky-dark)}
+.voce:focus-visible,.avanti:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.staccata{margin-top:26px}
+label{display:block;font-size:16px;font-weight:700;margin:24px 0 8px}
+textarea{width:100%;min-height:64px;padding:14px 16px;border:1.5px solid var(--border2);border-radius:14px;
+  font-family:inherit;font-size:16px;line-height:1.45;color:var(--ink);background:#fff;resize:vertical}
+textarea:focus{outline:none;border-color:var(--sky-dark)}
+.avanti{display:block;width:100%;margin-top:22px;background:var(--ink);color:#fff;border:0;border-radius:14px;
+  padding:18px;font-family:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.avanti:disabled{opacity:.6;cursor:default}
+</style>
+</head>
+<body>
+<div class="hero">
+  <img src="/logo-rcc.png" alt="Accademia RCC" onerror="this.style.display='none'">
+  <h1 id="titolo">Com'è andata?</h1>
+  <p>Tocca quello che riconosci. Anche più di una.</p>
+</div>
+
+<div class="wrap">
+  <div id="voci">
+    <button type="button" class="voce" aria-pressed="false" data-voce="teso">Non mi aspettavo di sentirmi così teso/a.</button>
+    <button type="button" class="voce" aria-pressed="false" data-voce="vergogna">Stranamente ho percepito vergogna.</button>
+    <button type="button" class="voce" aria-pressed="false" data-voce="disagio">Ho percepito disagio.</button>
+    <button type="button" class="voce" aria-pressed="false" data-voce="accelerato">Mi sono sentito/a accelerato/a.</button>
+    <button type="button" class="voce" aria-pressed="false" data-voce="frenato">Mi sono sentito/a frenato/a.</button>
+    <button type="button" class="voce" aria-pressed="false" data-voce="emozionato">Mi sono emozionato/a, non me l'aspettavo.</button>
+    <button type="button" class="voce" aria-pressed="false" data-voce="corpo">Non immaginavo di poter avere questa relazione con il mio corpo e con il movimento.</button>
+    <button type="button" class="voce" aria-pressed="false" data-voce="forte">Mi sono sentito/a più forte di quanto credevo.</button>
+    <button type="button" class="voce" aria-pressed="false" data-voce="fidato">Mi sono fidato/a, e non me lo aspettavo.</button>
+    <button type="button" class="voce" aria-pressed="false" data-voce="sorriso">Mi è venuto da sorridere.</button>
+    <button type="button" class="voce staccata" aria-pressed="false" data-voce="niente">Niente di particolare.</button>
+  </div>
+
+  <label for="parole">Vuoi dirlo con parole tue?</label>
+  <textarea id="parole" rows="2" maxlength="500"></textarea>
+
+  <button type="button" class="avanti" id="avanti">Avanti</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SB_URL = 'https://wbtougychlhnlcnonqge.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndidG91Z3ljaGxobmxjbm9ucWdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0MTQ0MTUsImV4cCI6MjA5MDk5MDQxNX0.QwYWbaOkquJCwOHV6e9w38bLGEO-iNzuH7mwBVgTa9E';
+  var ATTESA_MAX = 5000;   // oltre, si va alla proposta lo stesso
+  var qs = new URLSearchParams(location.search);
+  var u = qs.get('u');
+  var nome = (qs.get('nome') || '').trim();
+  if (!u) return;          // il redirect è già partito nell'<head>
+
+  // il nome arriva dall'URL: solo textContent
+  if (nome) document.getElementById('titolo').textContent = nome + ", com'è andata?";
+
+  var voci = Array.prototype.slice.call(document.querySelectorAll('.voce'));
+  var avanti = document.getElementById('avanti');
+  var parole = document.getElementById('parole');
+
+  function scelta(b) { return b.getAttribute('aria-pressed') === 'true'; }
+  voci.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var accesa = !scelta(b);
+      b.setAttribute('aria-pressed', String(accesa));
+      if (!accesa) return;
+      // "Niente di particolare" toglie le altre, e un'altra toglie "Niente di particolare"
+      voci.forEach(function (x) {
+        if (x !== b && (b.dataset.voce === 'niente' || x.dataset.voce === 'niente')) x.setAttribute('aria-pressed', 'false');
+      });
+    });
+  });
+
+  function allaProposta() {
+    location.href = '/proposta-open.html?u=' + encodeURIComponent(u) + (nome ? '&nome=' + encodeURIComponent(nome) : '');
+  }
+
+  avanti.addEventListener('click', async function () {
+    var scelte = voci.filter(scelta).map(function (b) { return b.dataset.voce; });
+    var testo = parole.value.trim();
+    if (!scelte.length && !testo) { allaProposta(); return; }
+    avanti.disabled = true;
+    avanti.textContent = 'Un attimo…';
+    var stop = new AbortController();
+    var timer = setTimeout(function () { stop.abort(); }, ATTESA_MAX);
+    try {
+      var r = await fetch(SB_URL + '/rest/v1/rpc/salva_sentito_prima', {
+        method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_persona_id: u, p_voci: scelte, p_parole: testo || null }),
+        signal: stop.signal
+      });
+      if (!r.ok) console.warn('[sentito-prima] non salvato', r.status);
+    } catch (e) {
+      console.warn('[sentito-prima] non salvato', e);   // mai fermare la persona qui
+    }
+    clearTimeout(timer);
+    allaProposta();
+  });
+
+  // tornando indietro dalla proposta il bottone deve essere di nuovo toccabile
+  window.addEventListener('pageshow', function () { avanti.disabled = false; avanti.textContent = 'Avanti'; });
+})();
+</script>
+</body>
+</html>
