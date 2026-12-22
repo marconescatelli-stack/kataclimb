@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+<!-- KC-BUILD: agenda v3.129 · 2026-12-22 · PRIVATE SEGNATE A MANO IN AGENDA (decisione Marco 22 dic: una lezione privata e' una lezione privata, online o segnata a mano finisce nella stessa agenda; caso Claudia Rinauro con Francesca Piccioni, venerdi' 18/12 ore 17). Solo staff, nelle viste Tutti i corsi, Bambini e Ragazzi e Prima Lezione: ogni riga di lezioni_private con stato 'fatta' e ora di inizio compare nel suo giorno e nella sua ora come "Lezione privata · allievo · istruttore · segnata a mano" (card viola tra le lezioni in ordine di ora; nella griglia Tutti una riga "Private a mano"). Al tocco, modale con quando, allievo, istruttore, compenso, note; la segreteria da li' la annulla (stato 'annullata' con il motivo, mai cancellata). SEGNA DALL'AGENDA: sopra la griglia il bottone "+ Segna una lezione privata" apre un modulo unico (istruttore — solo la segreteria sceglie per chi —, allievo cercato con cerca_persona_staff o scritto a mano, giorno non futuro, ora di inizio e di fine obbligatorie) che scrive la stessa riga di lezioni_private del portale (stesso insert, importo dal trigger del DB: nessun secondo percorso). Uscire con dati scritti chiede "Sei sicuro?". La RLS decide chi vede cosa: l'istruttore le sue, la segreteria tutte. Se l'orario fisso della Lezione Privata Bambini e' chiuso per quella data (slot_chiusure), non ha prenotati e nella stessa ora c'e' una privata a mano, lo slot vuoto non si mostra: si vede una lezione sola. Lettura fallita (RLS, rete) = nessuna privata, il resto dell'agenda invariato. Scritture: solo lezioni_private (insert e annullo), con le policy gia' esistenti. CUMULA v3.128. -->
 <!-- KC-BUILD: agenda v3.128 · 2026-12-21 · COSA HAI SENTITO PRIMA DELLA PROPOSTA (Marco 21 dic, sentito-prima v1.0, sql/sentito/01): carica /kc-proposta-open.js?v=1.3, il codice QR e il link WhatsApp della Proposta Open aprono prima sentito-prima.html e da lì la proposta. Nient'altro. CUMULA v3.127. -->
 <!-- KC-BUILD: agenda v3.127 · 2026-12-18 · CORSO GIOVANI KATACLIMB (18–24): PRESENZA A CHI NON HA IL GIOVEDÌ FISSO (Marco 18 dic, segnalazione di Roberta, caso Emanuele Drizzi: abbonato Giovani senza giorno fisso, venuto il giovedì; in "+ Presenza di recupero" il suo nome non c’era, perché la tendina elencava solo chi è collegato a un altro giorno). Sulla lezione del Corso Giovani KataClimb (18–24) la tendina di "+ Presenza di recupero" elenca anche gli abbonati Giovani attivi senza giorno fisso (lettura di iscrizioni_minori, solo staff). Chi viene segnato così compare in elenco col nome e il tag "Recupero", con Presente / Assente / Togli il segno. Nessuna modifica al DB: marca_presenza_abbonato lo accettava già. Solo registro: scadenze, pagamenti, giorni fissi e prenotazione della settimana non si toccano. Altri corsi invariati. CUMULA v3.126. -->
 <!-- KC-BUILD: agenda v3.126 · 2026-12-15 · PRIMA LEZIONE GIÀ PASSATA: "+ AGGIUNGI CHI C’ERA" (caso Edoardo Angelè: Prima Lezione Bambini del 02/12 pagata in Accademia, mai prenotata; la segreteria non aveva modo di segnarla). Vista segreteria, famiglia Prima Lezione: sulle lezioni passate degli ultimi 60 giorni il bottone del lead picker compare con la scritta "+ Aggiungi chi c’era" (anche se la lezione era piena: la capienza la controlla comunque il DB). Stesso lead picker e stessa scrittura di "+ Prenota"; poi P o A accanto al nome come per ogni Prima Lezione. Nessun avviso all’istruttore: il trigger avvisa solo per date da oggi in poi. Nient’altro. -->
@@ -387,6 +388,16 @@
   .festa-card .festa-cosa { font-size:15px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
   .festa-card .festa-sub { font-size:13px; font-weight:400; color:var(--muted); margin-top:2px; }
   .gblk.festa { background:#DB2777; font-size:13px; }
+  .festa-card.privata-mano { background:#F5F3FF; border-color:#7C3AED55; border-left-color:#7C3AED; }
+  .festa-card.privata-mano:hover { border-color:#7C3AED; }
+  .gblk.privata-mano { background:#7C3AED; font-size:13px; }
+  .privata-bar { margin:0 0 .6rem; }
+  .privata-bar button { background:var(--ink); color:#fff; border:none; border-radius:8px; padding:.65rem 1.1rem; font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+  .modal input[type=date], .modal input[type=time] { width:100%; padding:.6rem .8rem; border:1px solid var(--border); border-radius:8px; background:#fff; font-family:inherit; font-size:16px; color:var(--ink); margin-top:.3rem; box-sizing:border-box; }
+  .pvm-ris { display:flex; flex-direction:column; gap:.35rem; margin-top:.5rem; }
+  .pvm-ris button { text-align:left; background:#fff; border:1px solid var(--border); border-radius:8px; padding:.55rem .8rem; font:inherit; font-size:15px; color:var(--ink); cursor:pointer; }
+  .pvm-scelto { margin-top:.5rem; padding:.55rem .8rem; background:#F5F3FF; border:1px solid #7C3AED55; border-radius:8px; font-size:15px; font-weight:700; }
+  .pvm-due { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
   .festa-det { background:#fff; border-radius:8px; padding:.9rem 1.1rem; font-size:15px; line-height:1.5; }
   .festa-det div { margin-bottom:.25rem; overflow-wrap:anywhere; }
   .festa-det b { color:var(--ink); }
@@ -481,6 +492,7 @@
       </div>
     </div>
     <div id="eventiStrip" style="display:none;margin:0 0 .6rem"></div>
+    <div id="privata-bar" class="privata-bar" style="display:none"><button type="button" id="privata-nuova">+ Segna una lezione privata</button></div>
     <div id="grid" class="grid"><div class="empty">Caricamento…</div></div>
   </div>
 </div>
@@ -496,6 +508,47 @@
     <div class="modal-actions">
       <button class="btn-ann" id="prenota-annulla">Annulla</button>
       <button class="btn-ok" id="prenota-conferma">Prenota</button>
+    </div>
+  </div>
+</div>
+
+<!-- v3.129 Modale dettagli lezione privata segnata a mano (solo staff, sola lettura) -->
+<div id="modal-privata" class="modal-bg">
+  <div class="modal">
+    <h3>Lezione privata · segnata a mano</h3>
+    <div class="festa-det" id="privata-det"></div>
+    <div id="privata-det-msg" class="modal-msg"></div>
+    <div class="modal-actions">
+      <button class="btn-warn" id="privata-annulla-lez" style="display:none">Annulla questa lezione</button>
+      <button class="btn-ann" id="privata-chiudi">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<!-- v3.129 Modale "Segna una lezione privata" (solo staff): scrive lezioni_private come il portale -->
+<div id="modal-privata-nuova" class="modal-bg">
+  <div class="modal">
+    <h3>Segna una lezione privata</h3>
+    <p style="font-size:14px;margin:.4rem 0 0">Una lezione privata concordata a voce, già fatta. Finisce in agenda e nei compensi dell’istruttore.</p>
+    <div id="pvm-ist-box">
+      <label for="pvm-ist">Istruttore</label>
+      <select id="pvm-ist"></select>
+    </div>
+    <label for="pvm-q">Allievo</label>
+    <input type="text" id="pvm-q" placeholder="Nome o cognome" autocomplete="off">
+    <div style="margin-top:.5rem"><button type="button" class="btn-ann" id="pvm-cerca" style="padding:.55rem 1rem;border-radius:8px;cursor:pointer;font:inherit;font-size:15px">Cerca tra le persone</button></div>
+    <div id="pvm-ris" class="pvm-ris"></div>
+    <div id="pvm-scelto" class="pvm-scelto" style="display:none"></div>
+    <label for="pvm-data">Giorno</label>
+    <input type="date" id="pvm-data">
+    <div class="pvm-due">
+      <div><label for="pvm-oi">Dalle</label><input type="time" id="pvm-oi" step="900"></div>
+      <div><label for="pvm-of">Alle</label><input type="time" id="pvm-of" step="900"></div>
+    </div>
+    <div id="pvm-msg" class="modal-msg"></div>
+    <div class="modal-actions">
+      <button class="btn-ann" id="pvm-esci">Esci</button>
+      <button class="btn-ok" id="pvm-salva" style="background:var(--ink)">Segna la lezione</button>
     </div>
   </div>
 </div>
@@ -811,6 +864,9 @@
   const FESTA_TIPO = 'festa_sabato';
   const FESTA_TAB = ['tutti', 'bambini'];
   let festeSettimana = [];
+  // v3.129 — PRIVATE SEGNATE A MANO (decisione Marco 22 dic): le righe di lezioni_private entrano in agenda, solo staff.
+  const PRIVATA_MANO_TAB = ['tutti', 'bambini', 'prima_lezione'];
+  let privateSettimana = [];
   const escF = (v) => v == null ? '' : String(v).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
   const STATI_MANOVRA = ['prenotato', 'svolto'];
   // v3.99/v3.100 — 7b TURNI (impegni_staff, RPC impegno_mi_segno/mi_tolgo): chi si segna su uno slot. Componente generico: oggi gli slot scuola,
@@ -1622,6 +1678,14 @@
     };
     document.getElementById('prenota-annulla').onclick = () => closeModal('modal-prenota');
     document.getElementById('festa-chiudi').onclick = () => closeModal('modal-festa'); // v3.110
+    document.getElementById('privata-chiudi').onclick = () => closeModal('modal-privata'); // v3.129
+    document.getElementById('privata-annulla-lez').onclick = privataAnnulla;
+    document.getElementById('privata-nuova').onclick = pvmApri;
+    document.getElementById('pvm-cerca').onclick = pvmCerca;
+    document.getElementById('pvm-q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pvmCerca(); } });
+    document.getElementById('pvm-q').addEventListener('input', () => { pvm.persona = null; pvmScelto(); });
+    document.getElementById('pvm-esci').onclick = pvmEsci;
+    document.getElementById('pvm-salva').onclick = pvmSalva;
     document.getElementById('prenota-conferma').onclick = onPrenotaConferma;
     document.getElementById('disdici-annulla').onclick = () => closeModal('modal-disdici');
     document.getElementById('disdici-conferma').onclick = onDisdiciConferma;
@@ -1786,6 +1850,166 @@
       + riga('Importo', f.importo != null ? escF(Number(f.importo).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' })) : '')
       + riga('Note', escF(f.note));
     openModal('modal-festa');
+  }
+
+  // v3.129 — private segnate a mano nella settimana (solo staff). La RLS fa il resto: l'istruttore legge le sue, la segreteria tutte.
+  async function caricaPrivateSettimana(lun, dom) {
+    if (viewMode === 'allievo' || !isStaff() || !PRIVATA_MANO_TAB.includes(currentTipo)) return [];
+    try {
+      const { data, error } = await sb.from('lezioni_private')
+        .select('id, user_id, persona_id, allievo_nome, data, ora_inizio, ora_fine, euro, stato, note')
+        .eq('stato', 'fatta').gte('data', isoD(lun)).lte('data', isoD(dom));
+      if (error) throw error;
+      const righe = (data || []).filter(r => r.ora_inizio);
+      const ids = [...new Set(righe.map(r => r.persona_id).filter(Boolean))];
+      const nomi = {};
+      if (ids.length) {
+        const pn = await sb.from('persone').select('id, nome, cognome').in('id', ids);
+        if (!pn.error) (pn.data || []).forEach(x => { nomi[x.id] = ((x.nome || '') + ' ' + (x.cognome || '')).trim(); });
+      }
+      return righe.map(r => {
+        const fin = r.ora_fine || r.ora_inizio;
+        return { ...r, allievo: (r.persona_id && nomi[r.persona_id]) || r.allievo_nome || 'Allievo',
+          ini: String(r.ora_inizio).slice(0, 5), fin: r.ora_fine ? String(r.ora_fine).slice(0, 5) : '',
+          dtInizio: slotDateTime(r.data, r.ora_inizio), dtFine: slotDateTime(r.data, fin) };
+      }).sort((a, b) => a.dtInizio - b.dtInizio);
+    } catch (err) {
+      console.warn('[private a mano]', err?.message || err);
+      return [];
+    }
+  }
+  const privataIstruttore = (r) => (staffNomi && staffNomi[r.user_id] && staffNomi[r.user_id].nome) || '';
+  // "Lezione privata · <allievo> · <istruttore>"
+  const privataRiga = (r) => ['Lezione privata', r.allievo, privataIstruttore(r)].filter(Boolean).map(escF).join(' · ');
+  const privataOra = (r) => escF(r.ini) + (r.fin ? '–' + escF(r.fin) : '');
+  function renderPrivataCard(r, i, now) {
+    const d = festaData(r);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'festa-card privata-mano' + (r.dtFine < now ? ' passato' : '');
+    b.dataset.privata = i;
+    b.innerHTML = `<div><strong>${GIORNI_BR[(d.getDay() + 6) % 7]} ${d.getDate()} ${MESI_BR[d.getMonth()]}</strong>
+        <div class="ora">${privataOra(r)}</div></div>
+      <div><div class="festa-cosa">${privataRiga(r)}</div><div class="festa-sub">Segnata a mano · tocca per i dettagli</div></div>`;
+    b.addEventListener('click', () => apriPrivata(i));
+    return b;
+  }
+  function apriPrivata(i) {
+    const r = privateSettimana[i]; if (!r) return;
+    const d = festaData(r);
+    const riga = (l, v) => (v == null || v === '') ? '' : `<div><b>${l}:</b> ${v}</div>`;
+    document.getElementById('privata-det').innerHTML =
+        riga('Quando', `${GIORNI[(d.getDay() + 6) % 7]} ${d.getDate()} ${MESI_BR[d.getMonth()]} · ${privataOra(r)}`)
+      + riga('Allievo', escF(r.allievo))
+      + riga('Istruttore', escF(privataIstruttore(r)))
+      + riga('Compenso istruttore', r.euro != null ? escF(Number(r.euro).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' })) : '')
+      + riga('Note', escF(r.note))
+      + `<div style="margin-top:.6rem">Questa lezione è stata segnata a mano, non prenotata online. ${isStaffCompleto()
+          ? 'Se è sbagliata, annullala qui e segnala di nuovo: resta traccia dell’annullo.'
+          : 'Se è sbagliata, dillo alla segreteria: la annulla lei e la segni di nuovo.'}</div>`;
+    privataAperta = r;
+    document.getElementById('privata-det-msg').textContent = '';
+    document.getElementById('privata-annulla-lez').style.display = isStaffCompleto() ? '' : 'none';
+    openModal('modal-privata');
+  }
+  let privataAperta = null;
+  // Annullo (solo segreteria, come nel portale): stato 'annullata' con il motivo nelle note. Mai cancellata.
+  async function privataAnnulla() {
+    const r = privataAperta; if (!r || !isStaffCompleto()) return;
+    const motivo = (window.prompt('Perché annulli questa lezione privata? (resta scritto nelle note)') || '').trim();
+    if (!motivo) return;
+    const btn = document.getElementById('privata-annulla-lez'), msg = document.getElementById('privata-det-msg');
+    btn.disabled = true; msg.textContent = '';
+    try {
+      const nota = [r.note, 'Annullata dall’agenda: ' + motivo].filter(Boolean).join(' · ');
+      const { error } = await sb.from('lezioni_private').update({ stato: 'annullata', note: nota }).eq('id', r.id).select('id').single();
+      if (error) throw error;
+      closeModal('modal-privata'); toast('✓ Lezione privata annullata'); render();
+    } catch (err) {
+      console.warn('[privata annulla]', err?.message || err);
+      msg.textContent = 'Non sono riuscito ad annullarla. Riprova.';
+    } finally { btn.disabled = false; }
+  }
+
+  // v3.129 — SEGNA UNA LEZIONE PRIVATA dall'agenda. Stessa riga di lezioni_private del portale (profilo istruttore e
+  // Segreteria → Turni): user_id = istruttore, persona_id oppure allievo_nome, data, ore. L'importo lo mette il trigger del DB.
+  let pvm = { persona: null };
+  const pvmOggi = () => isoD(new Date());
+  const pvmMsg = (t) => { document.getElementById('pvm-msg').textContent = t || ''; };
+  function pvmScelto() {
+    const el = document.getElementById('pvm-scelto');
+    if (pvm.persona) { el.style.display = ''; el.textContent = 'Allievo: ' + pvm.persona.nome; }
+    else { el.style.display = 'none'; el.textContent = ''; }
+  }
+  async function pvmApri() {
+    if (!isStaff()) return;
+    pvm = { persona: null };
+    if (!staffNomi) {
+      try {
+        const rn = await sb.from('profiles').select('user_id, nome, cognome, staff_role').not('staff_role', 'is', null);
+        if (!rn.error && rn.data) { staffNomi = {}; rn.data.forEach(p => { staffNomi[p.user_id] = { nome: ((p.nome || '') + ' ' + (p.cognome || '')).trim() || 'Staff', staff_role: p.staff_role }; }); }
+      } catch (e) { console.warn('[privata staff]', e && e.message); }
+    }
+    const box = document.getElementById('pvm-ist-box'), sel = document.getElementById('pvm-ist');
+    if (isStaffCompleto()) {
+      const ist = Object.keys(staffNomi || {}).filter(u => /^staff_(istruttore_|creator)/.test(staffNomi[u].staff_role || ''))
+        .sort((a, b) => staffNomi[a].nome.localeCompare(staffNomi[b].nome, 'it'));
+      sel.innerHTML = '<option value="">Scegli chi ha fatto la lezione</option>' + ist.map(u => `<option value="${escF(u)}">${escF(staffNomi[u].nome)}</option>`).join('');
+      box.style.display = '';
+    } else { sel.innerHTML = ''; box.style.display = 'none'; }
+    document.getElementById('pvm-q').value = '';
+    document.getElementById('pvm-ris').innerHTML = '';
+    const d = document.getElementById('pvm-data'); d.max = pvmOggi(); d.value = pvmOggi();
+    document.getElementById('pvm-oi').value = ''; document.getElementById('pvm-of').value = '';
+    pvmScelto(); pvmMsg('');
+    openModal('modal-privata-nuova');
+  }
+  async function pvmCerca() {
+    const q = String(document.getElementById('pvm-q').value || '').trim(), box = document.getElementById('pvm-ris');
+    pvmMsg(''); box.innerHTML = '';
+    if (q.length < 2) { pvmMsg('Scrivi almeno due lettere del nome o del cognome.'); return; }
+    try {
+      const { data, error } = await sb.rpc('cerca_persona_staff', { p_q: q });
+      if (error) throw error;
+      const ris = data || [];
+      if (!ris.length) { box.innerHTML = '<div style="font-size:14px">Nessuna persona trovata. Se non è ancora nel portale, lascia scritto nome e cognome qui sopra: la lezione si segna lo stesso.</div>'; return; }
+      ris.slice(0, 8).forEach(r => {
+        const b = document.createElement('button'); b.type = 'button';
+        const nome = ((r.nome || '') + ' ' + (r.cognome || '')).trim();
+        b.textContent = nome;
+        b.addEventListener('click', () => { pvm.persona = { id: r.persona_id, nome }; document.getElementById('pvm-q').value = nome; box.innerHTML = ''; pvmScelto(); });
+        box.appendChild(b);
+      });
+    } catch (err) { console.warn('[privata cerca]', err?.message || err); pvmMsg('La ricerca non ha funzionato. Riprova.'); }
+  }
+  function pvmEsci() {
+    const scritto = pvm.persona || String(document.getElementById('pvm-q').value || '').trim() || document.getElementById('pvm-oi').value;
+    if (scritto && !window.confirm('Sei sicuro? Se esci adesso la lezione privata non viene segnata: non compare in agenda e non entra nei compensi.')) return;
+    closeModal('modal-privata-nuova');
+  }
+  async function pvmSalva() {
+    const g = id => String(document.getElementById(id).value || '').trim();
+    const ist = isStaffCompleto() ? g('pvm-ist') : userId, nome = g('pvm-q'), d = g('pvm-data'), a = g('pvm-oi'), b = g('pvm-of');
+    if (!ist) { pvmMsg('Scegli l’istruttore che ha fatto la lezione.'); return; }
+    if (!pvm.persona && nome.length < 3) { pvmMsg('Scrivi nome e cognome dell’allievo, oppure cercalo e toccalo.'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { pvmMsg('Scegli il giorno della lezione.'); return; }
+    if (d > pvmOggi()) { pvmMsg('La lezione si segna dopo averla fatta: scegli oggi o un giorno passato.'); return; }
+    if (!a || !b) { pvmMsg('Metti l’ora di inizio e l’ora di fine: servono per vederla in agenda.'); return; }
+    if (b <= a) { pvmMsg('L’ora di fine deve essere dopo l’ora di inizio.'); return; }
+    const riga = { user_id: ist, data: d, ora_inizio: a, ora_fine: b };
+    if (pvm.persona) riga.persona_id = pvm.persona.id; else riga.allievo_nome = nome;
+    if (ist !== userId) riga.segnato_da = userId;
+    const btn = document.getElementById('pvm-salva'); btn.disabled = true; pvmMsg('');
+    try {
+      const { data, error } = await sb.from('lezioni_private').insert(riga).select('id, euro').single();
+      if (error) throw error;
+      closeModal('modal-privata-nuova');
+      toast('✓ Lezione privata segnata' + (data && data.euro != null ? ' · ' + Number(data.euro).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' }) + ' all’istruttore' : ''));
+      render();
+    } catch (err) {
+      console.warn('[privata salva]', err?.message || err);
+      pvmMsg('Non sono riuscito a salvare. Riprova; se continua, dillo alla segreteria.');
+    } finally { btn.disabled = false; }
   }
 
   // v3.102 — Corso Manovra in Sosta KataClimb: chi e' prenotato (o ha gia' fatto la lezione) negli slot della settimana.
@@ -1996,16 +2220,19 @@
     const dom = addG(lun, 6);
     document.getElementById('range').textContent = `Settimana ${fmt(lun)} – ${fmt(dom)}`;
     renderEventiSettimana(lun, dom); // v3.65: eventi Accademia della settimana (read-only, non blocca)
+    document.getElementById('privata-bar').style.display = (viewMode !== 'allievo' && isStaff() && PRIVATA_MANO_TAB.includes(currentTipo)) ? '' : 'none'; // v3.129
 
     try {
-      const [slots, prenot, feste, rChiuseSett] = await Promise.all([
+      const [slots, prenot, feste, privateMano, rChiuseSett] = await Promise.all([
         caricaSlot(),
         caricaPrenotSettimana(lun, dom),
         caricaFesteSettimana(lun, dom), // v3.110 — mai errore: lettura fallita = []
+        caricaPrivateSettimana(lun, dom), // v3.129 — mai errore: lettura fallita = []
         sb.from('slot_chiusure').select('slot_id, data').gte('data', isoD(lun)).lte('data', isoD(dom)) // v3.116 — lettura fallita = nessuna chiusura, la settimana si vede come prima
       ]);
       const chiuseSett = new Set(((rChiuseSett && rChiuseSett.data) || []).map(r => r.slot_id + '|' + r.data));
       festeSettimana = feste;
+      privateSettimana = privateMano;
 
       if (!slots.length) {
         const tipoLab = TIPO_LABELS[currentTipo]?.label || currentTipo;
@@ -2057,6 +2284,9 @@
         const pSlot    = prenot.filter(x => x.slot_id === s.id && x.data_lezione === dataIso);
         if (window.GIORNI_CHIUSI && window.GIORNI_CHIUSI.has(dataIso)) continue; // giorno chiuso: niente slot prenotabili
         if (CORSI_CHIUSURA_NASCONDE.includes(s.tipo_corso) && chiuseSett.has(s.id + '|' + dataIso) && !pSlot.length) continue; // v3.116 — orario chiuso in quella data e senza prenotati: non si mostra
+        // v3.129 — orario fisso della Lezione Privata Bambini chiuso in quella data, senza prenotati e con una privata a mano nella stessa ora: si mostra solo la privata
+        if (s.tipo_corso === 'prima_lezione_privata' && chiuseSett.has(s.id + '|' + dataIso) && !pSlot.length
+            && privateSettimana.some(r => r.dtInizio < dtFine && r.dtFine > dtInizio)) continue;
         lezioni.push({ slot:s, data, dataIso, dtInizio, dtFine, passato, prenotazioni:pSlot });
       }
 
@@ -2076,8 +2306,12 @@
       }
 
       // v3.110 — feste del sabato nella fascia giusta: ognuna prima della prima lezione che inizia dopo di lei
-      let fi = 0;
-      const metteFeste = (fino) => { while (fi < festeSettimana.length && (fino == null || festeSettimana[fi].dtInizio <= fino)) { grid.appendChild(renderFestaCard(festeSettimana[fi], fi, now)); fi++; } };
+      let fi = 0, pi = 0;
+      const metteFeste = (fino) => {
+        while (fi < festeSettimana.length && (fino == null || festeSettimana[fi].dtInizio <= fino)) { grid.appendChild(renderFestaCard(festeSettimana[fi], fi, now)); fi++; }
+        // v3.129 — private segnate a mano, stessa regola: ognuna prima della prima lezione che inizia dopo di lei
+        while (pi < privateSettimana.length && (fino == null || privateSettimana[pi].dtInizio <= fino)) { grid.appendChild(renderPrivataCard(privateSettimana[pi], pi, now)); pi++; }
+      };
       for (const lez of lezioni) {
         metteFeste(lez.dtInizio);
         const card = renderSlot(lez, cfg, now);
@@ -2208,9 +2442,24 @@
         html += '</div>';
       }
     }
+    // v3.129 — riga delle private segnate a mano (solo se ce ne sono nella settimana)
+    if (privateSettimana.length) {
+      html += '<div class="gt-ist">Private a mano</div>';
+      for (let d = 0; d < 7; d++) {
+        html += '<div class="gt-cell">';
+        privateSettimana.forEach((r, i) => {
+          if ((festaData(r).getDay() + 6) % 7 !== d) return;
+          html += `<button class="gblk privata-mano${r.dtFine < now ? ' passato' : ''}" data-privata="${i}" title="${privataRiga(r)}">`
+                + `<span class="gblk-t">${privataRiga(r)}</span>`
+                + `<span class="gblk-o">${privataOra(r)}</span></button>`;
+        });
+        html += '</div>';
+      }
+    }
     html += '</div>';
     grid.innerHTML = html;
     grid.querySelectorAll('.gblk[data-festa]').forEach(btn => btn.addEventListener('click', () => apriFesta(+btn.dataset.festa)));
+    grid.querySelectorAll('.gblk[data-privata]').forEach(btn => btn.addEventListener('click', () => apriPrivata(+btn.dataset.privata))); // v3.129
 
     // Clic su un blocco → apre la vista del corso specifico (drill-in)
     const sel = document.getElementById('tipo-select');
