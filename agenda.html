@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+<!-- KC-BUILD: agenda v3.128 · 2026-12-21 · COSA HAI SENTITO PRIMA DELLA PROPOSTA (Marco 21 dic, sentito-prima v1.0, sql/sentito/01): carica /kc-proposta-open.js?v=1.3, il codice QR e il link WhatsApp della Proposta Open aprono prima sentito-prima.html e da lì la proposta. Nient'altro. CUMULA v3.127. -->
 <!-- KC-BUILD: agenda v3.127 · 2026-12-18 · CORSO GIOVANI KATACLIMB (18–24): PRESENZA A CHI NON HA IL GIOVEDÌ FISSO (Marco 18 dic, segnalazione di Roberta, caso Emanuele Drizzi: abbonato Giovani senza giorno fisso, venuto il giovedì; in "+ Presenza di recupero" il suo nome non c’era, perché la tendina elencava solo chi è collegato a un altro giorno). Sulla lezione del Corso Giovani KataClimb (18–24) la tendina di "+ Presenza di recupero" elenca anche gli abbonati Giovani attivi senza giorno fisso (lettura di iscrizioni_minori, solo staff). Chi viene segnato così compare in elenco col nome e il tag "Recupero", con Presente / Assente / Togli il segno. Nessuna modifica al DB: marca_presenza_abbonato lo accettava già. Solo registro: scadenze, pagamenti, giorni fissi e prenotazione della settimana non si toccano. Altri corsi invariati. CUMULA v3.126. -->
 <!-- KC-BUILD: agenda v3.126 · 2026-12-15 · PRIMA LEZIONE GIÀ PASSATA: "+ AGGIUNGI CHI C’ERA" (caso Edoardo Angelè: Prima Lezione Bambini del 02/12 pagata in Accademia, mai prenotata; la segreteria non aveva modo di segnarla). Vista segreteria, famiglia Prima Lezione: sulle lezioni passate degli ultimi 60 giorni il bottone del lead picker compare con la scritta "+ Aggiungi chi c’era" (anche se la lezione era piena: la capienza la controlla comunque il DB). Stesso lead picker e stessa scrittura di "+ Prenota"; poi P o A accanto al nome come per ogni Prima Lezione. Nessun avviso all’istruttore: il trigger avvisa solo per date da oggi in poi. Nient’altro. -->
 <!-- KC-BUILD: agenda v3.125 · 2026-12-15 · LEZIONE SINGOLA GENITORI (decisioni Marco 15 dic, stripe-worker v3.110, DB lezione_singola_genitori/01_lezione_singola_genitori_2026-12-15.sql): il genitore con tipo_prenotazione 'lezione_singola_genitori' compare DENTRO la lezione del Corso Genitori KataClimb di quel giorno (tab Corso Genitori e Tutti) con l'etichetta "Lezione Singola Genitori". P/A e ↔ come la Lezione Singola di Gruppo: si sposta solo su un'altra lezione del Corso Genitori, posti da conteggi_lezione_singola_genitori. Sugli slot del Corso Genitori la capienza a schermo è quella dello slot. La Lezione Singola di Gruppo non cambia. CUMULA v3.124. -->
@@ -732,7 +733,7 @@
      cache-first. Alzarlo a ogni modifica del registro. -->
 <script src="/kc-avvisi.js?v=2"></script>
 <!-- v3.113 — schermata "Proposta Open" con il codice QR (condivisa con oggi.html). ?v= obbligatorio: sw.js serve i .js dalla cache. -->
-<script src="/kc-proposta-open.js?v=1.2"></script>
+<script src="/kc-proposta-open.js?v=1.3"></script>
 
 <script type="module">
   import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
