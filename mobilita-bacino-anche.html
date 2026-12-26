@@ -440,8 +440,8 @@ var G=null;
         var A=[-90,-90,-90,-90,-90,-90], B=[-106,-98,-91,-90,-90,-90], C=[-116,-112,-104,-96,-90,-90], E=[-118,-117,-115,-112,-106,-98];
         var K=[[0,A],[.07,B],[.13,C],[.2,E],[.8,E],[.87,C],[.93,B],[1,A]], u=(ph/(2*Math.PI))%1, i=0; while(u>K[i+1][0])i++;
         var w=(u-K[i][0])/(K[i+1][0]-K[i][0]); w=w*w*(3-2*w); var v=K[i][1].map(function(x,j){return L(x,K[i+1][1][j],w)});
-        function bump(a,b){return u>a&&u<b?Math.sin(Math.PI*(u-a)/(b-a))*.07:0}
-        return brg(v,bump(.3,.45),bump(.45,.6));}},
+        function bump(a,b){return u>a&&u<b?Math.sin(Math.PI*(u-a)/(b-a))*.13:0}
+        var r=brg(v,bump(.3,.45),bump(.45,.6)); r._up=u>.3&&u<.45?"L":u>.45&&u<.6?"R":0; return r;}},
       {cam:[14,26,3.5,.12,.3,0],hot:["thighR","shinR","footR"],matx:1,f:function(t,ph){var q=2*ph;return {root:{p:[0,.26,0],r:[0,0,-90]},thighR:[6+7*Math.sin(q),0,-26+5*Math.cos(q)],thighL:[-50,0,0],shinL:40,armL:[-172,0,0],armR:[-40,0,0],foreR:-105};}},
       {cam:[-62,16,3.2,0,.25,-.05],hot:["thighL","thighR"],f:function(t,ph){var s=prone(),a=L(90,100,(1-Math.cos(2*ph))/2),S=Math.floor(ph/Math.PI)%2===0?"L":"R";s.torso=[86,80,72,62,54];s.armL=[0,0,0];s.armR=[0,0,0];s.foreL=s.foreR=-90;s.shinL=s.shinR=s.footL=s.footR=180;s["thigh"+S]=a;s["shin"+S]=s["foot"+S]=a+90;return s;}},
       {cam:[-28,40,4.2,0,.8,0],hot:["pelvis","shinL","shinR"],f:function(t,ph){
@@ -504,8 +504,9 @@ var G=null;
     }
     function frame(i,mir,ts,px){
       var e=PP[i]; if(i!==ci||mir!==cm){ ci=i; cm=mir; daz=0; del=0; hot(e.hot,mir); musSet(i,mir); mkPath(e,TR[i],mir); bar.visible=guides; ref.visible=guides&&!!e.lvl&&!e.circ; wall.visible=!!e.wall; if(e.wall)wall.position.z=e.wall; mat.rotation.y=e.matx?Math.PI/2:0; }
-      var t=ts===null?1:(1-Math.cos(ts/1700*Math.PI))/2, ph=ts===null?Math.PI:ts/1100; if(px!==undefined){ ph=px; t=(1-Math.cos(px))/2; } var s=e.f(t,ph), ar=guides&&!!s._ar; if(mir)s=mirror(s); apply(s); musUpd(); if(e.lvl)ref.position.set(root.position.x,root.position.y+.02,root.position.z);
+      var t=ts===null?1:(1-Math.cos(ts/1700*Math.PI))/2, ph=ts===null?Math.PI:ts/1100; if(px!==undefined){ ph=px; t=(1-Math.cos(px))/2; } var s=e.f(t,ph), ar=guides&&!!s._ar, up=guides&&s._up; if(mir)s=mirror(s); apply(s); musUpd(); if(e.lvl)ref.position.set(root.position.x,root.position.y+.02,root.position.z);
       arK.visible=arH.visible=ar;
+      if(up){ var pu=J["foot"+up].localToWorld(new T.Vector3(0,0,0)); arH.visible=true; arH.position.set(pu.x,pu.y+.09,pu.z); } // piede che si stacca: freccia rossa verso l'alto
       shl.visible=guides&&!!e.shl; if(shl.visible){ var S2=mir?"L":"R", kk=J["shin"+S2].localToWorld(new T.Vector3(0,0,0)), ff=J["foot"+S2].localToWorld(new T.Vector3(0,0,0)), dd=new T.Vector3(ff.x-kk.x,0,ff.z-kk.z).normalize(); shl.position.set(kk.x+dd.x*.22,kk.y,kk.z+dd.z*.22); shl.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dd); }
       circG.visible=guides&&!!e.circ; if(e.circ){ headM.visible=guides; var cy=s.root.p[1]+.02, sg=Math.floor(ph/Math.PI)%2?-1:1, th2=Math.atan2(root.position.z,root.position.x)+sg*.75; circG.position.set(0,cy,0);
         headM.position.set(CR*Math.cos(th2),cy,CR*Math.sin(th2)); headM.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-sg*Math.sin(th2),0,sg*Math.cos(th2))); } if(ar){ var S=mir?"L":"R", pk=J["shin"+S].localToWorld(new T.Vector3(0,0,0)), pa=J["foot"+S].localToWorld(new T.Vector3(0,0,0)); arK.position.set(pk.x,pk.y-.07,pk.z); arH.position.set(pa.x,pa.y+.07,pa.z); }
