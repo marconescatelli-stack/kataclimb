@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.198 · 2026-12-26 · ESERCIZI A CORPO LIBERO (Marco 26 dic): nel Profilo, accanto a Kata e Logbook, terzo tasto "Corpo libero" (showMySec) con la scheda "Mobilità bacino ed anche" in prova, che apre mobilita-bacino-anche.html (login del portale, diario in mobilita_sessioni, sql/mobilita). In cima al Profilo una scheda regalo che si chiude e non torna (localStorage kc_regalo_mobilita). Nessuna scrittura sul DB da questa pagina. -->
 <!-- KC-BUILD: portale v3.197 · 2026-12-21 · COSA HA SENTITO NEL FASCICOLO (Marco 21 dic, sentito-prima v1.0, sql/sentito/01): nel blocco "📝 Questionario" del fascicolo, sopra i questionari, le risposte date a fine Prima Lezione Adulti dal codice QR (campo "sentito" di get_questionari_persona, che il DB dà solo allo staff): frasi intere e parole della persona. Il diario del percorso non cambia: la persona non le vede. Senza il campo (SQL non applicato) tutto come prima. CUMULA v3.196. -->
 <!-- KC-BUILD: portale v3.196 · 2026-12-18 · CORSO GIOVANI KATACLIMB (18–24): TORNA "📅 CAMBIA GIORNI" (Marco 18 dic, segnalazione di Roberta). La v3.174 (19 nov) l’aveva tolto ai Giovani perché prenotano la lezione settimana per settimana; dal 27 nov (agenda v3.120) chi ha il giovedì come giorno suo è di nuovo in elenco fisso, ma dal fascicolo la segreteria non poteva più collegare nessuno al giovedì. Fascicolo → 🎫 Abbonamenti: il bottone compare anche sull’abbonamento Giovani non scaduto (stessa modale, stessa RPC cambia_giorni_abbonamento, nessuna modifica al DB), con una riga che spiega a chi serve il giorno fisso. Registrazione e rinnovo dell’abbonamento Giovani invariati (non chiedono giorni). Nient’altro. CUMULA v3.195. -->
 <!-- KC-BUILD: portale v3.195 · 2026-12-15 · APRI E SISTEMA PER CHI NON È NEL PORTALE (caso Edoardo Angelè, Prima Lezione Bambini pagata in Accademia il 02/12; DB minore_referente_ruoli_staff_veri, agenda v3.126). Voce "Da sistemare nel portale" senza persona e senza lead: non si apre più l’agenda (dove la persona non c’è) ma alInserisciPrima: per un minore (pupi, bambini, ragazzi nel testo della voce) "Nuovo minore con referente" con nome e cognome già scritti, per un adulto Inserisci contatto. Creato il minore, alDopoMinore propone l’agenda sulla data della lezione (?data=&tipo=prima_lezione_bambini|ragazzi) dove la segreteria usa "+ Aggiungi chi c’era" e poi P/A; al ritorno la console chiede "L’hai sistemato?" come sempre. Menu fascia del modulo: "Bambini (fino a 11 anni)" al posto di "Bambini 6–11" (i più piccoli li inserisce la segreteria come eccezione, Master v4.0 §4.1). Nessuna RPC nuova, nessuna scrittura nuova. Nient’altro. -->
@@ -1607,6 +1608,18 @@ fill="#1d4ed8" stroke="none">
 
     <!-- ═══ MY PROFILE VIEW ═══ -->
     <div id="nav-profilo-view" class="screen active">
+      <!-- v3.198 — scheda regalo del lancio: si chiude e non torna (kc_regalo_mobilita) -->
+      <div id="my-regalo-mobilita" class="card" style="display:none;margin-bottom:18px;padding:14px 16px;border:1px solid #B45309">
+        <div style="display:flex;align-items:flex-start;gap:12px">
+          <div style="font-size:26px;line-height:1">🎁</div>
+          <div style="flex:1">
+            <div style="font-weight:700;font-size:15px;margin-bottom:4px">Un regalo per te: Mobilità bacino ed anche</div>
+            <p style="font-size:14px;color:var(--text2);line-height:1.5;margin:0 0 10px">È un test: un quarto d'ora guidato da fare per conto tuo. Poi lo ritrovi sempre qui nel Profilo, nel tasto "Corpo libero" accanto a Kata e Logbook.</p>
+            <a href="mobilita-bacino-anche.html" onclick="kcRegaloMobilitaChiudi()" class="btn" style="display:inline-block;background:#1B4965;color:#fff;font-size:14px;padding:11px 20px;text-decoration:none">Provala &rarr;</a>
+            <button type="button" onclick="kcRegaloMobilitaChiudi()" class="btn btn-g" style="font-size:14px;padding:11px 16px;margin-left:6px">Chiudi</button>
+          </div>
+        </div>
+      </div>
       <!-- v3.160 — Promemoria domanda di iscrizione (renderPromemoriaDomanda, iscrizione_stato) -->
       <div id="my-domanda-isc"></div>
       <!-- v3.149 — Da saldare: crediti aperti dell'allievo e dei figli (renderMieiCrediti, get_miei_crediti) -->
@@ -1673,6 +1686,7 @@ fill="#1d4ed8" stroke="none">
       <div class="sec-tog fu2">
         <button class="active" id="my-tog-kata" onclick="showMySec('kata')"><span style="font-size:14px">🧗</span> Kata</button>
         <button id="my-tog-logbook" onclick="showMySec('logbook')"><span style="font-size:14px">🪨</span> Logbook</button>
+        <button id="my-tog-corpo" onclick="showMySec('corpo')"><span style="font-size:14px">🤸</span> Corpo libero</button>
       </div>
 
       <!-- My Kata -->
@@ -1700,6 +1714,20 @@ fill="#1d4ed8" stroke="none">
           </button>
         </div>
         <div id="my-logbook-list"></div>
+      </div>
+
+      <!-- v3.198 — Esercizi a corpo libero: da fare per conto proprio, a casa o in Accademia. Oggi uno solo, in prova. -->
+      <div id="my-sec-corpo" class="screen">
+        <div style="margin-bottom:14px">
+          <h2 style="font-family:var(--serif);font-size:17px;font-weight:300">Esercizi a <em>corpo libero</em></h2>
+          <p style="font-size:13px;color:var(--text2);margin-top:2px">Da fare per conto tuo: a casa, o in Accademia sui tappeti, prima di salire.</p>
+        </div>
+        <a href="mobilita-bacino-anche.html" class="card" style="display:block;text-decoration:none;color:var(--text);padding:16px">
+          <div style="font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#B45309;margin-bottom:6px">In prova</div>
+          <div style="font-family:var(--serif);font-size:19px;margin-bottom:6px">Mobilità bacino ed anche</div>
+          <p style="font-size:14px;color:var(--text2);line-height:1.5;margin:0 0 12px">Un quarto d'ora guidato per chi sente il bacino e le anche bloccati: la figura ti fa vedere il movimento, la voce ti dà i comandi. Tre sedute a rotazione e il tuo diario della settimana.</p>
+          <span class="btn" style="display:inline-block;background:#1B4965;color:#fff;font-size:14px;padding:12px 22px">Apri la pratica &rarr;</span>
+        </a>
       </div>
     </div>
 
@@ -9720,8 +9748,13 @@ function renderApp(){
 
 function myTab(i){myTabIdx=i;renderTabs('my-course-tabs',i,'my');renderPhase('my-phase-label',CT[i]);renderKataGrid('my-kata-grid',kataVids,profile.step||0,false,i,profile.kata_certs||{},undefined,kataCorsiMiei);}
 
+/* v3.198 — scheda regalo "Mobilità bacino ed anche": si vede finché non la apri o la chiudi */
+function kcRegaloMobilitaChiudi(){try{localStorage.setItem('kc_regalo_mobilita','1')}catch(e){}const el=document.getElementById('my-regalo-mobilita');if(el)el.style.display='none'}
+(function(){let visto=false;try{visto=localStorage.getItem('kc_regalo_mobilita')==='1'}catch(e){}
+  function mostra(){const el=document.getElementById('my-regalo-mobilita');if(el&&!visto)el.style.display='block'}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mostra);else mostra();})();
 function showMySec(id){
-  ['kata','logbook'].forEach(s=>{
+  ['kata','logbook','corpo'].forEach(s=>{
     document.getElementById('my-sec-'+s).style.display=s===id?'block':'none';
     document.getElementById('my-tog-'+s).classList.toggle('active',s===id);
   });
