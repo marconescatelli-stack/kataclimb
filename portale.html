@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.199 · 2026-12-26 · DÌ LA TUA (Marco 26 dic): nel Profilo, sotto la scheda regalo, il tasto "Dì la tua" apre mo-dilatua: tre scelte (ho un'idea / non trovo una cosa / non capisco una cosa) e un testo; scrive in segnalazioni_portale (sql/segnalazioni, RLS: ognuno le sue, il creator le legge tutte). Per il creator la stessa finestra mostra sotto le ultime 40, con nome e data. Le legge anche il controllo serale "Idee e segnalazioni". -->
 <!-- KC-BUILD: portale v3.198 · 2026-12-26 · RITUALI A CORPO LIBERO (Marco 26 dic): nel Profilo, accanto a Kata e Logbook, terzo tasto "Rituali a corpo libero" (showMySec) con la scheda "Mobilità bacino ed anche" in prova, che apre mobilita-bacino-anche.html (login del portale, diario in mobilita_sessioni, sql/mobilita). In cima al Profilo una scheda regalo che si chiude e non torna (localStorage kc_regalo_mobilita). Nessuna scrittura sul DB da questa pagina. -->
 <!-- KC-BUILD: portale v3.197 · 2026-12-21 · COSA HA SENTITO NEL FASCICOLO (Marco 21 dic, sentito-prima v1.0, sql/sentito/01): nel blocco "📝 Questionario" del fascicolo, sopra i questionari, le risposte date a fine Prima Lezione Adulti dal codice QR (campo "sentito" di get_questionari_persona, che il DB dà solo allo staff): frasi intere e parole della persona. Il diario del percorso non cambia: la persona non le vede. Senza il campo (SQL non applicato) tutto come prima. CUMULA v3.196. -->
 <!-- KC-BUILD: portale v3.196 · 2026-12-18 · CORSO GIOVANI KATACLIMB (18–24): TORNA "📅 CAMBIA GIORNI" (Marco 18 dic, segnalazione di Roberta). La v3.174 (19 nov) l’aveva tolto ai Giovani perché prenotano la lezione settimana per settimana; dal 27 nov (agenda v3.120) chi ha il giovedì come giorno suo è di nuovo in elenco fisso, ma dal fascicolo la segreteria non poteva più collegare nessuno al giovedì. Fascicolo → 🎫 Abbonamenti: il bottone compare anche sull’abbonamento Giovani non scaduto (stessa modale, stessa RPC cambia_giorni_abbonamento, nessuna modifica al DB), con una riga che spiega a chi serve il giorno fisso. Registrazione e rinnovo dell’abbonamento Giovani invariati (non chiedono giorni). Nient’altro. CUMULA v3.195. -->
@@ -1620,6 +1621,8 @@ fill="#1d4ed8" stroke="none">
           </div>
         </div>
       </div>
+      <!-- v3.199 — Dì la tua: idee e segnalazioni di allievi e genitori (kcDiLaTuaApri, segnalazioni_portale) -->
+      <div style="margin-bottom:18px"><button type="button" class="btn" onclick="kcDiLaTuaApri()" style="width:100%;background:#1B4965;color:#fff;font-size:14px;padding:13px 16px">💬 Dì la tua: idee e segnalazioni</button></div>
       <!-- v3.160 — Promemoria domanda di iscrizione (renderPromemoriaDomanda, iscrizione_stato) -->
       <div id="my-domanda-isc"></div>
       <!-- v3.149 — Da saldare: crediti aperti dell'allievo e dei figli (renderMieiCrediti, get_miei_crediti) -->
@@ -2494,6 +2497,25 @@ fill="#1d4ed8" stroke="none">
   </div>
 </div>
 
+<!-- v3.199 — Dì la tua -->
+<div id="mo-dilatua" class="mo hidden">
+  <div class="mo-box">
+    <h3>Dì la tua</h3>
+    <p style="font-size:14px;color:var(--text2);line-height:1.5;margin:6px 0 12px">Il portale lo sviluppiamo insieme. Scrivici un'idea, una cosa che non trovi o una cosa che non capisci.</p>
+    <div id="dlt-tipi" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" name="dlt-tipo" value="idea" checked> Ho un'idea</label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" name="dlt-tipo" value="non_trovo"> Non trovo una cosa</label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" name="dlt-tipo" value="non_capisco"> Non capisco una cosa</label>
+    </div>
+    <textarea id="dlt-testo" class="input" rows="5" maxlength="2000" placeholder="Scrivi qui, con parole tue" style="margin-bottom:10px;font-size:15px;resize:vertical"></textarea>
+    <div id="dlt-msg" style="font-size:14px;min-height:20px;margin-bottom:10px;color:var(--text2)"></div>
+    <div style="display:flex;gap:7px">
+      <button class="btn" id="dlt-invia" style="flex:1;background:#1B4965;color:#fff;font-size:14px;padding:12px" onclick="kcDiLaTuaInvia()">Invia</button>
+      <button class="btn btn-g" style="font-size:14px;padding:12px 16px" onclick="closeModal('mo-dilatua')">Chiudi</button>
+    </div>
+    <div id="dlt-elenco" style="margin-top:18px"></div>
+  </div>
+</div>
 <div id="mo-outing" class="mo hidden">
   <div class="mo-box">
     <h3>Nuova Uscita Roccia</h3>
@@ -9748,6 +9770,33 @@ function renderApp(){
 
 function myTab(i){myTabIdx=i;renderTabs('my-course-tabs',i,'my');renderPhase('my-phase-label',CT[i]);renderKataGrid('my-kata-grid',kataVids,profile.step||0,false,i,profile.kata_certs||{},undefined,kataCorsiMiei);}
 
+/* v3.199 — Dì la tua: idee e segnalazioni in segnalazioni_portale. Il creator vede sotto le ultime 40. */
+const DLT_TIPO={idea:"Idea",non_trovo:"Non trovo",non_capisco:"Non capisco"};
+function kcDiLaTuaApri(){document.getElementById('dlt-msg').textContent='';document.getElementById('dlt-invia').disabled=false;openModal('mo-dilatua');kcDiLaTuaElenco()}
+async function kcDiLaTuaInvia(){
+  const msg=document.getElementById('dlt-msg'),btn=document.getElementById('dlt-invia'),ta=document.getElementById('dlt-testo');
+  const testo=(ta.value||'').trim(),r=document.querySelector('input[name="dlt-tipo"]:checked'),tipo=r?r.value:'idea';
+  if(!testo){msg.textContent='Scrivi due parole prima di inviare.';return}
+  if(typeof sb==='undefined'||!sb){msg.textContent='Non riesco a collegarmi adesso. Riprova tra poco.';return}
+  btn.disabled=true;msg.textContent='Invio…';
+  try{const{error}=await sb.from('segnalazioni_portale').insert({tipo:tipo,testo:testo.slice(0,2000),pagina:'portale'});
+    if(error){msg.textContent='Non è partita: riprova tra poco.';btn.disabled=false;return}
+    ta.value='';msg.textContent='Grazie, l\'abbiamo ricevuta.';btn.disabled=false;kcDiLaTuaElenco()
+  }catch(e){msg.textContent='Non è partita: riprova tra poco.';btn.disabled=false}
+}
+async function kcDiLaTuaElenco(){
+  const el=document.getElementById('dlt-elenco');if(!el)return;el.innerHTML='';
+  if(!(typeof isCreator==='function'&&isCreator())||typeof sb==='undefined'||!sb)return;
+  try{const{data,error}=await sb.from('segnalazioni_portale').select('id,user_id,tipo,testo,pagina,creato_il').order('creato_il',{ascending:false}).limit(40);
+    if(error||!data){el.innerHTML='<p style="font-size:14px;color:var(--text2)">Non riesco a leggere le segnalazioni adesso.</p>';return}
+    const chi=[...new Set(data.map(x=>x.user_id))],nomi={};
+    if(chi.length){const{data:pr}=await sb.from('profiles').select('user_id,nome,cognome').in('user_id',chi);(pr||[]).forEach(x=>{nomi[x.user_id]=((x.nome||'')+' '+(x.cognome||'')).trim()})}
+    let h='<div style="font-weight:700;font-size:14px;margin-bottom:8px;border-top:1px solid var(--border);padding-top:14px">Arrivate finora: '+data.length+'</div>';
+    if(!data.length)h+='<p style="font-size:14px;color:var(--text2)">Ancora nessuna.</p>';
+    data.forEach(x=>{const d=new Date(x.creato_il);h+='<div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px"><div style="font-size:13px;color:var(--text2);margin-bottom:4px"><b>'+escapeHtml(DLT_TIPO[x.tipo]||'')+'</b> · '+escapeHtml(nomi[x.user_id]||'Senza nome')+' · '+d.toLocaleDateString('it-IT')+(x.pagina?' · '+escapeHtml(x.pagina):'')+'</div><div style="font-size:14px;line-height:1.5;white-space:pre-wrap">'+escapeHtml(x.testo||'')+'</div></div>'});
+    el.innerHTML=h
+  }catch(e){el.innerHTML=''}
+}
 /* v3.198 — scheda regalo "Mobilità bacino ed anche": si vede finché non la apri o la chiudi */
 function kcRegaloMobilitaChiudi(){try{localStorage.setItem('kc_regalo_mobilita','1')}catch(e){}const el=document.getElementById('my-regalo-mobilita');if(el)el.style.display='none'}
 (function(){let visto=false;try{visto=localStorage.getItem('kc_regalo_mobilita')==='1'}catch(e){}
