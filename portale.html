@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.206 · 2026-12-26 · FOTO DEI RITUALI: le vedono solo la persona e il creator (non tutto lo staff). La linguetta "Rituali" nel profilo di una persona compare solo al creator; regola del bucket "mobilita" ristretta con public._is_creator() (migrazione mobilita_foto_solo_creator, applicata). Testi aggiornati. -->
 <!-- KC-BUILD: portale v3.205 · 2026-12-26 · STAFF: nel profilo di una persona, accanto a Kata / Logbook / Certificazioni, la linguetta "Rituali" (solo staff, sola lettura): lezioni fatte dei Rituali a corpo libero e foto dei progressi. Legge mobilita_sessioni e il bucket "mobilita" con le regole già esistenti. Nessuna modifica al DB. -->
 <!-- KC-BUILD: portale v3.204 · 2026-12-26 · PROFILO · RITUALI A CORPO LIBERO: scheda "Foto, testimonianza dei progressi". La persona carica, se vuole, le foto delle quattro prove della misura (giorno zero, poi ogni due settimane), le rivede per data e le può togliere. Bucket privato "mobilita" (sql/mobilita/2026-12-26_mobilita_foto_bucket.sql): le vedono la persona e lo staff. Nessuna tabella nuova. -->
 <!-- KC-BUILD: portale v3.203 · 2026-12-26 · ACCESSO: dopo "Password dimenticata?" o "Mandami un link via email" resta a schermo solo la conferma "Mail inviata" (prima il modulo restava uguale e sembrava non fosse successo niente). Nessuna modifica alla logica di accesso. -->
@@ -10019,7 +10020,7 @@ async function kcCorpoFoto(){
       foto=ff.map((o,i)=>Object.assign({n:o.name,url:u[i]&&u[i].signedUrl},cfNome(o.name))).filter(x=>x.url)}
   }catch(e){err='Non riesco a leggere le tue foto adesso.'}
   let h='<div style="font-family:var(--serif);font-size:19px;margin-bottom:6px">Foto, <em>testimonianza dei progressi</em></div>'
-    +'<p style="font-size:14px;color:var(--text2);line-height:1.5;margin:0 0 12px">Le quattro prove della misura, sinistra e destra: il giorno zero, e poi ogni due settimane. Caricarle è una tua scelta, come per i video dei Kata. Le vedi tu e lo staff dell’Accademia che sta studiando questo percorso. Puoi toglierle quando vuoi.</p>'
+    +'<p style="font-size:14px;color:var(--text2);line-height:1.5;margin:0 0 12px">Le quattro prove della misura, sinistra e destra: il giorno zero, e poi ogni due settimane. Caricarle è una tua scelta, come per i video dei Kata. Le vedete solo tu e Marco, che sta studiando questo percorso. Puoi toglierle quando vuoi.</p>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="cf-prova" class="input" style="flex:2;min-width:150px;font-size:14px">'+[1,2,3,4].map(i=>'<option value="'+i+'">'+i+' · '+CF_PROVE[i]+'</option>').join('')+'</select>'
     +'<select id="cf-lato" class="input" style="flex:1;min-width:110px;font-size:14px"><option value="s">Sinistra</option><option value="d">Destra</option></select></div>'
     +'<button class="btn" id="cf-btn" onclick="document.getElementById(\'cf-file\').click()" style="background:#1B4965;color:#fff;font-size:14px;padding:12px 20px">Carica una foto</button>'
@@ -10035,11 +10036,11 @@ async function kcCorpoFoto(){
   el.style.display='';el.innerHTML=h;
 }
 /* v3.205 — Lo staff, dove guarda i Kata di una persona, vede anche i suoi Rituali: lezioni fatte e foto dei progressi (Marco, 26 dic 2026).
-   Sola lettura. Per chi non è staff la linguetta non compare (e il DB non gli darebbe comunque niente). */
+   Sola lettura. v3.206: la vede solo il creator (Marco: "visibili solo a creator e agli agenti"); agli altri la linguetta non compare e il DB non dà le foto. */
 async function kcPubCorpo(m){
   const tog=document.getElementById('pub-tog-corpo'),el=document.getElementById('pub-sec-corpo');if(!tog||!el)return;
   tog.style.display='none';el.innerHTML='';
-  if(typeof sb==='undefined'||!sb||!m||!m.user_id||!isStaff())return;
+  if(typeof sb==='undefined'||!sb||!m||!m.user_id||!isCreator())return; // v3.206: solo il creator
   tog.style.display='';
   const uid=m.user_id;let h='<div class="card" style="padding:16px">';
   try{
