@@ -137,6 +137,9 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 #sensbar button{flex:1 1 0;min-width:0;max-width:124px;padding:14px 4px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.95rem}
 #sensbar button span{font-size:2.4rem;line-height:1.2}
 #sensbar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+#dlttipi{display:flex;flex-wrap:wrap;gap:6px}
+#dlttipi button{padding:9px 12px;border-radius:10px;font-size:.9rem}
+#dlttipi button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 #sesbar,#latobar{display:flex;align-items:center;gap:4px}
 .panel.test{border:1px solid var(--accent)}
 #latobar .label{margin-right:4px}
@@ -232,6 +235,16 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
       <li><strong>Android, con Chrome:</strong> tocca i tre puntini in alto, poi "Aggiungi a schermata Home".</li>
       <li>Sulla Home compare l'icona con l'omino. La prima volta ti chiede email e password del portale, poi ti riconosce.</li>
     </ol>
+  </section>
+
+  <section class="panel" id="dltbox">
+    <h2>Dì la tua</h2>
+    <p>Il portale lo sviluppiamo insieme. Scrivici un'idea, una cosa che non trovi o una cosa che non capisci.</p>
+    <div id="dlttipi" role="group" aria-label="Che cosa vuoi dirci"><button type="button" data-t="idea" aria-pressed="true">Ho un'idea</button><button type="button" data-t="non_trovo" aria-pressed="false">Non trovo una cosa</button><button type="button" data-t="non_capisco" aria-pressed="false">Non capisco una cosa</button></div>
+    <label class="label" for="dlttesto">Scrivi qui</label>
+    <textarea id="dlttesto" maxlength="2000" placeholder="Con parole tue"></textarea>
+    <button type="button" id="dltinvia">Invia</button>
+    <p id="dltmsg" role="status"></p>
   </section>
 
   <section class="panel">
@@ -863,6 +876,13 @@ function gate(on,msg){ $("gate").hidden=!on; document.querySelector(".wrap").hid
 col={doc:function(t){return {set:function(o){ if(!sb||!uid)return Promise.reject(new Error("senza accesso"));
   return sb.from("mobilita_sessioni").upsert({user_id:uid,giorno:t,fatta:!!o.fatta,seduta:/^[ABC]$/.test(String(o.seduta||""))?String(o.seduta):null,sens:o.sens||null,nota:o.nota||null,aggiornato_il:new Date().toISOString()},{onConflict:"user_id,giorno"}).then(function(r){ if(r.error)throw r.error; days[t]=o; renderDiary(); }); }}}};
 try{ if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)$("homebox").hidden=true }catch(e){}
+var dltTipo="idea";
+[].forEach.call(document.querySelectorAll("#dlttipi button"),function(b){b.onclick=function(){ dltTipo=b.getAttribute("data-t"); [].forEach.call(document.querySelectorAll("#dlttipi button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); }});
+$("dltinvia").onclick=async function(){ var t=$("dlttesto").value.trim(); if(!t){$("dltmsg").textContent="Scrivi due parole prima di inviare.";return} if(!sb||!uid){$("dltmsg").textContent="Non riesco a collegarmi adesso. Riprova tra poco.";return}
+  $("dltinvia").disabled=true; $("dltmsg").textContent="Invio…";
+  try{ var r=await sb.from("segnalazioni_portale").insert({tipo:dltTipo,testo:t.slice(0,2000),pagina:"mobilita"}); if(r.error)throw r.error; $("dlttesto").value=""; $("dltmsg").textContent="Grazie, l'abbiamo ricevuta."; }
+  catch(e){ $("dltmsg").textContent="Non è partita: riprova tra poco."; }
+  $("dltinvia").disabled=false; };
 renderDiary();
 (async function(){
   function lato(){ [].forEach.call(document.querySelectorAll("#latobar button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-l")===LATO?"true":"false")}) }
