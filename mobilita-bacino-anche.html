@@ -301,7 +301,23 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
       <li><strong>Rotazione verso fuori da seduto.</strong> Stessa posizione, il piede va verso dentro. Foto di fronte.</li>
     </ol>
     <p>Le foto dicono gli angoli veri di oggi, lato per lato. Rifatte uguali tra due settimane, si vede se qualcosa si muove.</p>
+    <div id="fotobox" style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px">
+      <p><strong>Se vuoi, caricale qui.</strong> È una tua scelta, come per i video dei Kata. Restano nel tuo profilo del portale: le vedi tu e lo staff dell'Accademia che sta studiando questo percorso. Puoi toglierle quando vuoi.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="fotoprova" aria-label="Quale prova"><option value="1">1 · Ginocchio al petto</option><option value="2">2 · Farfalla</option><option value="3">3 · Rotazione verso dentro</option><option value="4">4 · Rotazione verso fuori</option></select>
+        <select id="fotolato" aria-label="Quale lato"><option value="s">Sinistra</option><option value="d">Destra</option></select>
+      </div>
+      <button type="button" id="fotobtn" class="main" style="flex:none">Scegli la foto</button>
+      <input type="file" id="fotofile" accept="image/*" hidden>
+      <p id="fotomsg" class="hint" style="text-align:left"></p>
+      <div id="fotolista" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
   </section>
+  <div id="fotovedi" hidden style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))">
+    <p id="fotovedit" style="color:#fff;font-weight:600"></p>
+    <img id="fotovedii" alt="" style="max-width:100%;max-height:70vh;border-radius:12px">
+    <div style="display:flex;gap:8px"><button type="button" id="fototogli">Togli questa foto</button><button type="button" id="fotochiudi" class="main" style="flex:none;padding-inline:20px">Chiudi</button></div>
+  </div>
 
   <section id="list" style="display:flex;flex-direction:column;gap:14px"></section>
 
@@ -958,8 +974,46 @@ renderDiary();
     if(!ses){ gate(true,"Questa pagina è per chi è nel portale KataClimb. Entra con il tuo account."); return; }
     await dentro(ses);
   }catch(e){ gate(true,"Non riesco a collegarmi al portale adesso. Riprova tra poco."); }
+  /* Foto della misura: facoltative, nel bucket privato "mobilita", cartella della persona. Nome: AAAA-MM-GG_prova_lato.jpg */
+  var PROVE={1:"Ginocchio al petto",2:"Farfalla",3:"Rotazione verso dentro",4:"Rotazione verso fuori"}, fotoAperta=null;
+  function fotoEtichetta(n){ var m=/^(\d{4})-(\d\d)-(\d\d)_(\d)_([sd])\.jpg$/.exec(n); return m?{g:m[3]+"/"+m[2]+"/"+m[1],k:m[1]+m[2]+m[3],t:m[4]+" · "+PROVE[m[4]]+" · "+(m[5]==="s"?"sinistra":"destra"),c:m[4]+(m[5]==="s"?" S":" D")}:null }
+  async function fotoElenco(){
+    var box=$("fotolista"); if(!sb||!uid)return;
+    try{ var r=await sb.storage.from("mobilita").list(uid,{limit:200,sortBy:{column:"name",order:"desc"}}); if(r.error)throw r.error;
+      var ff=(r.data||[]).filter(function(o){return fotoEtichetta(o.name)}); box.textContent="";
+      if(!ff.length)return;
+      var u=await sb.storage.from("mobilita").createSignedUrls(ff.map(function(o){return uid+"/"+o.name}),3600); if(u.error)throw u.error;
+      var per={}; ff.forEach(function(o,i){ var e=fotoEtichetta(o.name); (per[e.k]=per[e.k]||{g:e.g,v:[]}).v.push({n:o.name,e:e,url:u.data[i]&&u.data[i].signedUrl}) });
+      Object.keys(per).sort().reverse().forEach(function(k){ var d=document.createElement("div"), h=document.createElement("p"), row=document.createElement("div");
+        h.textContent=per[k].g; h.style.cssText="color:var(--ink);font-weight:600"; row.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+        per[k].v.sort(function(a,b){return a.n<b.n?-1:1}).forEach(function(x){ if(!x.url)return; var b=document.createElement("button"), im=document.createElement("img"), sp=document.createElement("span");
+          b.type="button"; b.style.cssText="padding:4px;display:flex;flex-direction:column;align-items:center;gap:4px;width:84px"; im.src=x.url; im.alt=x.e.t; im.style.cssText="width:74px;height:74px;object-fit:cover;border-radius:8px"; sp.textContent=x.e.c; sp.style.cssText="font-size:.82rem";
+          b.appendChild(im); b.appendChild(sp); b.onclick=function(){ fotoAperta=x.n; $("fotovedit").textContent=x.e.g+" · "+x.e.t; $("fotovedii").src=x.url; $("fotovedi").hidden=false }; row.appendChild(b) });
+        d.appendChild(h); d.appendChild(row); box.appendChild(d) });
+    }catch(e){ $("fotomsg").textContent="Non riesco a leggere le tue foto adesso." }
+  }
+  function fotoRiduci(f){ return new Promise(function(ok,no){ var im=new Image(), url=URL.createObjectURL(f);
+    im.onload=function(){ var M=1280,w=im.width,h=im.height,k=Math.min(1,M/Math.max(w,h)); w=Math.round(w*k); h=Math.round(h*k); var c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(im,0,0,w,h); URL.revokeObjectURL(url); c.toBlob(function(b){b?ok(b):no(new Error("foto"))},"image/jpeg",.82) };
+    im.onerror=function(){URL.revokeObjectURL(url);no(new Error("foto"))}; im.src=url }) }
+  $("fotobtn").onclick=function(){ $("fotofile").click() };
+  $("fotofile").onchange=async function(ev){ var f=ev.target.files[0]; try{ev.target.value=""}catch(e){} if(!f)return;
+    if(!/^image\//.test(f.type)){ $("fotomsg").textContent="Scegli una foto."; return }
+    if(!sb||!uid){ $("fotomsg").textContent="Non riesco a collegarmi adesso. Riprova tra poco."; return }
+    if($("fotobtn").disabled)return; // un caricamento alla volta
+    var n=ymd(new Date())+"_"+$("fotoprova").value+"_"+$("fotolato").value+".jpg"; // prova e lato letti subito, prima di ridurre la foto
+    $("fotobtn").disabled=true; $("fotomsg").textContent="Carico…";
+    try{ var b=await fotoRiduci(f);
+      var r=await sb.storage.from("mobilita").upload(uid+"/"+n,b,{upsert:true,contentType:"image/jpeg"}); if(r.error)throw r.error;
+      $("fotomsg").textContent="Foto caricata."; await fotoElenco();
+    }catch(e){ $("fotomsg").textContent="Non si è caricata: riprova tra poco." }
+    $("fotobtn").disabled=false };
+  $("fotochiudi").onclick=function(){ $("fotovedi").hidden=true; $("fotovedii").src="" };
+  $("fototogli").onclick=async function(){ if(!fotoAperta||!sb||!uid)return; $("fototogli").disabled=true;
+    try{ var r=await sb.storage.from("mobilita").remove([uid+"/"+fotoAperta]); if(r.error)throw r.error; $("fotovedi").hidden=true; $("fotovedii").src=""; $("fotomsg").textContent="Foto tolta."; await fotoElenco() }
+    catch(e){ $("fotovedit").textContent="Non sono riuscito a toglierla: riprova." }
+    $("fototogli").disabled=false };
   async function dentro(ses){
-    uid=ses.user.id; gate(false);
+    uid=ses.user.id; gate(false); fotoElenco();
     var q=await sb.from("mobilita_sessioni").select("giorno,fatta,seduta,sens,nota").eq("user_id",uid).order("giorno");
     if(q.error){ $("dstat").textContent="Il diario non risponde adesso. La sequenza funziona lo stesso."; return; }
     days={}; (q.data||[]).forEach(function(w){ days[w.giorno]={giorno:w.giorno,fatta:!!w.fatta,seduta:w.seduta||"",sens:w.sens||"",nota:w.nota||""}; });
