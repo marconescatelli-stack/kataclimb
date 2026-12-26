@@ -1,3 +1,4 @@
+-- APPLICATA al database il 26 dic 2026 col via di Marco.
 -- Mobilità bacino ed anche — diario e feedback degli allievi (Marco, 26 dic 2026:
 -- "la memoria deve essere sul portale"). Tabella NUOVA, solo aggiunta: non tocca niente di esistente.
 -- Una riga per persona e per giorno. Ognuno legge e scrive solo le sue righe; lo staff le legge tutte.
