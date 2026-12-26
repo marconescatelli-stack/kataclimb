@@ -73,7 +73,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--btn);outline-of
 .time{font-family:var(--display);font-weight:600;font-size:1.5rem;line-height:1;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
 .prep{min-height:4.2em;font-size:.98rem;font-variant-numeric:tabular-nums;line-height:1.4;text-align:center;text-wrap:balance;display:flex;align-items:center;justify-content:center}
 .state{color:var(--muted);font-weight:500;text-align:center}
-.ctl{display:flex;gap:8px}
+.ctl{display:flex;gap:8px;position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;background:var(--stage);padding:8px 0;margin:-8px 0;border-radius:12px}
 .ctl button{flex:1 1 0;min-width:0;padding-inline:6px;white-space:nowrap;font-size:clamp(.85rem,3.9vw,1rem)}
 button.main{background:var(--btn);color:var(--btn-ink);border-color:var(--btn);flex:1.7 1 0;text-transform:uppercase;letter-spacing:0;font-size:clamp(.82rem,3.4vw,.88rem)}
 .voice{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.92rem}
@@ -167,6 +167,7 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
     <h1>Mobilità bacino ed anche</h1>
     <span style="display:flex;gap:8px;align-items:center"><span id="sesbar" role="group" aria-label="Scegli la seduta"><span class="label">Seduta</span><button type="button" data-s="A" aria-pressed="true">A</button><button type="button" data-s="B" aria-pressed="false">B</button><button type="button" data-s="C" aria-pressed="false">C</button></span><span class="chip" id="rest" title="Tempo che resta">0:00</span></span>
   </header>
+  <p class="hint" id="sesnota" style="text-align:left;font-size:.9rem" hidden></p>
   <div class="pills" id="pills" aria-hidden="true"></div>
 
   <section class="stage" aria-live="polite">
@@ -250,7 +251,8 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
   <section class="panel">
     <h2>Come usarla</h2>
     <ol>
-      <li><strong>Una seduta al giorno</strong>, a rotazione: A, poi B, poi C. Cinque giorni su sette bastano.</li>
+      <li><strong>Una seduta al giorno</strong>, a rotazione: A, poi B, poi C. La pagina ti propone da sola quella che tocca.</li>
+      <li><strong>Si parte corti.</strong> Gli esercizi durano meno all'inizio e si allungano un passo alla volta, solo se pratichi con regolarità: almeno tre volte a settimana, una ogni due giorni. Se salti, non aumentano.</li>
       <li><strong>Datti almeno quattro settimane</strong> prima di giudicare: è un lavoro di costanza, non di forza.</li>
       <li><strong>Foto del giorno zero</strong> prima di cominciare, poi a metà e alla fine: le trovi più sotto.</li>
       <li><strong>Mai dentro il dolore.</strong> Se un giorno sei infiammato, salti.</li>
@@ -709,17 +711,24 @@ if(G){ $("rotl").hidden=$("rotr").hidden=false; $("rotl").onclick=function(){G.t
 // posizione di partenza di un esercizio, letta dalla frase di preparazione: cambia posizione, più tempo per mettersi
 function post(m){ var t=m.pos; return /pancia in giù/.test(t)?"p":/sulla schiena/.test(t)?"s":/sul fianco/.test(t)?"l":/quattro zampe/.test(t)?"q":"st"; }
 var LATO='s'; try{ if(localStorage.getItem('lato')==='d')LATO='d' }catch(e){}
+/* Progressione (Marco, 26 dic 2026): si parte con meno ripetizioni. Si aggiunge un passo solo per le lezioni fatte con regolarità
+   (almeno tre negli ultimi sette giorni). Se la persona salta, non si aumenta. */
+var FATT=.6, LIV=0;
+function dz(x){return Math.max(15,Math.round(x*FATT))}
+function livello(){ var ks=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort(), n=0;
+  ks.forEach(function(k){ var t=new Date(k+'T12:00:00').getTime(), c=ks.filter(function(j){var u=new Date(j+'T12:00:00').getTime();return u<=t&&u>t-7*864e5}).length; if(c>=3)n++; });
+  LIV=n; FATT=Math.min(1,.6+.05*n); }
 function build(){
-  SEG=[]; EX.forEach(function(e,i){var sg=e.segs.length>1&&LATO==='d'?e.segs.map(function(g,k){return e.segs[k^1]}):e.segs; sg.forEach(function(g,k){SEG.push([i,g[0],g[1],k===0?(i===0?16:post(CM[i])!==post(CM[i-1])?20:16):9])})});
+  SEG=[]; EX.forEach(function(e,i){var sg=e.segs.length>1&&LATO==='d'?e.segs.map(function(g,k){return e.segs[k^1]}):e.segs; sg.forEach(function(g,k){SEG.push([i,g[0],dz(g[1]),k===0?(i===0?16:post(CM[i])!==post(CM[i-1])?20:16):9])})});
   total=SEG.reduce(function(a,g){return a+g[2]+g[3]},0);
   $("pills").innerHTML=SEG.map(function(g,i){return '<i'+(i&&EX[g[0]].ph!==EX[SEG[i-1][0]].ph?' class="gap"':'')+'><b></b></i>'}).join("");
   PB=$("pills").querySelectorAll("b");
   var html="",ph="";
   EX.forEach(function(e,i){
     if(e.ph!==ph){ if(ph)html+="</div>"; ph=e.ph;
-      var d=EX.filter(function(x){return x.ph===ph}).reduce(function(a,x){return a+x.segs.reduce(function(b,g){return b+g[1]},0)},0);
+      var d=EX.filter(function(x){return x.ph===ph}).reduce(function(a,x){return a+x.segs.reduce(function(b,g){return b+dz(g[1])},0)},0);
       html+='<div class="block"><header><span class="label">'+ph+'</span><span>'+fmt(d)+'</span></header>'; }
-    var dur=e.segs.length>1?e.segs[0][1]+" secondi per lato, due giri":e.segs[0][1]+" secondi";
+    var dur=e.segs.length>1?dz(e.segs[0][1])+" secondi per lato, due giri":dz(e.segs[0][1])+" secondi";
     html+='<button type="button" class="row" id="row'+i+'" data-i="'+i+'"><div class="thumb fig">'+pic(i)+'</div><div><h3>'+(i+1)+'. '+e.n+'</h3><small>'+dur+'</small></div></button>';
   });
   $("list").innerHTML=html+"</div>";
@@ -875,7 +884,11 @@ var sb=null, uid=null;
 function gate(on,msg){ $("gate").hidden=!on; document.querySelector(".wrap").hidden=on; if(msg){ $("gatemsg").textContent=msg; $("gatego").hidden=false; $("gatehint").hidden=false; } }
 col={doc:function(t){return {set:function(o){ if(!sb||!uid)return Promise.reject(new Error("senza accesso"));
   return sb.from("mobilita_sessioni").upsert({user_id:uid,giorno:t,fatta:!!o.fatta,seduta:/^[ABC]$/.test(String(o.seduta||""))?String(o.seduta):null,sens:o.sens||null,nota:o.nota||null,aggiornato_il:new Date().toISOString()},{onConflict:"user_id,giorno"}).then(function(r){ if(r.error)throw r.error; days[t]=o; renderDiary(); }); }}}};
-try{ if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)$("homebox").hidden=true }catch(e){}
+try{ if(navigator.standalone||matchMedia("(display-mode: standalone)").matches){
+  if(/[?&]app=1/.test(location.search))$("homebox").hidden=true;
+  else $("homebox").innerHTML='<h2>Per avere l\'icona sulla Home</h2><p>Da qui non si può: questa pagina è aperta dentro l\'app del portale, che non ha il tasto per aggiungerla. Va aperta nel browser del telefono. Se invece la stai già aprendo dalla sua icona con l\'omino, sei a posto.</p><ol><li>Apri <strong>Safari</strong> (iPhone) o <strong>Chrome</strong> (Android).</li><li>Scrivi in alto questo indirizzo: <strong style="user-select:all;-webkit-user-select:all">kataclimb.com/mobilita-bacino-anche.html</strong></li><li><strong>iPhone:</strong> tasto Condividi, il quadrato con la freccia in su, poi "Aggiungi alla schermata Home". <strong>Android:</strong> i tre puntini in alto, poi "Aggiungi a schermata Home".</li></ol><button type="button" id="homecopia">Copia l\'indirizzo</button><p id="homemsg" class="hint" style="text-align:left"></p>';
+  var hc=$("homecopia"); if(hc)hc.onclick=function(){ try{ navigator.clipboard.writeText("https://kataclimb.com/mobilita-bacino-anche.html").then(function(){$("homemsg").textContent="Copiato. Incollalo nel browser."},function(){$("homemsg").textContent="Non riesco a copiarlo: scrivilo a mano."}) }catch(e){ $("homemsg").textContent="Non riesco a copiarlo: scrivilo a mano." } };
+} }catch(e){}
 var dltTipo="idea";
 [].forEach.call(document.querySelectorAll("#dlttipi button"),function(b){b.onclick=function(){ dltTipo=b.getAttribute("data-t"); [].forEach.call(document.querySelectorAll("#dlttipi button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); }});
 $("dltinvia").onclick=async function(){ var t=$("dlttesto").value.trim(); if(!t){$("dltmsg").textContent="Scrivi due parole prima di inviare.";return} if(!sb||!uid){$("dltmsg").textContent="Non riesco a collegarmi adesso. Riprova tra poco.";return}
@@ -904,7 +917,11 @@ renderDiary();
     days={}; (q.data||[]).forEach(function(w){ days[w.giorno]={giorno:w.giorno,fatta:!!w.fatta,seduta:w.seduta||"",sens:w.sens||"",nota:w.nota||""}; });
     ready=true; $("salva").disabled=false; if(pendingDone)markDone();
     var ks=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort();
-    if(ks.length&&mode==="idle"&&idx===0){ var last=days[ks[ks.length-1]].seduta||"A", nx=last==="A"?"B":last==="B"?"C":"A"; if(SES!==nx)setSession(nx); }
+    livello(); var nx="A", last="";
+    if(ks.length){ last=days[ks[ks.length-1]].seduta||"A"; nx=last==="A"?"B":last==="B"?"C":"A"; }
+    if(mode==="idle"&&idx===0)setSession(nx);
+    var nt=$("sesnota"); nt.textContent=(last?"Oggi tocca alla seduta "+nx+": l'ultima volta hai fatto la "+last+". ":"Si comincia dalla seduta A. ")+"Le sedute girano da sole: A, B, C e poi di nuovo A. "
+      +(FATT<1?"Gli esercizi partono corti e si allungano un passo alla volta, solo se pratichi almeno tre volte a settimana. Se salti, restano come sono."+(LIV?" Sei al passo "+LIV+" di 8.":""):"Sei arrivato alla durata piena."); nt.hidden=false;
     renderDiary();
   }
 })();
