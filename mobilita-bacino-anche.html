@@ -817,9 +817,11 @@ function startSeg(how){
   // recupero e preparazione: la voce dice dove mettersi prima che l'esercizio parta
   $("cmd").textContent=msg; $("prepmsg").textContent=msg;
   var auto=$("auto").checked, ann="Esercizio "+(g[0]+1)+". "+e.n+". ";
+  // all'inizio della seduta, una volta sola: quanti esercizi sono e che vanno eseguiti lentamente (Marco, 26 dic 2026)
+  var intro=idx===0?"Seduta "+SES+". "+EX.length+" esercizi. Gli esercizi vanno eseguiti lentamente. ":""; ann=intro+ann;
   if(!first){ say(msg); begin("prep",g[3]); return; }                       // cambio lato: sempre da solo
-  if(auto){ say((idx>0?"Recupera. ":"")+ann+msg); begin("prep",g[3]); return; } // automatico: preparazione a tempo
-  if(how==="go"){ say(ann); begin("prep",8.4); return; }                   // manuale, hai toccato Avvia: annuncio breve e conto alla rovescia
+  if(auto){ say((idx>0?"Recupera. ":"")+ann+msg); begin("prep",g[3]+(intro?6:0)); return; } // automatico: preparazione a tempo
+  if(how==="go"){ say(ann); begin("prep",intro?14:8.4); return; }                   // manuale, hai toccato Avvia: annuncio breve e conto alla rovescia
   // manuale, esercizio nuovo: la voce dice come mettersi, la figura lo mostra, e si aspetta il tuo Avvia
   say((idx>0?"Recupera. ":"")+ann+msg+" Quando sei pronto, tocca Avvia.");
   clearInterval(tick); mode="wait"; show();
