@@ -543,7 +543,7 @@ var G=null;
         function bump(a,b){return u>a&&u<b?Math.sin(Math.PI*(u-a)/(b-a))*.13:0}
         var r=brg(v,bump(.3,.45),bump(.45,.6)); r._up=u>.3&&u<.45?"L":u>.45&&u<.6?"R":0; return r;}},
       {cam:[14,26,3.5,.12,.3,0],hot:["thighR","shinR","footR"],matx:1,f:function(t,ph){var q=2*ph;return {root:{p:[0,.26,0],r:[0,0,-90]},thighR:[6+7*Math.sin(q),0,-26+5*Math.cos(q)],thighL:[-50,0,0],shinL:40,armL:[-172,0,0],armR:[-40,0,0],foreR:-105};}},
-      {cam:[-62,16,3.2,0,.25,-.05],hot:["thighL","thighR"],f:function(t,ph){var s=prone(),a=L(90,100,(1-Math.cos(2*ph))/2),S=Math.floor(ph/Math.PI)%2===0?"L":"R";s.torso=[86,80,72,62,54];s.armL=[0,0,0];s.armR=[0,0,0];s.foreL=s.foreR=-90;s.shinL=s.shinR=s.footL=s.footR=180;s["thigh"+S]=a;s["shin"+S]=s["foot"+S]=a+90;return s;}},
+      {cam:[-62,16,3.2,0,.25,-.05],hot:["thighL","thighR"],f:function(t,ph){var s=prone(),a=L(90,100,(1-Math.cos(2*ph))/2),S=Math.floor(ph/Math.PI)%2===0?"L":"R";s.torso=[84,74,62,50,40];s.armL=[-12,0,8];s.armR=[-12,0,-8];s.foreL=s.foreR=-90; /* sui gomiti: petto più alto, gomito a terra, avambraccio in avanti sul pavimento */s.shinL=s.shinR=s.footL=s.footR=180;s["thigh"+S]=a;s["shin"+S]=s["foot"+S]=a+90;return s;}},
       {cam:[-28,40,4.2,0,.8,0],hot:["pelvis","shinL","shinR"],f:function(t,ph){
         var q=2*ph, sg=Math.floor(ph/Math.PI)%2?-1:1, dx=.15*Math.cos(q), dz=.14*sg*Math.sin(q), a=dz*62, z=-dx*62;
         return {root:{p:[dx,.84,dz],r:[-dz*85,0,dx*85]},thighL:[-18+a,0,14+z],thighR:[-18+a,0,-14+z],shinL:16+a,shinR:16+a,footL:0,footR:0,armL:[0,0,12],armR:[0,0,-12]};}},
