@@ -125,6 +125,19 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 .stage h2{font-size:1.3rem;min-height:3.45em}
 .stage>.side{min-height:1.5em}
 #next:disabled{opacity:.4}
+/* la schermata dell'esercizio sta in uno schermo: titolo, figura, ripetizioni e tasti (Marco, 26 dic 2026) */
+.wrap{padding-block:10px 56px}
+.top h1{font-size:1.05rem}
+.stage{padding:14px 16px;gap:8px;scroll-margin-top:calc(6px + env(safe-area-inset-top,0px))}
+.stage h2{font-size:1.15rem;min-height:2.5em}
+.stage>.side{min-height:1.2em}
+.tools{flex-wrap:nowrap}
+.tools button{height:36px!important;padding:0 7px!important;font-size:.82rem!important}
+.tools #zin,.tools #zout{min-width:32px}
+.fig canvas{max-height:44vh;object-fit:contain}
+.prep{min-height:1.6em}
+.time{font-size:1.25rem;color:var(--ink)}
+.voice{font-size:.85rem}
 #fine{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px))}
 #fine1{cursor:pointer}
 #fine1,#fine2{display:flex;flex-direction:column;gap:18px;align-items:center;width:100%;max-width:420px}
@@ -252,7 +265,7 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
     <h2>Come usarla</h2>
     <ol>
       <li><strong>Una seduta al giorno</strong>, a rotazione: A, poi B, poi C. La pagina ti propone da sola quella che tocca.</li>
-      <li><strong>Si parte corti.</strong> Gli esercizi durano meno all'inizio e si allungano un passo alla volta, solo se pratichi con regolarità: almeno tre volte a settimana, una ogni due giorni. Se salti, non aumentano.</li>
+      <li><strong>Poche ripetizioni, fatte bene.</strong> Si parte da tre o quattro per esercizio, con un recupero tra uno e l'altro. Se pratichi con regolarità, almeno tre volte a settimana, se ne aggiunge una ogni volta, fino a sei. Se salti, non aumentano.</li>
       <li><strong>Datti almeno quattro settimane</strong> prima di giudicare: è un lavoro di costanza, non di forza.</li>
       <li><strong>Foto del giorno zero</strong> prima di cominciare, poi a metà e alla fine: le trovi più sotto.</li>
       <li><strong>Mai dentro il dolore.</strong> Se un giorno sei infiammato, salti.</li>
@@ -713,22 +726,26 @@ function post(m){ var t=m.pos; return /pancia in giù/.test(t)?"p":/sulla schien
 var LATO='s'; try{ if(localStorage.getItem('lato')==='d')LATO='d' }catch(e){}
 /* Progressione (Marco, 26 dic 2026): si parte con meno ripetizioni. Si aggiunge un passo solo per le lezioni fatte con regolarità
    (almeno tre negli ultimi sette giorni). Se la persona salta, non si aumenta. */
-var FATT=.6, LIV=0;
-function dz(x){return Math.max(15,Math.round(x*FATT))}
+var LIV=0;
+function cyc(i){var t=0;CM[i].c.forEach(function(x){t+=x[0]});return t}
+// ripetizioni: si parte da 4 (3 negli esercizi sul fianco), una in più per ogni lezione regolare, mai oltre 6 (5 sul fianco) né oltre quelle di prima
+function nrip(i,sec){var o=Math.max(1,Math.round(sec/cyc(i))), p=/fianco|alzata/i.test(EX[i].n), t=Math.min(p?5:6,(p?3:4)+LIV); return Math.min(o,t)}
+function dz(i,sec){return nrip(i,sec)*cyc(i)}
+function ripTxt(n){return n+(n===1?" ripetizione":" ripetizioni")}
 function livello(){ var ks=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort(), n=0;
   ks.forEach(function(k){ var t=new Date(k+'T12:00:00').getTime(), c=ks.filter(function(j){var u=new Date(j+'T12:00:00').getTime();return u<=t&&u>t-7*864e5}).length; if(c>=3)n++; });
-  LIV=n; FATT=Math.min(1,.6+.05*n); }
+  LIV=n; }
 function build(){
-  SEG=[]; EX.forEach(function(e,i){var sg=e.segs.length>1&&LATO==='d'?e.segs.map(function(g,k){return e.segs[k^1]}):e.segs; sg.forEach(function(g,k){SEG.push([i,g[0],dz(g[1]),k===0?(i===0?16:post(CM[i])!==post(CM[i-1])?20:16):9])})});
+  SEG=[]; EX.forEach(function(e,i){var sg=e.segs.length>1&&LATO==='d'?e.segs.map(function(g,k){return e.segs[k^1]}):e.segs; sg.forEach(function(g,k){SEG.push([i,g[0],dz(i,g[1]),k===0?(i===0?16:post(CM[i])!==post(CM[i-1])?26:22):12])})});
   total=SEG.reduce(function(a,g){return a+g[2]+g[3]},0);
   $("pills").innerHTML=SEG.map(function(g,i){return '<i'+(i&&EX[g[0]].ph!==EX[SEG[i-1][0]].ph?' class="gap"':'')+'><b></b></i>'}).join("");
   PB=$("pills").querySelectorAll("b");
   var html="",ph="";
   EX.forEach(function(e,i){
     if(e.ph!==ph){ if(ph)html+="</div>"; ph=e.ph;
-      var d=EX.filter(function(x){return x.ph===ph}).reduce(function(a,x){return a+x.segs.reduce(function(b,g){return b+dz(g[1])},0)},0);
+      var d=EX.filter(function(x){return x.ph===ph}).reduce(function(a,x){return a+x.segs.reduce(function(b,g){return b+dz(EX.indexOf(x),g[1])},0)},0);
       html+='<div class="block"><header><span class="label">'+ph+'</span><span>'+fmt(d)+'</span></header>'; }
-    var dur=e.segs.length>1?dz(e.segs[0][1])+" secondi per lato, due giri":dz(e.segs[0][1])+" secondi";
+    var dur=ripTxt(nrip(i,e.segs[0][1]))+(e.segs.length>1?" per lato, due giri":"");
     html+='<button type="button" class="row" id="row'+i+'" data-i="'+i+'"><div class="thumb fig">'+pic(i)+'</div><div><h3>'+(i+1)+'. '+e.n+'</h3><small>'+dur+'</small></div></button>';
   });
   $("list").innerHTML=html+"</div>";
@@ -762,8 +779,8 @@ function show(){
   if(curIdx!==idx){ curIdx=idx; var n=SEG[idx+1];
     $("side").textContent=g[1]||"\u00a0";
     $("nthumb").innerHTML=n?pic(n[0]):""; $("nname").textContent=n?(n[0]+1)+". "+EX[n[0]].n:"Fine della sequenza"; $("nside").textContent=n?n[1]:""; }
-  if(mode==="idle"){ $("time").textContent=fmt(g[2]); $("state").textContent="Pronto"; $("cmd").textContent=CM[g[0]].pos; }
-  if(mode==="wait"){ $("time").textContent=fmt(g[2]); $("state").textContent="Quando sei pronto, tocca Avvia"; }
+  if(mode==="idle"){ $("time").textContent=ripTxt(Math.round(g[2]/cyc(g[0])))+" · "+fmt(g[2]); $("state").textContent="Pronto"; $("cmd").textContent=CM[g[0]].pos; }
+  if(mode==="wait"){ $("time").textContent=ripTxt(Math.round(g[2]/cyc(g[0])))+" · "+fmt(g[2]); $("state").textContent="Quando sei pronto, tocca Avvia"; }
   var done=0; for(var i=0;i<idx;i++)done+=SEG[i][2]+SEG[i][3];
   if(mode==="run")done+=g[3]+g[2]-left; else if(mode==="prep")done+=Math.max(0,g[3]-left);
   if(mode==="done")done=total;
@@ -817,7 +834,8 @@ function step(){
   if(mode==="run"){ var m=CM[SEG[idx][0]], tr=SEG[idx][2]-left, cy=tr%m.C, acc=0, k=0;
     while(k<m.c.length-1&&cy>=acc+m.c[k][0]){acc+=m.c[k][0];k++}
     var key=Math.floor(tr/m.C)+"-"+k; if(key!==lastCmd&&left>2.5){ lastCmd=key; say((tr<1.2?"Via. ":"")+m.c[k][1]); $("cmd").textContent=m.c[k][1]; } }
-  $("time").textContent=fmt(left); $("state").textContent=mode==="prep"?"Preparati":"Lavora";
+  var _c=cyc(SEG[idx][0]), _n=Math.round(SEG[idx][2]/_c);
+  $("time").textContent=mode==="run"?"Ripetizione "+Math.min(_n,Math.floor((SEG[idx][2]-left)/_c)+1)+" di "+_n+" · "+fmt(left):ripTxt(_n)+" · "+fmt(mode==="prep"?left:SEG[idx][2]); $("state").textContent=mode==="prep"?"Recupera e preparati":"Lavora";
   show();
 }
 function stop(){ clearInterval(tick); try{speechSynthesis.cancel()}catch(e){} }
@@ -916,12 +934,12 @@ renderDiary();
     if(q.error){ $("dstat").textContent="Il diario non risponde adesso. La sequenza funziona lo stesso."; return; }
     days={}; (q.data||[]).forEach(function(w){ days[w.giorno]={giorno:w.giorno,fatta:!!w.fatta,seduta:w.seduta||"",sens:w.sens||"",nota:w.nota||""}; });
     ready=true; $("salva").disabled=false; if(pendingDone)markDone();
+    try{ $("go").addEventListener("click",function(){ document.querySelector(".stage").scrollIntoView({block:"start",behavior:"smooth"}) }) }catch(e){}
     var ks=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort();
     livello(); var nx="A", last="";
     if(ks.length){ last=days[ks[ks.length-1]].seduta||"A"; nx=last==="A"?"B":last==="B"?"C":"A"; }
     if(mode==="idle"&&idx===0)setSession(nx);
-    var nt=$("sesnota"); nt.textContent=(last?"Oggi tocca alla seduta "+nx+": l'ultima volta hai fatto la "+last+". ":"Si comincia dalla seduta A. ")+"Le sedute girano da sole: A, B, C e poi di nuovo A. "
-      +(FATT<1?"Gli esercizi partono corti e si allungano un passo alla volta, solo se pratichi almeno tre volte a settimana. Se salti, restano come sono."+(LIV?" Sei al passo "+LIV+" di 8.":""):"Sei arrivato alla durata piena."); nt.hidden=false;
+    var nt=$("sesnota"); nt.textContent=(last?"Oggi tocca alla seduta "+nx+": l'ultima volta hai fatto la "+last+". ":"Si comincia dalla seduta A: poi B, poi C. ")+"Sono "+EX.length+" esercizi."; nt.hidden=false;
     renderDiary();
   }
 })();
