@@ -1,0 +1,13 @@
+{
+  "name": "Rituali a corpo libero · KataClimb",
+  "short_name": "Rituali",
+  "start_url": "mobilita-bacino-anche.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b1c1f",
+  "theme_color": "#1b1c1f",
+  "icons": [
+    {"src": "mobilita-icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "mobilita-icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
