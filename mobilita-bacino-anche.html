@@ -409,10 +409,10 @@ var G=null;
         // ginocchia piegate, una coscia alla volta si stacca di poco: prima la sinistra, poi la destra
         var s=prone(), a=L(90,101,(1-Math.cos(2*ph))/2), S=Math.floor(ph/Math.PI)%2===0?"L":"R";
         s.shinL=s.shinR=s.footL=s.footR=180; s["thigh"+S]=a; s["shin"+S]=s["foot"+S]=a+90; return s;}},
-      {cam:[-25,12,4.3,0,.85,0],hot:["pelvis","shinL","shinR"],f:function(t,ph){
-        // piedi fermi, il bacino disegna un cerchio; a metà ciclo cambia verso
-        var q=2*ph, sg=Math.floor(ph/Math.PI)%2?-1:1, dx=.07*Math.cos(q), dz=.07*sg*Math.sin(q), a=dz*72, z=-dx*72;
-        return {root:{p:[dx,.88,dz],r:[0,0,0]},thighL:[-14+a,0,z],thighR:[-14+a,0,z],shinL:14+a,shinR:14+a,footL:0,footR:0,armL:[0,0,12],armR:[0,0,-12]};}},
+      {cam:[-28,40,4.1,0,.82,0],hot:["pelvis","shinL","shinR"],f:function(t,ph){
+        // piedi fermi, il bacino disegna un cerchio; a metà ciclo cambia verso. Vista dall'alto, cerchio ampio: si deve vedere
+        var q=2*ph, sg=Math.floor(ph/Math.PI)%2?-1:1, dx=.13*Math.cos(q), dz=.13*sg*Math.sin(q), a=dz*62, z=-dx*62;
+        return {root:{p:[dx,.88,dz],r:[-dz*85,0,dx*85]},thighL:[-14+a,0,z],thighR:[-14+a,0,z],shinL:14+a,shinR:14+a,footL:0,footR:0,armL:[0,0,12],armR:[0,0,-12]};}},
       {cam:[-22,6,3.5,0,.8,0],hot:["thighR","shinR","footR"],f:function(){return {root:{p:[0,.885,0],r:[0,0,0]},thighR:-13,shinR:13,footR:0,thighL:-55,shinL:45,armL:[0,0,14],armR:[0,0,-14]};}},
       {cam:[-140,20,2.8,0,.3,0],hot:["thighR","shinR"],f:function(t,ph){var s=quad(0), q=2*ph, sg=Math.floor(ph/Math.PI)%2?-1:1, a=-5-28*sg*Math.sin(q); s.thighR=[a,0,-(22-20*Math.cos(q))]; s.shinR=a+90; s.footR=a+180; return s;}}
     ];
@@ -436,9 +436,9 @@ var G=null;
         return brg(v,bump(.3,.45),bump(.45,.6));}},
       {cam:[14,26,3.5,.12,.3,0],hot:["thighR","shinR","footR"],matx:1,f:function(t,ph){var q=2*ph;return {root:{p:[0,.26,0],r:[0,0,-90]},thighR:[6+7*Math.sin(q),0,-26+5*Math.cos(q)],thighL:[-50,0,0],shinL:40,armL:[-172,0,0],armR:[-40,0,0],foreR:-105};}},
       {cam:[-62,16,3.2,0,.25,-.05],hot:["thighL","thighR"],f:function(t,ph){var s=prone(),a=L(90,100,(1-Math.cos(2*ph))/2),S=Math.floor(ph/Math.PI)%2===0?"L":"R";s.torso=[86,80,72,62,54];s.armL=[0,0,0];s.armR=[0,0,0];s.foreL=s.foreR=-90;s.shinL=s.shinR=s.footL=s.footR=180;s["thigh"+S]=a;s["shin"+S]=s["foot"+S]=a+90;return s;}},
-      {cam:[-25,12,4.4,0,.85,0],hot:["pelvis","shinL","shinR"],f:function(t,ph){
-        var q=2*ph, sg=Math.floor(ph/Math.PI)%2?-1:1, dx=.1*Math.cos(q), dz=.09*sg*Math.sin(q), a=dz*72, z=-dx*72;
-        return {root:{p:[dx,.84,dz],r:[0,0,0]},thighL:[-18+a,0,14+z],thighR:[-18+a,0,-14+z],shinL:16+a,shinR:16+a,footL:0,footR:0,armL:[0,0,12],armR:[0,0,-12]};}},
+      {cam:[-28,40,4.2,0,.8,0],hot:["pelvis","shinL","shinR"],f:function(t,ph){
+        var q=2*ph, sg=Math.floor(ph/Math.PI)%2?-1:1, dx=.15*Math.cos(q), dz=.14*sg*Math.sin(q), a=dz*62, z=-dx*62;
+        return {root:{p:[dx,.84,dz],r:[-dz*85,0,dx*85]},thighL:[-18+a,0,14+z],thighR:[-18+a,0,-14+z],shinL:16+a,shinR:16+a,footL:0,footR:0,armL:[0,0,12],armR:[0,0,-12]};}},
       {cam:[-22,6,3.5,0,.8,0],hot:["thighR","shinR","footR"],f:function(t,ph){var a=40*Math.sin(ph);return {root:{p:[0,.885,0],r:[0,0,0]},thighR:-13,shinR:13,footR:0,thighL:-55,shinL:45,armL:[a,0,14],armR:[-a,0,-14]};}},
       {cam:[-118,10,3.5,0,.8,.1],hot:["thighR","shinR"],wall:.5,f:function(t,ph){var q=2*ph, sg=Math.floor(ph/Math.PI)%2?-1:1, a=-8-22*sg*Math.sin(q);return {root:{p:[0,.9,0],r:[0,0,0]},thighR:[a,0,-(14-12*Math.cos(q))],shinR:a+35,footR:a+35,armL:-50,armR:-50,foreL:-88,foreR:-88};}}
     ];
