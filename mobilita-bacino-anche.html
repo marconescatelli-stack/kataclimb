@@ -107,11 +107,17 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 .stage h2{font-size:1.3rem;min-height:3.45em}
 .stage>.side{min-height:1.5em}
 #next:disabled{opacity:.4}
-#fine{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;padding:6px 0}
-#fine p{margin:0}
+#fine{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px))}
+#fine1{cursor:pointer}
+#fine1,#fine2{display:flex;flex-direction:column;gap:18px;align-items:center;width:100%;max-width:420px}
+#fine p{margin:0;color:var(--muted);font-size:1.1rem}
+#fine h2{margin:0;font-family:var(--display);font-size:1.9rem;line-height:1.15;text-wrap:balance}
+#fine .big{font-size:4rem;line-height:1}
+#finego{background:var(--btn);border-color:var(--btn);color:var(--btn-ink);padding:14px 34px;border-radius:14px;font-weight:600;font-size:1.05rem}
+#fineclose{padding:10px 22px;border-radius:12px}
 #sensbar{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;width:100%}
-#sensbar button{flex:1 1 0;min-width:0;max-width:104px;padding:8px 4px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.85rem}
-#sensbar button span{font-size:1.5rem;line-height:1.2}
+#sensbar button{flex:1 1 0;min-width:0;max-width:124px;padding:14px 4px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.95rem}
+#sensbar button span{font-size:2.4rem;line-height:1.2}
 #sensbar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 #sesbar,#latobar{display:flex;align-items:center;gap:4px}
 .panel.test{border:1px solid var(--accent)}
@@ -157,7 +163,10 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
     <ol class="steps" id="steps"></ol>
     </div>
     <p class="prep" id="prepmsg"></p>
-    <div id="fine" hidden><p><strong>Seduta completata. Bravo, ben fatto.</strong></p><p class="label">Com'è andata?</p><div id="sensbar" role="group" aria-label="Come è andata la seduta"><button type="button" data-v="facile" aria-pressed="false"><span aria-hidden="true">😌</span>Facile</button><button type="button" data-v="perfetta" aria-pressed="false"><span aria-hidden="true">🙂</span>Perfetta</button><button type="button" data-v="faticosa" aria-pressed="false"><span aria-hidden="true">😮‍💨</span>Faticosa</button></div><p id="sensmsg"></p></div>
+    <div id="fine" hidden role="dialog" aria-label="Seduta completata">
+      <div id="fine1"><p class="big" aria-hidden="true">👏</p><h2>Ben fatto!</h2><p>Lezione completata.</p><button type="button" id="finego">Continua</button></div>
+      <div id="fine2" hidden><h2>Come hai trovato la lezione?</h2><div id="sensbar" role="group" aria-label="Come hai trovato la seduta"><button type="button" data-v="troppo facile" aria-pressed="false"><span aria-hidden="true">😌</span>Troppo facile</button><button type="button" data-v="giusta" aria-pressed="false"><span aria-hidden="true">🙂</span>Giusta</button><button type="button" data-v="troppo difficile" aria-pressed="false"><span aria-hidden="true">😮‍💨</span>Troppo difficile</button></div><p id="sensmsg"></p><button type="button" id="fineclose">Salta</button></div>
+    </div>
     <div class="time" id="time">0:00</div>
     <p class="state" id="state">Pronto</p>
     <div class="ctl">
@@ -683,7 +692,7 @@ function show(){
   if(mode==="done")done=total;
   $("rest").textContent=fmt(total-done);
   for(var p=0;p<PB.length;p++)PB[p].style.width=(mode==="done"||p<idx?100:p===idx&&mode==="run"?100*(g[2]-left)/g[2]:0)+"%";
-  $("fine").hidden=mode!=="done"; $("next").textContent=idx>=SEG.length-1?"Fine":"Avanti"; $("next").disabled=mode==="done";
+  $("fine").hidden=!(mode==="done"&&fineOpen); $("next").disabled=mode==="done";
   $("go").textContent=mode==="prep"?"Pronto":mode==="run"?"Pausa":mode==="paused"?"Riprendi":mode==="done"?"Ricomincia":"Avvia";
 }
 // La figura si muove tra le due pose, lenta, come va eseguito l'esercizio
@@ -748,8 +757,11 @@ function jump(i){ var running=mode==="prep"||mode==="run"||mode==="wait"; stop()
 $("sesbar").onclick=function(ev){ var b=ev.target.closest("button"); if(!b||mode==="prep"||mode==="run")return; setSession(b.getAttribute("data-s")); };
 $("prev").onclick=function(){jump(idx-1)}; $("nextcard").onclick=function(){jump(idx+1)};
 $("next").onclick=function(){ if(idx<SEG.length-1){jump(idx+1);return} if(mode==="done")return; finish(); };
-function finish(){ stop(); $("prepmsg").textContent=""; mode="done"; $("time").textContent="0:00"; $("state").textContent="Fatto"; $("sensmsg").textContent=""; [].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.setAttribute("aria-pressed","false")}); say("Seduta completata. Bravo, ben fatto. Com'è andata? Facile, perfetta o faticosa?"); show(); markDone(); }
-[].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.onclick=function(){ var v=this.getAttribute("data-v"); [].forEach.call(document.querySelectorAll("#sensbar button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); if(!col||!ready){$("sensmsg").textContent="Il diario non è attivo: non l'ho potuto segnare.";return} saveDay({fatta:true,seduta:SES,sens:v}).then(function(){$("sensmsg").textContent="Segnato nel diario: "+v+"."},function(){$("sensmsg").textContent="Non sono riuscito a segnarlo."}); }});
+var fineOpen=false;
+function finish(){ fineOpen=true; $("fine1").hidden=false; $("fine2").hidden=true; $("fineclose").textContent="Salta"; stop(); $("prepmsg").textContent=""; mode="done"; $("time").textContent="0:00"; $("state").textContent="Fatto"; $("sensmsg").textContent=""; [].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.setAttribute("aria-pressed","false")}); say("Ben fatto. Lezione completata."); show(); markDone(); }
+$("fine1").onclick=function(){ $("fine1").hidden=true; $("fine2").hidden=false; say("Come hai trovato la lezione? Troppo facile, giusta o troppo difficile?"); };
+$("fineclose").onclick=function(){ fineOpen=false; show(); };
+[].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.onclick=function(){ var v=this.getAttribute("data-v"); [].forEach.call(document.querySelectorAll("#sensbar button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); if(!col||!ready){$("sensmsg").textContent="Il diario non è attivo: non l'ho potuto segnare."; $("fineclose").textContent="Chiudi"; return} saveDay({fatta:true,seduta:SES,sens:v}).then(function(){$("sensmsg").textContent="Segnato nel diario: "+v+"."; $("fineclose").textContent="Chiudi"},function(){$("sensmsg").textContent="Non sono riuscito a segnarlo."}); }});
 $("info").onclick=function(){ var o=$("det").hidden; $("det").hidden=!o; this.setAttribute("aria-expanded",o?"true":"false"); };
 $("list").onclick=function(ev){ var r=ev.target.closest(".row"); if(!r)return; var i=+r.dataset.i;
   for(var k=0;k<SEG.length;k++)if(SEG[k][0]===i){jump(k);break}
@@ -768,11 +780,11 @@ function renderDiary(){
   $("ddots").innerHTML=h;
   var ul=$("dlist");ul.textContent="";
   Object.keys(days).filter(function(k){return days[k]&&(days[k].nota||days[k].sens)}).sort().reverse().slice(0,10).forEach(function(k){
-    var li=document.createElement("li"),b=document.createElement("b");b.textContent=k.slice(8)+"/"+k.slice(5,7);li.appendChild(b);li.appendChild(document.createTextNode((days[k].sens?"Seduta "+String(days[k].sens)+". ":"")+String(days[k].nota||"")));ul.appendChild(li)});
+    var li=document.createElement("li"),b=document.createElement("b");b.textContent=k.slice(8)+"/"+k.slice(5,7);li.appendChild(b);li.appendChild(document.createTextNode((days[k].sens?"Lezione "+String(days[k].sens)+". ":"")+String(days[k].nota||"")));ul.appendChild(li)});
   if(ready&&!noteSet&&document.activeElement!==$("nota")){noteSet=true;var t=days[back(0)];if(t&&t.nota)$("nota").value=String(t.nota)}
 }
 function saveDay(patch){
-  var t=back(0), o=days[t]||{}, cur={giorno:t,fatta:!!o.fatta,nota:o.nota?String(o.nota):"",ts:Date.now()}; if(o.seduta)cur.seduta=String(o.seduta).slice(0,1); if(o.sens)cur.sens=String(o.sens).slice(0,12);
+  var t=back(0), o=days[t]||{}, cur={giorno:t,fatta:!!o.fatta,nota:o.nota?String(o.nota):"",ts:Date.now()}; if(o.seduta)cur.seduta=String(o.seduta).slice(0,1); if(o.sens)cur.sens=String(o.sens).slice(0,20);
   for(var k in patch)cur[k]=patch[k];
   return col.doc(t).set(cur);
 }
