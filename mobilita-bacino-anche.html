@@ -100,6 +100,13 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 /* altezze fisse sopra la figura: cambiando esercizio i tasti non si spostano */
 .stage h2{font-size:1.3rem;min-height:3.45em}
 .stage>.side{min-height:1.5em}
+#next:disabled{opacity:.4}
+#fine{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;padding:6px 0}
+#fine p{margin:0}
+#sensbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#sensbar button{padding:10px 14px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:86px}
+#sensbar button span{font-size:2rem;line-height:1.2}
+#sensbar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 #sesbar,#latobar{display:flex;align-items:center;gap:4px}
 .panel.test{border:1px solid var(--accent)}
 #latobar .label{margin-right:4px}
@@ -142,6 +149,7 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
     <ol class="steps" id="steps"></ol>
     </div>
     <p class="prep" id="prepmsg"></p>
+    <div id="fine" hidden><p><strong>Seduta completata. Bravo, ben fatto.</strong></p><p class="label">Com'è andata?</p><div id="sensbar" role="group" aria-label="Come è andata la seduta"><button type="button" data-v="facile" aria-pressed="false"><span aria-hidden="true">😌</span>Facile</button><button type="button" data-v="giusta" aria-pressed="false"><span aria-hidden="true">🙂</span>Giusta</button><button type="button" data-v="faticosa" aria-pressed="false"><span aria-hidden="true">😮‍💨</span>Faticosa</button></div><p id="sensmsg"></p></div>
     <div class="time" id="time">0:00</div>
     <p class="state" id="state">Pronto</p>
     <div class="ctl">
@@ -270,8 +278,8 @@ var EX=[
   ar:[],
   x:'<line class="dash" x1="118" y1="102" x2="202" y2="102"/>'},
  {ph:"Muovi",n:"Cerchi dell'anca in quadrupedia",segs:alt("Anca destra","Anca sinistra",30),
-  k:"Il bacino resta fermo: si muove solo il femore.",
-  cue:"In quadrupedia, stacca un ginocchio e disegna il cerchio più grande che riesci senza entrare nel blocco. Lentissimo. La schiena non ruota. Un cerchio in un verso, poi uno al contrario.",
+  k:"Il bacino resta fermo. Dal ginocchio al piede la gamba resta parallela al pavimento.",
+  cue:"In quadrupedia, stacca un ginocchio e disegna il cerchio più grande che riesci senza entrare nel blocco. Lentissimo. La schiena non ruota. Il ginocchio resta piegato a squadra e il tratto dal ginocchio al piede resta parallelo al pavimento: il piede sta sempre all'altezza del ginocchio, né più su né più giù. È la linea bianca nella figura. Un cerchio in un verso, poi uno al contrario.",
   h:[74,92],
   l:[["",96,104,92,168],["",96,104,200,104],["",200,104,206,168],["",206,168,262,166],
      ["a",200,104,250,96],["a",250,96,262,136]],
@@ -414,7 +422,7 @@ var G=null;
         var q=2*ph, sg=Math.floor(ph/Math.PI)%2?-1:1, dx=.13*Math.cos(q), dz=.13*sg*Math.sin(q), a=dz*62, z=-dx*62;
         return {root:{p:[dx,.88,dz],r:[-dz*85,0,dx*85]},thighL:[-14+a,0,z],thighR:[-14+a,0,z],shinL:14+a,shinR:14+a,footL:0,footR:0,armL:[0,0,12],armR:[0,0,-12]};}},
       {cam:[-22,6,3.5,0,.8,0],hot:["thighR","shinR","footR"],f:function(){return {root:{p:[0,.885,0],r:[0,0,0]},thighR:-13,shinR:13,footR:0,thighL:-55,shinL:45,armL:[0,0,14],armR:[0,0,-14]};}},
-      {cam:[-140,20,2.8,0,.3,0],hot:["thighR","shinR"],f:function(t,ph){var s=quad(0), q=2*ph, sg=Math.floor(ph/Math.PI)%2?-1:1, a=-5-28*sg*Math.sin(q); s.thighR=[a,0,-(22-20*Math.cos(q))]; s.shinR=a+90; s.footR=a+180; return s;}}
+      {cam:[-128,24,2.9,0,.3,.1],hot:["thighR","shinR","footR"],shl:1,f:function(t,ph){var s=quad(0), q=2*ph, sg=Math.floor(ph/Math.PI)%2?-1:1, a=-5-28*sg*Math.sin(q); var b=-(30-16*Math.cos(q)); s.thighR=[a,0,b]; s.shinR=a+Math.atan2(Math.cos(b*D)*Math.cos(a*D),Math.sin(a*D))/D; s.footR=s.shinR+90; return s;}}
     ];
     var ROT=1; // verso della rotazione assiale, verificato a occhio
     // Seduta B: stesso lavoro, gesto diverso
@@ -478,6 +486,7 @@ var G=null;
     function mkArrow(){ var g=new T.Group(), c=new T.Mesh(new T.CylinderGeometry(.009,.009,.11,8),mG), k=new T.Mesh(new T.ConeGeometry(.032,.08,10),mG); c.position.y=.055; k.position.y=.15; g.add(c,k); g.visible=false; sc.add(g); return g; }
     var arK=mkArrow(), arH=mkArrow(); arK.rotation.z=Math.PI;
     // cerchi del bacino: anello del giro, croce fissa davanti-dietro e destra-sinistra con le punte, e una freccia che gira nel verso del movimento
+    var shl=new T.Mesh(new T.CylinderGeometry(.005,.005,.86,6),new T.MeshBasicMaterial({color:0xffffff})); shl.visible=false; sc.add(shl); // linea di livello: dal ginocchio al piede, parallela al pavimento
     var circG=new T.Group(), CR=.3; circG.visible=false; sc.add(circG);
     (function(){ var rg=new T.Mesh(new T.TorusGeometry(CR,.006,6,64),mG); rg.rotation.x=Math.PI/2; circG.add(rg);
       var mW=new T.MeshBasicMaterial({color:0xffffff}), a=new T.Mesh(new T.CylinderGeometry(.005,.005,2*CR+.1,6),mW), b=a.clone(); a.rotation.z=Math.PI/2; b.rotation.x=Math.PI/2; circG.add(a,b);
@@ -497,6 +506,7 @@ var G=null;
       var e=PP[i]; if(i!==ci||mir!==cm){ ci=i; cm=mir; daz=0; del=0; hot(e.hot,mir); musSet(i,mir); mkPath(e,TR[i],mir); bar.visible=guides; ref.visible=guides&&!!e.lvl&&!e.circ; wall.visible=!!e.wall; if(e.wall)wall.position.z=e.wall; mat.rotation.y=e.matx?Math.PI/2:0; }
       var t=ts===null?1:(1-Math.cos(ts/1700*Math.PI))/2, ph=ts===null?Math.PI:ts/1100; if(px!==undefined){ ph=px; t=(1-Math.cos(px))/2; } var s=e.f(t,ph), ar=guides&&!!s._ar; if(mir)s=mirror(s); apply(s); musUpd(); if(e.lvl)ref.position.set(root.position.x,root.position.y+.02,root.position.z);
       arK.visible=arH.visible=ar;
+      shl.visible=guides&&!!e.shl; if(shl.visible){ var S2=mir?"L":"R", kk=J["shin"+S2].localToWorld(new T.Vector3(0,0,0)), ff=J["foot"+S2].localToWorld(new T.Vector3(0,0,0)), dd=new T.Vector3(ff.x-kk.x,0,ff.z-kk.z).normalize(); shl.position.set(kk.x+dd.x*.22,kk.y,kk.z+dd.z*.22); shl.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dd); }
       circG.visible=guides&&!!e.circ; if(e.circ){ headM.visible=guides; var cy=s.root.p[1]+.02, sg=Math.floor(ph/Math.PI)%2?-1:1, th2=Math.atan2(root.position.z,root.position.x)+sg*.75; circG.position.set(0,cy,0);
         headM.position.set(CR*Math.cos(th2),cy,CR*Math.sin(th2)); headM.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-sg*Math.sin(th2),0,sg*Math.cos(th2))); } if(ar){ var S=mir?"L":"R", pk=J["shin"+S].localToWorld(new T.Vector3(0,0,0)), pa=J["foot"+S].localToWorld(new T.Vector3(0,0,0)); arK.position.set(pk.x,pk.y-.07,pk.z); arH.position.set(pa.x,pa.y+.07,pa.z); }
       var az=((mir?-1:1)*e.cam[0]+daz)*D, el=Math.max(2,Math.min(85,e.cam[1]+del))*D, r=e.cam[2]*zm;
@@ -535,7 +545,7 @@ var CM=[
  {pos:"Sdraiati a pancia in giù, fronte sulle mani. Piega le ginocchia: le piante dei piedi guardano il soffitto.",c:[[5, "Gamba sinistra. Stringi il sedere e spingi il tallone verso il soffitto. Stacca la coscia due dita."], [4, "Scendi lento. Tieni la pancia bassa schiacciata a terra."], [5, "Gamba destra. Stringi il sedere e spingi il tallone verso il soffitto. Due dita, non di più."], [4, "Scendi lento. Tieni lunga la schiena bassa."]]},
  {pos:"In piedi. Piedi larghi quanto i fianchi, ginocchia morbide.",c:[[8,"Disegna un cerchio lento con il bacino: avanti, di lato, indietro, di lato."],[8,"Tieni tutta la pianta dei piedi a terra. Premi l'alluce verso il pavimento. Lascia girare ginocchia e caviglie."],[8,"Ora cambia verso. Cerchio lento, piccolo, senza entrare nel pizzico."],[8,"Tieni le piante a terra e l'alluce giù. Il busto resta alto, gira solo il bacino."]]},
  {pos:"In piedi. Piega appena le ginocchia. Porta il peso su una gamba e stacca l'altro piede.",c:[[5, "Ginocchio appena piegato. Tieni il bacino alla stessa altezza, non inclinarlo."], [6, "Senti alluce, mignolo e tallone a terra."]]},
- {pos:"A quattro zampe. Stacca un ginocchio da terra, di poco.",c:[[7, "Porta il ginocchio avanti e poi in fuori, lentissimo. Tieni fermo il sedere."], [6, "Portalo indietro e chiudi il cerchio."], [7, "Ora al contrario. Portalo indietro, poi in fuori, poi avanti."], [6, "Chiudi il cerchio. Non entrare nel blocco."]]}
+ {pos:"A quattro zampe. Stacca un ginocchio da terra, di poco.",c:[[7, "Porta il ginocchio avanti e poi in fuori, lentissimo. Tieni fermo il sedere."], [6, "Portalo indietro e chiudi il cerchio. Tieni il piede all'altezza del ginocchio."], [7, "Ora al contrario. Portalo indietro, poi in fuori, poi avanti."], [6, "Chiudi il cerchio. Tieni il piede all'altezza del ginocchio."]]}
 ];
 CM.forEach(function(m){m.C=m.c.reduce(function(a,x){return a+x[0]},0)});
 var lastCmd="";
@@ -662,6 +672,7 @@ function show(){
   if(mode==="done")done=total;
   $("rest").textContent=fmt(total-done);
   for(var p=0;p<PB.length;p++)PB[p].style.width=(mode==="done"||p<idx?100:p===idx&&mode==="run"?100*(g[2]-left)/g[2]:0)+"%";
+  $("fine").hidden=mode!=="done"; $("next").textContent=idx>=SEG.length-1?"Fine":"Avanti"; $("next").disabled=mode==="done";
   $("go").textContent=mode==="prep"?"Pronto":mode==="run"?"Pausa":mode==="paused"?"Riprendi":mode==="done"?"Ricomincia":"Avvia";
 }
 // La figura si muove tra le due pose, lenta, come va eseguito l'esercizio
@@ -701,7 +712,7 @@ function step(){
     if(mode==="prep"){ beep(880,.25); $("prepmsg").textContent=""; begin("run",SEG[idx][2]); return; }
     beep(520,.4);
     if(idx<SEG.length-1){ idx++; startSeg("next"); return; }
-    clearInterval(tick); mode="done"; $("time").textContent="0:00"; $("state").textContent="Fatto"; say("Finito. Ottimo lavoro."); show(); markDone(); return;
+    finish(); return;
   }
   if(mode==="run"&&s<=3&&s!==lastBeep){ lastBeep=s; beep(660,.08); }
   // conto alla rovescia a voce prima di partire: cinque, quattro, tre, due, uno
@@ -724,7 +735,10 @@ $("go").onclick=function(){
 };
 function jump(i){ var running=mode==="prep"||mode==="run"||mode==="wait"; stop(); $("prepmsg").textContent=""; idx=Math.max(0,Math.min(SEG.length-1,i)); if(running)startSeg("jump"); else{ mode="idle"; show(); } }
 $("sesbar").onclick=function(ev){ var b=ev.target.closest("button"); if(!b||mode==="prep"||mode==="run")return; setSession(b.getAttribute("data-s")); };
-$("prev").onclick=function(){jump(idx-1)}; $("next").onclick=$("nextcard").onclick=function(){jump(idx+1)};
+$("prev").onclick=function(){jump(idx-1)}; $("nextcard").onclick=function(){jump(idx+1)};
+$("next").onclick=function(){ if(idx<SEG.length-1){jump(idx+1);return} if(mode==="done")return; finish(); };
+function finish(){ stop(); $("prepmsg").textContent=""; mode="done"; $("time").textContent="0:00"; $("state").textContent="Fatto"; $("sensmsg").textContent=""; [].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.setAttribute("aria-pressed","false")}); say("Seduta completata. Bravo, ben fatto. Com'è andata? Facile, giusta o faticosa?"); show(); markDone(); }
+[].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.onclick=function(){ var v=this.getAttribute("data-v"); [].forEach.call(document.querySelectorAll("#sensbar button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); if(!col||!ready){$("sensmsg").textContent="Il diario non è attivo: non l'ho potuto segnare.";return} saveDay({fatta:true,seduta:SES,sens:v}).then(function(){$("sensmsg").textContent="Segnato nel diario: "+v+"."},function(){$("sensmsg").textContent="Non sono riuscito a segnarlo."}); }});
 $("info").onclick=function(){ var o=$("det").hidden; $("det").hidden=!o; this.setAttribute("aria-expanded",o?"true":"false"); };
 $("list").onclick=function(ev){ var r=ev.target.closest(".row"); if(!r)return; var i=+r.dataset.i;
   for(var k=0;k<SEG.length;k++)if(SEG[k][0]===i){jump(k);break}
@@ -742,12 +756,12 @@ function renderDiary(){
   var h="";for(var i=13;i>=0;i--){var k=back(i);h+='<i'+(days[k]&&days[k].fatta?' class="on"':'')+' title="'+k+'"></i>'}
   $("ddots").innerHTML=h;
   var ul=$("dlist");ul.textContent="";
-  Object.keys(days).filter(function(k){return days[k]&&days[k].nota}).sort().reverse().slice(0,10).forEach(function(k){
-    var li=document.createElement("li"),b=document.createElement("b");b.textContent=k.slice(8)+"/"+k.slice(5,7);li.appendChild(b);li.appendChild(document.createTextNode(String(days[k].nota)));ul.appendChild(li)});
+  Object.keys(days).filter(function(k){return days[k]&&(days[k].nota||days[k].sens)}).sort().reverse().slice(0,10).forEach(function(k){
+    var li=document.createElement("li"),b=document.createElement("b");b.textContent=k.slice(8)+"/"+k.slice(5,7);li.appendChild(b);li.appendChild(document.createTextNode((days[k].sens?"Seduta "+String(days[k].sens)+". ":"")+String(days[k].nota||"")));ul.appendChild(li)});
   if(ready&&!noteSet&&document.activeElement!==$("nota")){noteSet=true;var t=days[back(0)];if(t&&t.nota)$("nota").value=String(t.nota)}
 }
 function saveDay(patch){
-  var t=back(0), o=days[t]||{}, cur={giorno:t,fatta:!!o.fatta,nota:o.nota?String(o.nota):"",ts:Date.now()}; if(o.seduta)cur.seduta=String(o.seduta).slice(0,1);
+  var t=back(0), o=days[t]||{}, cur={giorno:t,fatta:!!o.fatta,nota:o.nota?String(o.nota):"",ts:Date.now()}; if(o.seduta)cur.seduta=String(o.seduta).slice(0,1); if(o.sens)cur.sens=String(o.sens).slice(0,12);
   for(var k in patch)cur[k]=patch[k];
   return col.doc(t).set(cur);
 }
