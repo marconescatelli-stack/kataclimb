@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.200 · 2026-12-26 · IL TUO PERCHÉ (Marco 26 dic): nel Profilo, sotto la Linea del Percorso, la scheda "Parla di te · Il tuo perché": sette domande una alla volta (perché sei venuto in Accademia, perché fai questo corso, perché hai portato tuo figlio, cosa cerchi, cosa hai trovato, a chi lo consiglieresti, per cosa può funzionare), con barra e percentuale, risposte con la data e mai sovrascritte (rispondere di nuovo aggiunge una riga). Scrive in percorso_risposte (sql/percorso, RLS: la persona le sue; in lettura anche tutto lo staff con is_staff, segreteria compresa). I questionari v3.114 non cambiano. -->
 <!-- KC-BUILD: portale v3.199 · 2026-12-26 · DÌ LA TUA (Marco 26 dic): nel Profilo, sotto la scheda regalo, il tasto "Dì la tua" apre mo-dilatua: tre scelte (ho un'idea / non trovo una cosa / non capisco una cosa) e un testo; scrive in segnalazioni_portale (sql/segnalazioni, RLS: ognuno le sue, il creator le legge tutte). Per il creator la stessa finestra mostra sotto le ultime 40, con nome e data. Le legge anche il controllo serale "Idee e segnalazioni". -->
 <!-- KC-BUILD: portale v3.198 · 2026-12-26 · RITUALI A CORPO LIBERO (Marco 26 dic): nel Profilo, accanto a Kata e Logbook, terzo tasto "Rituali a corpo libero" (showMySec) con la scheda "Mobilità bacino ed anche" in prova, che apre mobilita-bacino-anche.html (login del portale, diario in mobilita_sessioni, sql/mobilita). In cima al Profilo una scheda regalo che si chiude e non torna (localStorage kc_regalo_mobilita). Nessuna scrittura sul DB da questa pagina. -->
 <!-- KC-BUILD: portale v3.197 · 2026-12-21 · COSA HA SENTITO NEL FASCICOLO (Marco 21 dic, sentito-prima v1.0, sql/sentito/01): nel blocco "📝 Questionario" del fascicolo, sopra i questionari, le risposte date a fine Prima Lezione Adulti dal codice QR (campo "sentito" di get_questionari_persona, che il DB dà solo allo staff): frasi intere e parole della persona. Il diario del percorso non cambia: la persona non le vede. Senza il campo (SQL non applicato) tutto come prima. CUMULA v3.196. -->
@@ -1665,6 +1666,8 @@ fill="#1d4ed8" stroke="none">
       <!-- v3.137 — Il mio diario didattico: le note che l'istruttore ha scelto di mostrare (v_mio_diario_didattico) -->
       <!-- v3.183 — Le mie settimane: lezioni e Sala con Monitor, settimana per settimana (kc-settimane.js) -->
       <div id="my-settimane"></div>
+      <!-- v3.200 — Parla di te · Il tuo perché (kcPercheRender, percorso_risposte) -->
+      <div id="my-perche"></div>
       <div id="my-diario-didattico"></div>
       <!-- v3.141 — Il mio mese (staff che non e' segreteria, v_costi_staff_mese) -->
       <div id="my-mese-staff"></div>
@@ -9744,6 +9747,7 @@ function renderApp(){
   renderProg('my-prog-bar','my-prog-current',stepDerivato,profile.enrolled_next||false,calcolaSubPallini(profile,myPrenotCorso,stepDerivato));
   // v3.114 — Il tuo diario del percorso: solo le sue parole, sotto la Linea del Percorso
   renderQuestionariPersona(profile.persona_id,document.getElementById('my-questionari-diario'),{modo:'diario'});
+  kcPercheRender(); // v3.200
   renderMieSettimane(); // v3.183
   renderMioDiarioDidattico(); // v3.137
   renderMioMeseStaff(); // v3.141
@@ -9770,6 +9774,65 @@ function renderApp(){
 
 function myTab(i){myTabIdx=i;renderTabs('my-course-tabs',i,'my');renderPhase('my-phase-label',CT[i]);renderKataGrid('my-kata-grid',kataVids,profile.step||0,false,i,profile.kata_certs||{},undefined,kataCorsiMiei);}
 
+/* v3.200 — Parla di te · Il tuo perché. Domande una alla volta, risposte datate, mai sovrascritte. */
+const PERCHE_DOMANDE=[
+  ['perche_accademia','Perché sei venuto in Accademia?',false],
+  ['perche_corso','Perché stai facendo questo corso?',false],
+  ['perche_figlio','Se hai portato qui tuo figlio: perché l\'hai portato?',true],
+  ['cosa_cerchi','Cosa cerchi?',false],
+  ['cosa_trovato','Cosa hai trovato finora?',false],
+  ['a_chi_consiglieresti','A chi lo consiglieresti?',false],
+  ['per_cosa_funziona','Secondo te, per cosa può funzionare bene questa attività?',false]
+];
+let _percheRighe=[],_percheRifai=null;
+async function kcPercheRender(){
+  const el=document.getElementById('my-perche');if(!el)return;
+  if(typeof sb==='undefined'||!sb||!profile||!profile.user_id){el.innerHTML='';return}
+  try{const{data,error}=await sb.from('percorso_risposte').select('id,domanda,testo,saltata,creato_il').eq('user_id',profile.user_id).order('creato_il',{ascending:false});
+    if(error){el.innerHTML='';return}
+    _percheRighe=data||[];kcPercheDisegna()
+  }catch(e){el.innerHTML=''}
+}
+function kcPercheDisegna(){
+  const el=document.getElementById('my-perche');if(!el)return;
+  const ultima={};_percheRighe.forEach(r=>{if(!ultima[r.domanda])ultima[r.domanda]=r});
+  const fatte=PERCHE_DOMANDE.filter(d=>ultima[d[0]]).length,tot=PERCHE_DOMANDE.length,pct=Math.round(100*fatte/tot);
+  const prossima=_percheRifai?PERCHE_DOMANDE.find(d=>d[0]===_percheRifai):PERCHE_DOMANDE.find(d=>!ultima[d[0]]);
+  let h='<div class="card fu" style="margin-bottom:22px;padding:16px">'
+    +'<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px"><h2 style="font-family:var(--serif);font-size:17px;font-weight:300;margin:0">Parla di te · Il tuo <em>perché</em></h2><span style="font-size:14px;font-weight:700;color:#1B4965">'+fatte+' di '+tot+' · '+pct+'%</span></div>'
+    +'<div style="height:8px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin-bottom:12px"><div style="height:100%;width:'+pct+'%;background:#1B4965;border-radius:99px"></div></div>'
+    +'<p style="font-size:14px;color:var(--text2);line-height:1.5;margin:0 0 12px">Queste domande servono prima di tutto a te: le domande giuste aiutano a darsi una direzione. Le tue risposte le leggi tu e lo staff dell\'Accademia, che ti segue nel percorso.</p>';
+  if(prossima){
+    h+='<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px">'
+      +'<div style="font-weight:700;font-size:15px;margin-bottom:8px">'+escapeHtml(prossima[1])+'</div>'
+      +'<textarea id="perche-testo" class="input" rows="4" maxlength="2000" placeholder="Con parole tue. Non c\'è una risposta giusta." style="font-size:15px;margin-bottom:8px;resize:vertical"></textarea>'
+      +'<div id="perche-msg" style="font-size:14px;color:var(--text2);min-height:20px;margin-bottom:8px"></div>'
+      +'<div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" id="perche-salva" style="background:#1B4965;color:#fff;font-size:14px;padding:12px 20px" onclick="kcPercheSalva(\''+prossima[0]+'\',false)">Salva la risposta</button>'
+      +(prossima[2]&&!_percheRifai?'<button class="btn btn-g" style="font-size:14px;padding:12px 16px" onclick="kcPercheSalva(\''+prossima[0]+'\',true)">Non mi riguarda</button>':'')
+      +(_percheRifai?'<button class="btn btn-g" style="font-size:14px;padding:12px 16px" onclick="_percheRifai=null;kcPercheDisegna()">Annulla</button>':'')+'</div></div>';
+  }else{
+    h+='<p style="font-size:14px;font-weight:700;margin:0 0 12px">Hai risposto a tutte. Quando qualcosa cambia, rispondi di nuovo: le risposte di prima restano, con la loro data.</p>';
+  }
+  const storiche=_percheRighe.filter(r=>!r.saltata);
+  if(storiche.length){
+    h+='<div style="font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text2);margin-bottom:8px">Le tue risposte</div>';
+    PERCHE_DOMANDE.forEach(d=>{const rr=storiche.filter(r=>r.domanda===d[0]);if(!rr.length)return;
+      h+='<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><div style="font-weight:700;font-size:14px">'+escapeHtml(d[1])+'</div><a href="#" onclick="_percheRifai=\''+d[0]+'\';kcPercheDisegna();return false" style="font-size:13px;color:#1B4965;white-space:nowrap">Rispondi di nuovo</a></div>';
+      rr.forEach(r=>{h+='<div style="font-size:14px;line-height:1.5;margin-top:4px;white-space:pre-wrap"><span style="color:var(--text2);font-size:13px">'+new Date(r.creato_il).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})+' · </span>'+escapeHtml(r.testo||'')+'</div>'});
+      h+='</div>'});
+  }
+  el.innerHTML=h+'</div>';
+}
+async function kcPercheSalva(domanda,salta){
+  const ta=document.getElementById('perche-testo'),msg=document.getElementById('perche-msg'),btn=document.getElementById('perche-salva');
+  const testo=salta?'':((ta&&ta.value)||'').trim();
+  if(!salta&&!testo){if(msg)msg.textContent='Scrivi due parole prima di salvare.';return}
+  if(btn)btn.disabled=true;if(msg)msg.textContent='Salvo…';
+  try{const{error}=await sb.from('percorso_risposte').insert(salta?{domanda:domanda,saltata:true}:{domanda:domanda,testo:testo.slice(0,2000)});
+    if(error){if(msg)msg.textContent='Non si è salvata: riprova tra poco.';if(btn)btn.disabled=false;return}
+    _percheRifai=null;await kcPercheRender()
+  }catch(e){if(msg)msg.textContent='Non si è salvata: riprova tra poco.';if(btn)btn.disabled=false}
+}
 /* v3.199 — Dì la tua: idee e segnalazioni in segnalazioni_portale. Il creator vede sotto le ultime 40. */
 const DLT_TIPO={idea:"Idea",non_trovo:"Non trovo",non_capisco:"Non capisco"};
 function kcDiLaTuaApri(){document.getElementById('dlt-msg').textContent='';document.getElementById('dlt-invia').disabled=false;openModal('mo-dilatua');kcDiLaTuaElenco()}
