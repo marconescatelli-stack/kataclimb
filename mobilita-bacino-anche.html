@@ -469,7 +469,7 @@ var G=null;
     var TRA=[["root"],["footR",[0,0,.1]],["shinR"],["root"],["footR"],["footL"],["root"],null,["shinR"]],
         TRB=[["root"],["footR",[0,0,.1]],["shinL"],["root"],["footR"],["footL"],["root"],["foreR",[0,-.27,0]],["shinR"]],
         TRC=TRA.map(function(x,i){return i%2?TRB[i]:x}), TR=TRA; TRC[2]=["footR"]; TRC[0]=["root"]; TRC[4]=null;
-    P3[6].lvl=P3[7].lvl=P3B[6].lvl=P3B[7].lvl=1;
+    P3[6].lvl=P3[7].lvl=P3B[6].lvl=P3B[7].lvl=1; P3[6].circ=P3B[6].circ=.3;
     var mG=new T.MeshBasicMaterial({color:0xff2a2a}), mRef=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6});
     var bar=new T.Mesh(new T.CylinderGeometry(.009,.009,.66,8),mG); bar.rotation.z=Math.PI/2; bar.position.y=.02; root.add(bar);
     var ref=new T.Mesh(new T.CylinderGeometry(.004,.004,.86,6),mRef); ref.rotation.z=Math.PI/2; sc.add(ref);
@@ -477,8 +477,13 @@ var G=null;
     // due frecce corte: una al ginocchio verso il basso, una al tallone verso l'alto, accese solo nel tempo in cui servono
     function mkArrow(){ var g=new T.Group(), c=new T.Mesh(new T.CylinderGeometry(.009,.009,.11,8),mG), k=new T.Mesh(new T.ConeGeometry(.032,.08,10),mG); c.position.y=.055; k.position.y=.15; g.add(c,k); g.visible=false; sc.add(g); return g; }
     var arK=mkArrow(), arH=mkArrow(); arK.rotation.z=Math.PI;
+    // cerchi del bacino: anello del giro, croce fissa davanti-dietro e destra-sinistra con le punte, e una freccia che gira nel verso del movimento
+    var circG=new T.Group(), CR=.3; circG.visible=false; sc.add(circG);
+    (function(){ var rg=new T.Mesh(new T.TorusGeometry(CR,.006,6,64),mG); rg.rotation.x=Math.PI/2; circG.add(rg);
+      var mW=new T.MeshBasicMaterial({color:0xffffff}), a=new T.Mesh(new T.CylinderGeometry(.005,.005,2*CR+.1,6),mW), b=a.clone(); a.rotation.z=Math.PI/2; b.rotation.x=Math.PI/2; circG.add(a,b);
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){ var c=new T.Mesh(new T.ConeGeometry(.026,.07,10),mW); c.position.set(d[0]*(CR+.08),0,d[1]*(CR+.08)); c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(d[0],0,d[1])); circG.add(c); }); })();
     function wp(tr,mir){ var n=mir?sw(tr[0]):tr[0], g=n==="root"?root:J[n], v=tr[1]||[0,0,0]; return g.localToWorld(new T.Vector3((mir?-1:1)*v[0],v[1],v[2])); }
-    function mkPath(e,tr,mir){ if(pathM){ sc.remove(pathM); pathM.geometry.dispose(); pathM=null; } headM.visible=false; if(!tr||!guides)return;
+    function mkPath(e,tr,mir){ if(pathM){ sc.remove(pathM); pathM.geometry.dispose(); pathM=null; } headM.visible=false; headM.scale.setScalar(e.circ?1.6:1); if(!tr||!guides||e.circ)return;
       var P=[], N=36, k; for(k=0;k<=N;k++){ var ph=2*Math.PI*k/N, s=e.f((1-Math.cos(ph))/2,ph); if(mir)s=mirror(s); apply(s); root.updateMatrixWorld(true); P.push(wp(tr,mir)); }
       var m=0, d=0; for(k=1;k<=N;k++){ var q=P[k].distanceTo(P[0]); if(q>d){d=q;m=k} } if(d<.04||m<2)return;
       pathM=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P.slice(0,m+1)),40,.007,6,false),mG); sc.add(pathM);
@@ -489,9 +494,11 @@ var G=null;
       list.forEach(function(n){ if(mir)n=n.replace(/[LR]$/,function(c){return c==="L"?"R":"L"}); (M[n]||[]).forEach(function(m){m.material=mH}); });
     }
     function frame(i,mir,ts,px){
-      var e=PP[i]; if(i!==ci||mir!==cm){ ci=i; cm=mir; daz=0; del=0; hot(e.hot,mir); musSet(i,mir); mkPath(e,TR[i],mir); bar.visible=guides; ref.visible=guides&&!!e.lvl; wall.visible=!!e.wall; if(e.wall)wall.position.z=e.wall; mat.rotation.y=e.matx?Math.PI/2:0; }
+      var e=PP[i]; if(i!==ci||mir!==cm){ ci=i; cm=mir; daz=0; del=0; hot(e.hot,mir); musSet(i,mir); mkPath(e,TR[i],mir); bar.visible=guides; ref.visible=guides&&!!e.lvl&&!e.circ; wall.visible=!!e.wall; if(e.wall)wall.position.z=e.wall; mat.rotation.y=e.matx?Math.PI/2:0; }
       var t=ts===null?1:(1-Math.cos(ts/1700*Math.PI))/2, ph=ts===null?Math.PI:ts/1100; if(px!==undefined){ ph=px; t=(1-Math.cos(px))/2; } var s=e.f(t,ph), ar=guides&&!!s._ar; if(mir)s=mirror(s); apply(s); musUpd(); if(e.lvl)ref.position.set(root.position.x,root.position.y+.02,root.position.z);
-      arK.visible=arH.visible=ar; if(ar){ var S=mir?"L":"R", pk=J["shin"+S].localToWorld(new T.Vector3(0,0,0)), pa=J["foot"+S].localToWorld(new T.Vector3(0,0,0)); arK.position.set(pk.x,pk.y-.07,pk.z); arH.position.set(pa.x,pa.y+.07,pa.z); }
+      arK.visible=arH.visible=ar;
+      circG.visible=guides&&!!e.circ; if(e.circ){ headM.visible=guides; var cy=s.root.p[1]+.02, sg=Math.floor(ph/Math.PI)%2?-1:1, th2=Math.atan2(root.position.z,root.position.x)+sg*.75; circG.position.set(0,cy,0);
+        headM.position.set(CR*Math.cos(th2),cy,CR*Math.sin(th2)); headM.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-sg*Math.sin(th2),0,sg*Math.cos(th2))); } if(ar){ var S=mir?"L":"R", pk=J["shin"+S].localToWorld(new T.Vector3(0,0,0)), pa=J["foot"+S].localToWorld(new T.Vector3(0,0,0)); arK.position.set(pk.x,pk.y-.07,pk.z); arH.position.set(pa.x,pa.y+.07,pa.z); }
       var az=((mir?-1:1)*e.cam[0]+daz)*D, el=Math.max(2,Math.min(85,e.cam[1]+del))*D, r=e.cam[2]*zm;
       var tx=(mir?-1:1)*e.cam[3]; cam.position.set(tx+r*Math.sin(az)*Math.cos(el),e.cam[4]+r*Math.sin(el),e.cam[5]+r*Math.cos(az)*Math.cos(el)); cam.lookAt(tx,e.cam[4],e.cam[5]);
       R.render(sc,cam);
