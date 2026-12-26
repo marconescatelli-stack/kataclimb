@@ -727,11 +727,13 @@ var LATO='s'; try{ if(localStorage.getItem('lato')==='d')LATO='d' }catch(e){}
 /* Progressione (Marco, 26 dic 2026): si parte con meno ripetizioni. Si aggiunge un passo solo per le lezioni fatte con regolarità
    (almeno tre negli ultimi sette giorni). Se la persona salta, non si aumenta. */
 var LIV=0;
-function cyc(i){var t=0;CM[i].c.forEach(function(x){t+=x[0]});return t}
+function cyc0(i){var t=0;CM[i].c.forEach(function(x){t+=x[0]});return t}
+// secondi di una ripetizione contata. Nei cerchi dell'anca un ciclo di comandi sono due cerchi (uno per verso): si conta ogni cerchio
+function cyc(i){return /^Cerchi dell'anca/.test(EX[i].n)?cyc0(i)/2:cyc0(i)}
 // i due esercizi di apertura (Ricentra) sono leggeri: sempre 6 (Marco, 26 dic 2026)
 // ripetizioni: si parte da 4 (3 negli esercizi sul fianco), una in più per ogni lezione regolare, mai oltre 6 (5 sul fianco) né oltre quelle di prima
 // ripetizioni fissate da Marco esercizio per esercizio (prova dal telefono, 26 dic 2026)
-var RIPFISSE={"Cerchi piccoli con la gamba, sul fianco":4,"Tallone al soffitto, sui gomiti":6,"Cerchi del bacino a gambe larghe":4,"Cerchi del bacino in piedi":4,"Appoggio su una gamba, braccia che camminano":6};
+var RIPFISSE={"Cerchi piccoli con la gamba, sul fianco":4,"Tallone al soffitto, sui gomiti":6,"Cerchi del bacino a gambe larghe":4,"Cerchi del bacino in piedi":4,"Appoggio su una gamba, braccia che camminano":6,"Cerchi dell'anca in piedi, al muro":4,"Cerchi dell'anca in quadrupedia":4};
 function nrip(i,sec){if(RIPFISSE[EX[i].n])return RIPFISSE[EX[i].n]; var o=Math.max(1,Math.round(sec/cyc(i))), p=/fianco|alzata/i.test(EX[i].n), t=EX[i].ph==="Ricentra"?6:Math.min(p?5:6,(p?3:4)+LIV); return Math.min(o,t)}
 function dz(i,sec){return nrip(i,sec)*cyc(i)}
 function ripTxt(n){return n+(n===1?" ripetizione":" ripetizioni")}
