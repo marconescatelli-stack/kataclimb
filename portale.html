@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.203 · 2026-12-26 · ACCESSO: dopo "Password dimenticata?" o "Mandami un link via email" resta a schermo solo la conferma "Mail inviata" (prima il modulo restava uguale e sembrava non fosse successo niente). Nessuna modifica alla logica di accesso. -->
 <!-- KC-BUILD: portale v3.202 · 2026-12-26 · LE DOMANDE SU MISURA (Marco 26 dic: "non appiattire le persone, rispettare il loro percorso"): la scheda comincia chiedendo "Da quanto frequenti l'Accademia?" (quattro risposte a tocco). A chi è dentro da più di un anno le domande cambiano parole ("Ti ricordi perché sei venuto, la prima volta?", "In questi anni, di cosa ti sei accorto che è cambiato?") e compare "Cosa ti motiva, oggi, a portare avanti KataClimb? Cosa vorresti ancora trovare?" (non "perché continui a venire": Marco, suona come "che vieni a fare"). Ultima tappa "La tua domanda": "Hai una domanda che ti continui a fare, e alla quale stai ancora cercando una risposta? Qual è?" (parole di Marco: non "fai tu una domanda", ma la domanda che la persona sta già portando). Non si usa quello che il DB sa già: si chiede e si ascolta. Tappa "Cosa riconosci di te" (Marco: non solo quello che vuoi migliorare, anche quello che apprezzi e di cui sei orgoglioso, per rendersi conto dei progressi). Totale e percentuale si calcolano sulle domande della persona. -->
 <!-- KC-BUILD: portale v3.201 · 2026-12-26 · LE DOMANDE CHE CONTANO (Marco 26 dic: "sono le domande a guidare"): la scheda "Parla di te · Il tuo perché" diventa "Le domande che contano": sei tappe (da dove parti, cosa senti, cosa hai scoperto, dove vuoi andare, cosa diresti a un altro, se sei un genitore), 21 domande (tolte da Marco, perché chiudono la persona nelle sue convinzioni: "hai visto che il metodo funziona?" e "pensi di poter imparare a gestire la paura?") prese da quelle già lavorate (questionario Prima Lezione, pre e post lezione di aprile, arrampichi-gia, Percorsi interiori, genitori, 26 dic), una alla volta, percentuale sul totale. Risposte datate e mai sovrascritte; dopo 90 giorni la domanda più vecchia torna con la risposta di allora. percorso_risposte: il vincolo sulla domanda è ora un formato (lettere, cifre, trattino basso), così aggiungere domande non tocca il DB. -->
 <!-- KC-BUILD: portale v3.200 · 2026-12-26 · IL TUO PERCHÉ (Marco 26 dic): nel Profilo, sotto la Linea del Percorso, la scheda "Parla di te · Il tuo perché": sette domande una alla volta (perché sei venuto in Accademia, perché fai questo corso, perché hai portato tuo figlio, cosa cerchi, cosa hai trovato, a chi lo consiglieresti, per cosa può funzionare), con barra e percentuale, risposte con la data e mai sovrascritte (rispondere di nuovo aggiunge una riga). Scrive in percorso_risposte (sql/percorso, RLS: la persona le sue; in lettura anche tutto lo staff con is_staff, segreteria compresa). I questionari v3.114 non cambiano. -->
@@ -1549,6 +1550,12 @@ fill="#1d4ed8" stroke="none">
     <p style="font-size:12px;color:var(--text2);margin-bottom:24px">Il tuo percorso, i tuoi Kata, il tuo logbook.</p>
     <div id="login-error" class="login-err"></div>
     <div id="login-okmsg" class="login-ok"></div>
+    <div id="login-inviata" style="display:none;background:rgba(10,127,75,.08);border:1px solid rgba(10,127,75,.25);border-radius:var(--rs);padding:18px 16px;text-align:center">
+      <div style="font-size:34px;line-height:1;margin-bottom:8px" aria-hidden="true">✉️</div>
+      <div style="font-family:var(--serif);font-size:22px;margin-bottom:8px">Mail inviata</div>
+      <p id="login-inviata-txt" style="font-size:14px;line-height:1.5;color:var(--text);margin:0 0 14px"></p>
+      <button type="button" class="btn btn-p btn-full" onclick="kcInviataChiudi()">Torna all’accesso</button>
+    </div>
 
     <button id="btn-google-login" class="btn-google" onclick="handleGoogleLogin()">
       <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -4388,7 +4395,7 @@ async function handleMagicLink(){
       }
     });
     if(error)throw error;
-    showOk('Controlla la tua email (anche la posta indesiderata): ti abbiamo mandato un link di accesso.');
+    kcInviataApri('Ti abbiamo mandato un link di accesso a '+email+'. Apri la posta adesso: controlla anche la posta indesiderata. Qui non devi fare altro.');
     btn.textContent='Link inviato ✓';
     setTimeout(()=>{btn.disabled=false;btn.textContent=orig},8000);
   }catch(e){
@@ -4420,7 +4427,7 @@ async function handlePasswordDimenticata(){
     // Troppi tentativi: Supabase lo dice come "rate limit" o "For security purposes... after N seconds".
     if(error&&/rate limit|security purposes/i.test(error.message||''))throw new Error('rate limit');
     if(error)console.warn('[resetPasswordForEmail]',error.message);
-    showOk('Se questa email è registrata, ti arriva un link per scegliere una nuova password. Controlla anche la posta indesiderata.');
+    kcInviataApri('Se '+email+' è registrata, ti sta arrivando una mail con il link per scegliere una nuova password. Apri la posta adesso: controlla anche la posta indesiderata. Qui non devi fare altro.');
     btn.textContent='Link inviato ✓';
     setTimeout(()=>{btn.disabled=false;btn.textContent=orig},8000);
   }catch(e){
@@ -4430,6 +4437,20 @@ async function handlePasswordDimenticata(){
   }
 }
 
+/* v3.203 — dopo "Password dimenticata?" o "Mandami un link" la schermata cambia: resta solo la conferma.
+   Prima il messaggio compariva piccolo sopra il modulo rimasto uguale, e sembrava non fosse successo niente (Marco, 26 dic 2026). */
+const KC_INVIATA_NASCONDI=['#btn-google-login','.login-divider','#login-email','.pwd-wrap','#login-submit','#btn-pwd-dimenticata','#btn-magic-link'];
+function kcInviataApri(m){
+  const p=document.getElementById('login-inviata');if(!p)return showOk(m);
+  document.getElementById('login-inviata-txt').textContent=m;
+  document.getElementById('login-error').style.display='none';document.getElementById('login-okmsg').style.display='none';
+  KC_INVIATA_NASCONDI.forEach(q=>{const e=p.parentElement.querySelector(q);if(e){e.dataset.kcd=e.style.display||'';e.style.display='none'}});
+  p.style.display='block';p.scrollIntoView({block:'center'});
+}
+function kcInviataChiudi(){
+  const p=document.getElementById('login-inviata');if(!p)return;p.style.display='none';
+  KC_INVIATA_NASCONDI.forEach(q=>{const e=p.parentElement.querySelector(q);if(e){e.style.display=e.dataset.kcd||''}});
+}
 function showOk(m){
   const e=document.getElementById('login-okmsg');
   e.textContent=m;e.style.display='block';
