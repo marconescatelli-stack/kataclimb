@@ -6,12 +6,13 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="Percorso guidato di mobilità e riequilibrio muscolare per bacino e anche: tre sedute, figura animata e voce che dà i comandi. Versione di prova.">
 <link rel="icon" href="favicon.ico">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="mobilita-icon-180.png">
+<link rel="manifest" href="mobilita.webmanifest">
 <meta name="theme-color" content="#1b1c1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mobilità">
+<meta name="apple-mobile-web-app-title" content="Rituali">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Mobilità bacino ed anche</title>
@@ -221,6 +222,16 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
     <p>È un percorso per chi sente il bacino e le anche bloccati, non per chi è già sciolto. Un quarto d'ora, un tappeto, niente attrezzi.</p>
     <p>Dateci i vostri feedback: se vedete qualcosa che manca o avete suggerimenti, vi siamo grati della vostra partecipazione. Siamo qui per questo.</p>
     <p><strong>Marco</strong></p>
+  </section>
+
+  <section class="panel" id="homebox">
+    <h2>Mettila sulla schermata Home</h2>
+    <p>Così la apri con un tocco, come un'app, e la vedi a tutto schermo.</p>
+    <ol>
+      <li><strong>iPhone, con Safari:</strong> tocca il tasto Condividi, il quadrato con la freccia in su, poi "Aggiungi alla schermata Home".</li>
+      <li><strong>Android, con Chrome:</strong> tocca i tre puntini in alto, poi "Aggiungi a schermata Home".</li>
+      <li>Sulla Home compare l'icona con l'omino. La prima volta ti chiede email e password del portale, poi ti riconosce.</li>
+    </ol>
   </section>
 
   <section class="panel">
@@ -851,6 +862,7 @@ var sb=null, uid=null;
 function gate(on,msg){ $("gate").hidden=!on; document.querySelector(".wrap").hidden=on; if(msg){ $("gatemsg").textContent=msg; $("gatego").hidden=false; $("gatehint").hidden=false; } }
 col={doc:function(t){return {set:function(o){ if(!sb||!uid)return Promise.reject(new Error("senza accesso"));
   return sb.from("mobilita_sessioni").upsert({user_id:uid,giorno:t,fatta:!!o.fatta,seduta:/^[ABC]$/.test(String(o.seduta||""))?String(o.seduta):null,sens:o.sens||null,nota:o.nota||null,aggiornato_il:new Date().toISOString()},{onConflict:"user_id,giorno"}).then(function(r){ if(r.error)throw r.error; days[t]=o; renderDiary(); }); }}}};
+try{ if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)$("homebox").hidden=true }catch(e){}
 renderDiary();
 (async function(){
   function lato(){ [].forEach.call(document.querySelectorAll("#latobar button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-l")===LATO?"true":"false")}) }
