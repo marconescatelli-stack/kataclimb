@@ -543,7 +543,7 @@ var G=null;
         function bump(a,b){return u>a&&u<b?Math.sin(Math.PI*(u-a)/(b-a))*.13:0}
         var r=brg(v,bump(.3,.45),bump(.45,.6)); r._up=u>.3&&u<.45?"L":u>.45&&u<.6?"R":0; return r;}},
       {cam:[14,26,3.5,.12,.3,0],hot:["thighR","shinR","footR"],matx:1,f:function(t,ph){var q=2*ph;return {root:{p:[0,.26,0],r:[0,0,-90]},thighR:[6+7*Math.sin(q),0,-26+5*Math.cos(q)],thighL:[-50,0,0],shinL:40,armL:[-172,0,0],armR:[-40,0,0],foreR:-105};}},
-      {cam:[-62,16,3.2,0,.25,-.05],hot:["thighL","thighR"],f:function(t,ph){var s=prone(),a=L(90,100,(1-Math.cos(2*ph))/2),S=Math.floor(ph/Math.PI)%2===0?"L":"R";s.torso=[86,80,72,62,54];s.armL=[0,0,0];s.armR=[0,0,0];s.foreL=s.foreR=-90;s.shinL=s.shinR=s.footL=s.footR=180;s["thigh"+S]=a;s["shin"+S]=s["foot"+S]=a+90;return s;}},
+      {cam:[-62,16,3.2,0,.25,-.05],hot:["thighL","thighR"],f:function(t,ph){var s=prone(),a=L(90,100,(1-Math.cos(2*ph))/2),S=Math.floor(ph/Math.PI)%2===0?"L":"R";s.torso=[84,74,62,50,40];s.armL=[-12,0,8];s.armR=[-12,0,-8];s.foreL=s.foreR=-90; /* sui gomiti: petto più alto, gomito a terra, avambraccio in avanti sul pavimento */s.shinL=s.shinR=s.footL=s.footR=180;s["thigh"+S]=a;s["shin"+S]=s["foot"+S]=a+90;return s;}},
       {cam:[-28,40,4.2,0,.8,0],hot:["pelvis","shinL","shinR"],f:function(t,ph){
         var q=2*ph, sg=Math.floor(ph/Math.PI)%2?-1:1, dx=.15*Math.cos(q), dz=.14*sg*Math.sin(q), a=dz*62, z=-dx*62;
         return {root:{p:[dx,.84,dz],r:[-dz*85,0,dx*85]},thighL:[-18+a,0,14+z],thighR:[-18+a,0,-14+z],shinL:16+a,shinR:16+a,footL:0,footR:0,armL:[0,0,12],armR:[0,0,-12]};}},
@@ -564,7 +564,7 @@ var G=null;
     // quinto della C, sul fianco: gamba sopra avanti tesa, poi dietro piegata con il ginocchio verso terra e il piede verso l'alto
     P3C[4]={cam:[-128,42,3.7,.05,.25,0],hot:["thighR","shinR","footR"],matx:1,f:function(t,ph){
       // movimento a tempi, non a pendolo: avanti tesa e ferma, ritorno in linea, piega, dietro con ginocchio giù e tallone su, ferma, ritorno
-      var K=[[0,[-60,0,-8,0]],[.15,[-60,0,-8,0]],[.35,[0,0,-6,0]],[.5,[0,0,-6,90]],[.7,[18,28,4,95]],[.8,[18,28,4,95]],[1,[-60,0,-8,0]]];
+      var K=[[0,[-60,0,-8,0]],[.136,[-60,0,-8,0]],[.318,[0,0,-6,0]],[.455,[0,0,-6,90]],[.636,[18,28,4,95]],[.795,[18,28,4,95]],[1,[-60,0,-8,0]]]; // tenute di tre secondi avanti e dietro (Marco, 26 dic 2026): ciclo di 22 s
       var u=(ph/(2*Math.PI))%1, i=0; while(u>K[i+1][0])i++; var w=(u-K[i][0])/(K[i+1][0]-K[i][0]); w=w*w*(3-2*w);
       var v=K[i][1].map(function(x,j){return L(x,K[i+1][1][j],w)});
       return {_ar:u>.5&&u<.82,root:{p:[0,.26,0],r:[0,0,-90]},thighR:[v[0],v[1],v[2]],shinR:v[0]+v[3],footR:v[0]+v[3],thighL:[-30,0,0],shinL:30,armL:[-172,0,0],armR:[-40,0,0],foreR:-105}; }};
@@ -638,13 +638,13 @@ function draw(e){
 }
 // Comandi a voce durante l'esecuzione: pos = posizione di partenza, c = [secondi, comando] ripetuti in ciclo, a tempo con la figura
 var CM=[
- {pos:"Mettiti a quattro zampe. Mani sotto le spalle, ginocchia larghe quanto i fianchi, dorso dei piedi a terra.",c:[[7, "Butta fuori l'aria. Porta il sedere indietro, verso i talloni. Tieni la schiena lunga."], [6, "Prendi aria. Torna avanti, piano. Fermati prima del pizzico."]]},
+ {pos:"Mettiti a quattro zampe. Mani sotto le spalle, ginocchia larghe quanto i fianchi, dorso dei piedi a terra.",c:[[7, "Butta fuori l'aria. Porta il sedere indietro, verso i talloni. Tieni la schiena lunga."], [6, "Prendi aria. Torna avanti, piano."]]},
  {pos:"Sdraiati a pancia in giù, fronte sulle mani. Piega tutte e due le ginocchia: i piedi guardano il soffitto.",c:[[6, "Avvicina i piedi e incrociali, uno davanti e uno dietro. Tieni le cosce a terra."], [6, "Riapri. Lascia andare i piedi verso fuori, senza spingere."]]},
  {pos:"Sdraiati sulla schiena, ginocchia piegate. Stacca un piede da terra: ginocchio sopra il fianco, a squadra.",c:[[7, "Senti il pavimento. Schiaccia la schiena e tienila lì. Apri il ginocchio verso fuori: spingilo con l'interno della coscia."], [7, "Tieni la schiena schiacciata. Riporta il ginocchio dentro, con l'esterno della gamba. Tieni fermo l'altro ginocchio."]]},
  {pos:"Sdraiati sulla schiena. Piedi vicino al sedere, larghi quanto i fianchi.",c:[[4, "Butta fuori l'aria. Manda il sesso verso l'ombelico, e schiaccia la schiena bassa a terra."], [4, "Stringi il sedere e sali, un pezzo di schiena alla volta."], [2, "Tieni. Ginocchia sopra i piedi."], [6, "Scendi piano. Appoggia prima la schiena alta, poi quella bassa, per ultimo il sedere."]]},
  {pos:"Sdraiati sul fianco, testa appoggiata sul braccio sotto, l'altra mano a terra davanti al petto. La gamba sotto è piegata, quella sopra è tesa, un filo più indietro del corpo.",c:[[7, "Alza la gamba, poco. Tieni la punta del piede in avanti. Lascia allungare l'interno coscia."], [5, "Scendi lento, non appoggiare. Senti il lavoro di lato, sul sedere."]]},
  {pos:"Sdraiati a pancia in giù, fronte sulle mani. Piega le ginocchia: le piante dei piedi guardano il soffitto.",c:[[5, "Gamba sinistra. Stringi il sedere e spingi il tallone verso il soffitto. Stacca la coscia due dita."], [4, "Scendi lento. Tieni la pancia bassa schiacciata a terra."], [5, "Gamba destra. Stringi il sedere e spingi il tallone verso il soffitto. Due dita, non di più."], [4, "Scendi lento. Tieni lunga la schiena bassa."]]},
- {pos:"In piedi. Piedi larghi quanto i fianchi, ginocchia morbide.",c:[[8,"Disegna un cerchio lento con il bacino: avanti, di lato, indietro, di lato."],[8,"Tieni tutta la pianta dei piedi a terra. Premi l'alluce verso il pavimento. Lascia girare ginocchia e caviglie."],[8,"Ora cambia verso. Cerchio lento, piccolo, senza entrare nel pizzico."],[8,"Tieni le piante a terra e l'alluce giù. Il busto resta alto, gira solo il bacino."]]},
+ {pos:"In piedi. Piedi larghi quanto i fianchi, ginocchia morbide.",c:[[8,"Disegna un cerchio lento con il bacino: avanti, di lato, indietro, di lato."],[8,"Tieni tutta la pianta dei piedi a terra. Premi l'alluce verso il pavimento. Lascia girare ginocchia e caviglie."],[8,"Ora cambia verso. Cerchio lento, piccolo."],[8,"Tieni le piante a terra e l'alluce giù. Il busto resta alto, gira solo il bacino."]]},
  {pos:"In piedi. Piega appena le ginocchia. Porta il peso su una gamba e stacca l'altro piede.",c:[[5, "Ginocchio appena piegato. Tieni il bacino alla stessa altezza, non inclinarlo."], [6, "Senti alluce, mignolo e tallone a terra."]]},
  {pos:"A quattro zampe. Stacca un ginocchio da terra, di poco.",c:[[7, "Porta il ginocchio avanti e poi in fuori, lentissimo. Tieni fermo il sedere."], [6, "Portalo indietro e chiudi il cerchio. Tieni il piede all'altezza del ginocchio."], [7, "Ora al contrario. Portalo indietro, poi in fuori, poi avanti."], [6, "Chiudi il cerchio. Tieni il piede all'altezza del ginocchio."]]}
 ];
@@ -678,9 +678,9 @@ var CMB=[
  {pos:"Sdraiati sulla schiena. Piedi vicino al sedere, larghi quanto i fianchi.",c:[[4, "Butta fuori l'aria, manda il sesso verso l'ombelico, e sali un pezzo di schiena alla volta."], [2, "Fermati in alto. Stringi il sedere."], [3, "Stacca il piede sinistro, due dita. Tieni i fianchi alti."], [3, "Appoggia. Stacca il destro, due dita."], [4, "Appoggia. Tieni i fianchi alla stessa altezza."], [4, "Scendi piano, dalla schiena alta al sedere."]]},
  {pos:"Sdraiati sul fianco, testa appoggiata sul braccio sotto, l'altra mano a terra davanti al petto. La gamba sotto è piegata, quella sopra è tesa, un filo più indietro del corpo.",c:[[5, "Alza la gamba, poco. Disegna un cerchio piccolo, come un piattino. Tieni la punta del piede avanti."], [5, "Continua lento. Tieni fermo il busto. Senti il lavoro di lato, sul sedere."]]},
  {pos:"Sdraiati a pancia in giù e sali sui gomiti, petto aperto. Piega le ginocchia: le piante dei piedi guardano il soffitto.",c:[[5, "Gamba sinistra. Stringi il sedere e spingi il tallone verso il soffitto. Due dita."], [4, "Scendi lento. Tieni la pancia bassa giù, lascia allungare il davanti."], [5, "Gamba destra. Stringi il sedere e spingi il tallone verso il soffitto. Due dita."], [4, "Scendi lento. Allontana le spalle dalle orecchie."]]},
- {pos:"In piedi. Piedi più larghi delle spalle, punte appena in fuori, ginocchia morbide.",c:[[8,"Disegna un cerchio lento e largo con il bacino."],[8,"Tieni le piante a terra, premi l'alluce giù. Le ginocchia seguono i piedi."],[8,"Ora cambia verso. Lento, senza entrare nel pizzico."],[8,"Tieni il busto alto. Gira solo il bacino, e lascia girare ginocchia e caviglie."]]},
+ {pos:"In piedi. Piedi più larghi delle spalle, punte appena in fuori, ginocchia morbide.",c:[[8,"Disegna un cerchio lento e largo con il bacino."],[8,"Tieni le piante a terra, premi l'alluce giù. Le ginocchia seguono i piedi."],[8,"Ora cambia verso. Lento."],[8,"Tieni il busto alto. Gira solo il bacino, e lascia girare ginocchia e caviglie."]]},
  {pos:"In piedi. Piega appena le ginocchia. Porta il peso su una gamba e stacca l'altro piede.",c:[[5, "Porta un braccio avanti e l'altro indietro, lentissimo. Tieni il bacino alla stessa altezza, non inclinarlo."], [5, "Cambia braccia, piano. Ginocchio appena piegato."]]},
- {pos:"In piedi davanti al muro, mani appoggiate. Stacca un piede da terra.",c:[[6, "Porta il ginocchio avanti e poi in fuori, lentissimo. Tieni fermi i fianchi."], [6, "Portalo indietro e chiudi il cerchio."], [6, "Ora al contrario. Portalo indietro, poi in fuori, poi avanti."], [6, "Chiudi il cerchio. Non entrare nel blocco."]]}
+ {pos:"In piedi davanti al muro, mani appoggiate. Stacca un piede da terra.",c:[[6, "Porta il ginocchio avanti e poi in fuori, lentissimo. Tieni fermi i fianchi."], [6, "Portalo indietro e chiudi il cerchio."], [6, "Ora al contrario. Portalo indietro, poi in fuori, poi avanti."], [6, "Chiudi il cerchio."]]}
 ];
 CMB.forEach(function(m){m.C=m.c.reduce(function(a,x){return a+x[0]},0)});
 var EXA=EX.slice(), CMA=CM.slice(), SES="A", EXB=VB.map(function(v,i){var o={},q;for(q in EX[i])o[q]=EX[i][q];for(q in v)o[q]=v[q];return o});
@@ -701,9 +701,9 @@ CMC[0]={pos:"In piedi. Piedi larghi quanto i fianchi, ginocchia appena piegate."
 EXC[4]=(function(){var o={},q;for(q in EXA[4])o[q]=EXA[4][q];
   o.n="Gamba avanti tesa e dietro piegata, sul fianco"; o.segs=alt("Destra sopra","Sinistra sopra",30);
   o.k="Il bacino resta fermo: non rotola né avanti né indietro.";
-  o.cue="Sul fianco, testa appoggiata sul braccio sotto, gamba sotto un po' piegata. Il movimento è a tempi, lento, non un'oscillazione. Primo: la gamba sopra va in avanti, tesa, e resta lì ferma: tenuta in estensione blocca il bacino. Secondo: torna piano in linea con il corpo, ancora tesa. Terzo: il ginocchio si piega. Quarto: va dietro piano, con il ginocchio che punta verso il basso e il tallone che sale verso l'alto, e si ferma un momento. Poi torna avanti distendendosi. Dietro vai solo fin dove arriva libero, senza spingere: lì l'anca ruota verso dentro, ed è la rotazione che ti manca. Il bacino non segue la gamba.";
+  o.cue="Sul fianco, testa appoggiata sul braccio sotto, gamba sotto un po' piegata. Il movimento è a tempi, lento, non un'oscillazione. Primo: la gamba sopra va in avanti, tesa, e resta lì ferma: tenuta in estensione blocca il bacino. Secondo: torna piano in linea con il corpo, ancora tesa. Terzo: il ginocchio si piega. Quarto: va dietro piano, con il ginocchio che punta verso il basso e il tallone che sale verso l'alto. Lì tieni tre secondi e continui a spingere dietro, stringendo il sedere e il dietro della coscia. Anche avanti si tiene tre secondi: milleuno, milledue, milletre. Poi torna avanti distendendosi. Dietro arrivi fin dove va libero, senza strappi, e lì tieni: lì l'anca ruota verso dentro, ed è la rotazione che ti manca. Il bacino non segue la gamba.";
   return o;})();
-CMC[4]={pos:"Sdraiati sul fianco, testa sul braccio sotto, gamba sotto un po' piegata. Porta la gamba sopra in avanti, tesa.",C:20,c:[[3,"Gamba avanti, tesa. Tienila lì: blocca il bacino."],[4,"Riportala piano in linea con il corpo, ancora tesa."],[3,"Piega il ginocchio."],[6,"Ora mandala dietro, piano. Ginocchio verso il basso, tallone verso l'alto."],[4,"Torna avanti, lenta, e distendila."]]};
+CMC[4]={pos:"Sdraiati sul fianco, testa sul braccio sotto, gamba sotto un po' piegata. Porta la gamba sopra in avanti, tesa.",C:22,c:[[3,"Gamba avanti, tesa. Tieni: milleuno, milledue, milletre."],[4,"Riportala piano in linea con il corpo, ancora tesa."],[3,"Piega il ginocchio."],[4,"Mandala dietro, piano. Ginocchio verso il basso, piede verso l'alto."],[3.5,"Tieni, e spingi ancora dietro. Stringi il sedere e il dietro della coscia. Milleuno, milledue, milletre."],[4.5,"Torna avanti, lenta, e distendila."]]};
 EXC[1]=(function(){var o={},q;for(q in EXA[1])o[q]=EXA[1][q];
   o.n="Apri e chiudi i piedi a pancia in giù"; o.segs=[["",80]];
   o.k="Verso fuori zero spinta. Le cosce restano a terra.";
@@ -727,9 +727,14 @@ var LATO='s'; try{ if(localStorage.getItem('lato')==='d')LATO='d' }catch(e){}
 /* Progressione (Marco, 26 dic 2026): si parte con meno ripetizioni. Si aggiunge un passo solo per le lezioni fatte con regolarità
    (almeno tre negli ultimi sette giorni). Se la persona salta, non si aumenta. */
 var LIV=0;
-function cyc(i){var t=0;CM[i].c.forEach(function(x){t+=x[0]});return t}
+function cyc0(i){var t=0;CM[i].c.forEach(function(x){t+=x[0]});return t}
+// secondi di una ripetizione contata. Nei cerchi dell'anca un ciclo di comandi sono due cerchi (uno per verso): si conta ogni cerchio
+function cyc(i){return /^Cerchi dell'anca/.test(EX[i].n)?cyc0(i)/2:cyc0(i)}
+// i due esercizi di apertura (Ricentra) sono leggeri: sempre 6 (Marco, 26 dic 2026)
 // ripetizioni: si parte da 4 (3 negli esercizi sul fianco), una in più per ogni lezione regolare, mai oltre 6 (5 sul fianco) né oltre quelle di prima
-function nrip(i,sec){var o=Math.max(1,Math.round(sec/cyc(i))), p=/fianco|alzata/i.test(EX[i].n), t=Math.min(p?5:6,(p?3:4)+LIV); return Math.min(o,t)}
+// ripetizioni fissate da Marco esercizio per esercizio (prova dal telefono, 26 dic 2026)
+var RIPFISSE={"Cerchi piccoli con la gamba, sul fianco":4,"Tallone al soffitto, sui gomiti":6,"Cerchi del bacino a gambe larghe":4,"Cerchi del bacino in piedi":4,"Appoggio su una gamba, braccia che camminano":6,"Cerchi dell'anca in piedi, al muro":4,"Cerchi dell'anca in quadrupedia":4,"Gamba avanti tesa e dietro piegata, sul fianco":2,"Apri e chiudi i piedi a pancia in giù":8};
+function nrip(i,sec){if(RIPFISSE[EX[i].n])return RIPFISSE[EX[i].n]; var o=Math.max(1,Math.round(sec/cyc(i))), p=/fianco|alzata/i.test(EX[i].n), t=EX[i].ph==="Ricentra"?6:Math.min(p?5:6,(p?3:4)+LIV); return Math.min(o,t)}
 function dz(i,sec){return nrip(i,sec)*cyc(i)}
 function ripTxt(n){return n+(n===1?" ripetizione":" ripetizioni")}
 function livello(){ var ks=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort(), n=0;
@@ -774,7 +779,7 @@ function show(){
   var g=SEG[idx], e=EX[g[0]];
   if(curEx!==g[0]){ curEx=g[0]; if(!G)$("fig").innerHTML=draw(e); $("name").textContent=(g[0]+1)+". "+e.n; if(G)$("musc").textContent=G.mtext(g[0]); $("check").textContent=e.k;
     $("steps").innerHTML=e.cue.split(". ").map(function(s,i){return '<li><b>0'+(i+1)+'</b><span>'+s.replace(/\.$/,"")+'.</span></li>'}).join("");
-    $("phase").textContent="Attuale · "+e.ph+" · "+(g[0]+1)+" di "+EX.length;
+    $("phase").textContent="Esercizio "+(g[0]+1)+" di "+EX.length+" · "+e.ph;
     EX.forEach(function(_,i){$("row"+i).setAttribute("aria-current",i===g[0]?"true":"false")}); }
   if(curIdx!==idx){ curIdx=idx; var n=SEG[idx+1];
     $("side").textContent=g[1]||"\u00a0";
@@ -784,7 +789,7 @@ function show(){
   var done=0; for(var i=0;i<idx;i++)done+=SEG[i][2]+SEG[i][3];
   if(mode==="run")done+=g[3]+g[2]-left; else if(mode==="prep")done+=Math.max(0,g[3]-left);
   if(mode==="done")done=total;
-  $("rest").textContent=fmt(total-done);
+  $("rest").textContent="Durata "+fmt(total-done);
   for(var p=0;p<PB.length;p++)PB[p].style.width=(mode==="done"||p<idx?100:p===idx&&mode==="run"?100*(g[2]-left)/g[2]:0)+"%";
   $("fine").hidden=!(mode==="done"&&fineOpen); $("next").disabled=mode==="done";
   $("go").textContent=mode==="prep"?"Pronto":mode==="run"?"Pausa":mode==="paused"?"Riprendi":mode==="done"?"Ricomincia":"Avvia";
@@ -812,13 +817,36 @@ function startSeg(how){
   // recupero e preparazione: la voce dice dove mettersi prima che l'esercizio parta
   $("cmd").textContent=msg; $("prepmsg").textContent=msg;
   var auto=$("auto").checked, ann="Esercizio "+(g[0]+1)+". "+e.n+". ";
+  // all'inizio della seduta, una volta sola: quanti esercizi sono e che vanno eseguiti lentamente (Marco, 26 dic 2026)
+  var intro=idx===0?"Seduta "+SES+". "+EX.length+" esercizi. Gli esercizi vanno eseguiti lentamente. ":""; ann=intro+ann;
   if(!first){ say(msg); begin("prep",g[3]); return; }                       // cambio lato: sempre da solo
-  if(auto){ say((idx>0?"Recupera. ":"")+ann+msg); begin("prep",g[3]); return; } // automatico: preparazione a tempo
-  if(how==="go"){ say(ann); begin("prep",8.4); return; }                   // manuale, hai toccato Avvia: annuncio breve e conto alla rovescia
+  if(auto){ say((idx>0?"Recupera. ":"")+ann+msg); begin("prep",g[3]+(intro?6:0)); return; } // automatico: preparazione a tempo
+  if(how==="go"){ say(ann); begin("prep",intro?14:8.4); return; }                   // manuale, hai toccato Avvia: annuncio breve e conto alla rovescia
   // manuale, esercizio nuovo: la voce dice come mettersi, la figura lo mostra, e si aspetta il tuo Avvia
   say((idx>0?"Recupera. ":"")+ann+msg+" Quando sei pronto, tocca Avvia.");
   clearInterval(tick); mode="wait"; show();
 }
+/* La voce spiega per intero solo il primo giro di ogni esercizio ("fallo lentamente" si dice una volta, all'inizio); dopo dice solo il richiamo (Marco, 26 dic 2026).
+   Le tenute contate (milleuno, milledue, milletre) restano sempre intere. */
+var CORTI={"Senti il pavimento. Schiaccia la schiena e tienila lì. Apri il ginocchio verso fuori: spingilo con l'interno della coscia.":"Apri il ginocchio verso fuori.",
+ "Tieni la schiena schiacciata. Riporta il ginocchio dentro, con l'esterno della gamba. Tieni fermo l'altro ginocchio.":"Riportalo dentro. Tieni la schiena schiacciata.",
+ "Schiaccia la schiena al pavimento. Stacca il piede sinistro e apri il ginocchio: spingilo con l'interno della coscia.":"Stacca il sinistro e apri il ginocchio.",
+ "Schiaccia la schiena sul pavimento e tienila lì. Porta il piede verso l'esterno, poco: solo dove arriva libero.":"Piede verso l'esterno, poco.",
+ "Butta fuori l'aria, manda il sesso verso l'ombelico, e sali un pezzo di schiena alla volta.":"Butta fuori l'aria e sali.",
+ "Butta fuori l'aria. Manda il sesso verso l'ombelico, e schiaccia la schiena bassa a terra.":"Butta fuori l'aria. Sesso verso l'ombelico.",
+ "Disegna un cerchio lento con il bacino: avanti, di lato, indietro, di lato.":"Cerchio lento con il bacino.",
+ "Gamba sinistra. Stringi il sedere e spingi il tallone verso il soffitto. Stacca la coscia due dita.":"Sinistra. Alza, e tieni.",
+ "Gamba sinistra. Stringi il sedere e spingi il tallone verso il soffitto. Due dita.":"Sinistra. Alza, e tieni.",
+ "Gamba destra. Stringi il sedere e spingi il tallone verso il soffitto. Due dita, non di più.":"Destra. Alza, e tieni.",
+ "Gamba destra. Stringi il sedere e spingi il tallone verso il soffitto. Due dita.":"Destra. Alza, e tieni.",
+ "Scendi lento. Tieni la pancia bassa schiacciata a terra.":"Abbassa.","Scendi lento. Tieni lunga la schiena bassa.":"Abbassa.",
+ "Scendi lento. Tieni la pancia bassa giù, lascia allungare il davanti.":"Abbassa.","Scendi lento. Allontana le spalle dalle orecchie.":"Abbassa.",
+ "Alza la gamba, poco. Tieni la punta del piede in avanti. Lascia allungare l'interno coscia.":"Alza, e tieni.",
+ "Scendi lento, non appoggiare. Senti il lavoro di lato, sul sedere.":"Abbassa, senza appoggiare."};
+var CORTI2=/^(Butta fuori l'aria\.|Prendi aria\.|Gamba sinistra\.|Gamba destra\.|Appoggia\.)$/;
+function corto(t){ if(/milleuno/i.test(t))return t; if(CORTI[t])return CORTI[t];
+  var p=t.match(/[^.!?]+[.!?]+/g); if(!p||p.length<2)return t; var a=p[0].trim();
+  return CORTI2.test(a)?a+" "+p[1].trim():a; }
 function step(){
   left=(end-Date.now())/1000;
   var s=Math.ceil(left);
@@ -833,7 +861,9 @@ function step(){
   if(mode==="prep"&&s<=5&&s>=1&&s!==lastBeep){ lastBeep=s; say(String(s)); $("prepmsg").textContent=String(s); }
   if(mode==="run"){ var m=CM[SEG[idx][0]], tr=SEG[idx][2]-left, cy=tr%m.C, acc=0, k=0;
     while(k<m.c.length-1&&cy>=acc+m.c[k][0]){acc+=m.c[k][0];k++}
-    var key=Math.floor(tr/m.C)+"-"+k; if(key!==lastCmd&&left>2.5){ lastCmd=key; say((tr<1.2?"Via. ":"")+m.c[k][1]); $("cmd").textContent=m.c[k][1]; } }
+    var key=Math.floor(tr/m.C)+"-"+k; if(key!==lastCmd&&left>2.5){ lastCmd=key;
+      var giri=Math.floor(tr/m.C), j; for(j=0;j<idx;j++)if(SEG[j][0]===SEG[idx][0])giri+=Math.round(SEG[j][2]/m.C);
+      var frase=giri>=1?corto(m.c[k][1]):m.c[k][1]; say((tr<1.2?"Via. ":"")+frase); $("cmd").textContent=frase; } }
   var _c=cyc(SEG[idx][0]), _n=Math.round(SEG[idx][2]/_c);
   $("time").textContent=mode==="run"?"Ripetizione "+Math.min(_n,Math.floor((SEG[idx][2]-left)/_c)+1)+" di "+_n+" · "+fmt(left):ripTxt(_n)+" · "+fmt(mode==="prep"?left:SEG[idx][2]); $("state").textContent=mode==="prep"?"Recupera e preparati":"Lavora";
   show();
