@@ -9802,7 +9802,10 @@ const DCC_TAPPE=[
   ["Cosa riconosci di te",[
     ["apprezzi","Cos’è che apprezzi di te?"],
     ["orgoglioso","Di cosa sei orgoglioso, di quello che hai fatto nel tuo percorso?"],
-    ["bravo","In cosa ti sei reso conto di essere stato bravo?"]]],
+    ["bravo","In cosa ti sei reso conto di essere stato bravo?"],
+    ["visto_in_te","Cosa ti ha permesso di vedere in te, questo percorso?"],
+    ["contento","Di cosa sei contento, di quello che hai raggiunto?"],
+    ["in_grado","Cosa sei in grado di fare, oggi?"]]],
   ["Dove vuoi andare",[
     ["sei_mesi","Tra sei mesi, cosa vorresti fosse diverso?"],
     ["bisogno","Cosa senti di aver bisogno per andare oltre?"],
@@ -9815,12 +9818,13 @@ const DCC_TAPPE=[
     ["perche_figlio","Perché hai portato qui tuo figlio?"],
     ["figlio_prima","Come stava tuo figlio prima di entrare in Accademia?"],
     ["figlio_dopo","Cosa ti ha raccontato dopo la lezione?"],
+    ["figlio_orgoglio","Di cosa sei orgoglioso, di quello che ha fatto tuo figlio?"],
     ["figlio_percorso","Cosa vorresti da un percorso così?"]],true],
   ["La tua domanda",[
     ["tua_domanda","Hai una domanda che ti continui a fare, e alla quale stai ancora cercando una risposta? Qual è?"]]]
 ];
 const DCC_GIORNI_RITORNO=90;
-let _dccRighe=[],_dccRifai=null;
+let _dccRighe=[],_dccRifai=null,_dccFesta=null;
 function dccData(d){return new Date(d).toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"})}
 function dccUltime(){const u={};_dccRighe.forEach(r=>{if(!u[r.domanda])u[r.domanda]=r});return u}
 function dccVet(){const r=dccUltime().da_quanto;return !!(r&&(r.testo===DCC_DA_QUANTO[2]||r.testo===DCC_DA_QUANTO[3]))}
@@ -9851,6 +9855,15 @@ function dccDisegna(){
     +'<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px"><h2 style="font-family:var(--serif);font-size:17px;font-weight:300;margin:0">Le domande che <em>contano</em></h2><span style="font-size:14px;font-weight:700;color:#1B4965;white-space:nowrap">'+fatte+' di '+tot+' · '+pct+'%</span></div>'
     +'<div style="height:8px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin-bottom:12px"><div style="height:100%;width:'+pct+'%;background:#1B4965;border-radius:99px"></div></div>'
     +'<p style="font-size:14px;color:var(--text2);line-height:1.5;margin:0 0 12px">Sono le domande a tracciare il percorso, più delle risposte. Qui ognuno ha il suo: le domande si adattano a te. Servono prima di tutto a te, per darti una direzione. Le tue risposte le leggi tu e lo staff dell’Accademia, che ti segue nel percorso. Puoi cambiarle quando vuoi: quelle di prima restano, con la loro data.</p>';
+  if(_dccFesta){ // principio (Marco, 26 dic 2026): chi risponde sta partecipando, e si festeggia
+    const df=TUTTE.find(d=>d.k===_dccFesta),tf=df?TUTTE.filter(d=>d.tappa===df.tappa):[];
+    const tappaFatta=df&&tf.every(d=>ultima[d.k]);
+    h+='<div id="perche-festa" style="background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;border-radius:12px;padding:12px;margin-bottom:12px;font-size:15px;font-weight:700;line-height:1.45">👏 '
+      +(fatte===tot?'Hai risposto a tutte. Grazie: questo percorso lo stai tracciando tu.'
+        :tappaFatta?'Tappa «'+escapeHtml(df.nome)+'» completata. Grazie: ci sei, e si vede.'
+        :'Grazie. Hai appena aggiunto un pezzo al tuo percorso.')+'</div>';
+    _dccFesta=null;
+  }
   if(pross){
     h+='<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px">'
       +'<div style="font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#B45309;margin-bottom:6px">Tappa '+(pross.tappa+1)+' di '+DCC_TAPPE.length+' · '+escapeHtml(pross.nome)+'</div>'
@@ -9899,7 +9912,7 @@ async function dccSalva(k,scelta){
   if(btn)btn.disabled=true;if(msg)msg.textContent="Salvo…";
   try{const{error}=await sb.from("percorso_risposte").insert({domanda:k,testo:testo.slice(0,2000)});
     if(error){if(msg)msg.textContent="Non si è salvata: riprova tra poco.";if(btn)btn.disabled=false;return}
-    _dccRifai=null;await kcPercheRender()
+    _dccRifai=null;_dccFesta=k;await kcPercheRender()
   }catch(e){if(msg)msg.textContent="Non si è salvata: riprova tra poco.";if(btn)btn.disabled=false}
 }
 async function dccNoGenitore(){
