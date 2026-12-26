@@ -547,7 +547,7 @@ var G=null;
       {cam:[-28,40,4.2,0,.8,0],hot:["pelvis","shinL","shinR"],f:function(t,ph){
         var q=2*ph, sg=Math.floor(ph/Math.PI)%2?-1:1, dx=.15*Math.cos(q), dz=.14*sg*Math.sin(q), a=dz*62, z=-dx*62;
         return {root:{p:[dx,.84,dz],r:[-dz*85,0,dx*85]},thighL:[-18+a,0,14+z],thighR:[-18+a,0,-14+z],shinL:16+a,shinR:16+a,footL:0,footR:0,armL:[0,0,12],armR:[0,0,-12]};}},
-      {cam:[-22,6,3.5,0,.8,0],hot:["thighR","shinR","footR"],f:function(t,ph){var a=40*Math.sin(ph);return {root:{p:[0,.885,0],r:[0,0,0]},thighR:-13,shinR:13,footR:0,thighL:-55,shinL:45,armL:[a,0,14],armR:[-a,0,-14]};}},
+      {cam:[-50,8,3.5,0,.8,0],hot:["thighR","shinR","footR"],f:function(t,ph){var a=28*Math.sin(ph);return {root:{p:[0,.885,0],r:[0,0,0]},thighR:-13,shinR:13,footR:0,thighL:-55,shinL:45,armL:[a,0,7],armR:[-a,0,-7],foreL:a-40,foreR:-a-40};}}, /* gomiti piegati come quando si cammina e vista di tre quarti: a braccia tese, un braccio avanti e uno dietro sembravano alzarsi insieme (Marco, 26 dic 2026) */
       {cam:[-118,10,3.5,0,.8,.1],hot:["thighR","shinR"],wall:.5,f:function(t,ph){var q=2*ph, sg=Math.floor(ph/Math.PI)%2?-1:1, a=-8-22*sg*Math.sin(q);return {root:{p:[0,.9,0],r:[0,0,0]},thighR:[a,0,-(14-12*Math.cos(q))],shinR:a+35,footR:a+35,armL:-50,armR:-50,foreL:-88,foreR:-88};}}
     ];
     var ACTB=[["floor"],["rotL","rotR"],["addL","addR","gmedL","gmedR"],["gmaxL","gmaxR","gmedL","gmedR","floor"],["gmedR"],["gmaxL","gmaxR"],["gmedL","gmedR","rotL","rotR"],["gmedR","gmaxR","floor"],["gmedR","rotR","gmaxR"]],
