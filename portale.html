@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.205 · 2026-12-26 · STAFF: nel profilo di una persona, accanto a Kata / Logbook / Certificazioni, la linguetta "Rituali" (solo staff, sola lettura): lezioni fatte dei Rituali a corpo libero e foto dei progressi. Legge mobilita_sessioni e il bucket "mobilita" con le regole già esistenti. Nessuna modifica al DB. -->
 <!-- KC-BUILD: portale v3.204 · 2026-12-26 · PROFILO · RITUALI A CORPO LIBERO: scheda "Foto, testimonianza dei progressi". La persona carica, se vuole, le foto delle quattro prove della misura (giorno zero, poi ogni due settimane), le rivede per data e le può togliere. Bucket privato "mobilita" (sql/mobilita/2026-12-26_mobilita_foto_bucket.sql): le vedono la persona e lo staff. Nessuna tabella nuova. -->
 <!-- KC-BUILD: portale v3.203 · 2026-12-26 · ACCESSO: dopo "Password dimenticata?" o "Mandami un link via email" resta a schermo solo la conferma "Mail inviata" (prima il modulo restava uguale e sembrava non fosse successo niente). Nessuna modifica alla logica di accesso. -->
 <!-- KC-BUILD: portale v3.202 · 2026-12-26 · LE DOMANDE SU MISURA (Marco 26 dic: "non appiattire le persone, rispettare il loro percorso"): la scheda comincia chiedendo "Da quanto frequenti l'Accademia?" (quattro risposte a tocco). A chi è dentro da più di un anno le domande cambiano parole ("Ti ricordi perché sei venuto, la prima volta?", "In questi anni, di cosa ti sei accorto che è cambiato?") e compare "Cosa ti motiva, oggi, a portare avanti KataClimb? Cosa vorresti ancora trovare?" (non "perché continui a venire": Marco, suona come "che vieni a fare"). Ultima tappa "La tua domanda": "Hai una domanda che ti continui a fare, e alla quale stai ancora cercando una risposta? Qual è?" (parole di Marco: non "fai tu una domanda", ma la domanda che la persona sta già portando). Non si usa quello che il DB sa già: si chiede e si ascolta. Tappa "Cosa riconosci di te" (Marco: non solo quello che vuoi migliorare, anche quello che apprezzi e di cui sei orgoglioso, per rendersi conto dei progressi). Totale e percentuale si calcolano sulle domande della persona. -->
@@ -1765,9 +1766,11 @@ fill="#1d4ed8" stroke="none">
           <button class="active" id="pub-tog-kata" onclick="showPubSec('kata')"><span style="font-size:14px">🧗</span> Kata</button>
           <button id="pub-tog-logbook" onclick="showPubSec('logbook')"><span style="font-size:14px">🪨</span> Logbook</button>
           <button id="pub-tog-cert" onclick="showPubSec('cert')"><span style="font-size:14px">🏅</span> Certificazioni</button>
+          <button id="pub-tog-corpo" onclick="showPubSec('corpo')" style="display:none"><span style="font-size:14px">🧘</span> Rituali</button>
         </div>
         <div id="pub-sec-kata" class="screen active"></div>
         <div id="pub-sec-logbook" class="screen"></div>
+        <div id="pub-sec-corpo" class="screen"></div>
         <div id="pub-sec-cert" class="screen"></div>
       </div>
 
@@ -10031,6 +10034,33 @@ async function kcCorpoFoto(){
   }else if(!err){h+='<p style="font-size:14px;color:var(--text2);margin:0">Qui non c’è ancora nessuna foto. La prima che carichi diventa il tuo giorno zero.</p>'}
   el.style.display='';el.innerHTML=h;
 }
+/* v3.205 — Lo staff, dove guarda i Kata di una persona, vede anche i suoi Rituali: lezioni fatte e foto dei progressi (Marco, 26 dic 2026).
+   Sola lettura. Per chi non è staff la linguetta non compare (e il DB non gli darebbe comunque niente). */
+async function kcPubCorpo(m){
+  const tog=document.getElementById('pub-tog-corpo'),el=document.getElementById('pub-sec-corpo');if(!tog||!el)return;
+  tog.style.display='none';el.innerHTML='';
+  if(typeof sb==='undefined'||!sb||!m||!m.user_id||!isStaff())return;
+  tog.style.display='';
+  const uid=m.user_id;let h='<div class="card" style="padding:16px">';
+  try{
+    const{data:ss,error:e1}=await sb.from('mobilita_sessioni').select('giorno,fatta,seduta,sens,nota').eq('user_id',uid).order('giorno',{ascending:false});if(e1)throw e1;
+    const fatte=(ss||[]).filter(r=>r.fatta);
+    h+='<div style="font-family:var(--serif);font-size:19px;margin-bottom:6px">Rituali a <em>corpo libero</em></div>';
+    if(fatte.length){h+='<p style="font-size:14px;line-height:1.5;margin:0 0 8px"><strong>'+fatte.length+'</strong> '+(fatte.length===1?'lezione fatta':'lezioni fatte')+'. Ultima: '+escapeHtml(fatte[0].giorno.split('-').reverse().join('/'))+'.</p>'
+      +'<div style="font-size:14px;line-height:1.6;margin-bottom:12px">'+fatte.slice(0,14).map(r=>escapeHtml(r.giorno.split('-').reverse().join('/'))+' · seduta '+escapeHtml(r.seduta||'?')+(r.sens?' · '+escapeHtml(r.sens):'')+(r.nota?' · «'+escapeHtml(r.nota)+'»':'')).join('<br>')+'</div>'}
+    else h+='<p style="font-size:14px;color:var(--text2);margin:0 0 12px">Nessuna lezione segnata.</p>';
+    const{data,error}=await sb.storage.from('mobilita').list(uid,{limit:200,sortBy:{column:'name',order:'desc'}});if(error)throw error;
+    const ff=(data||[]).filter(o=>cfNome(o.name));
+    h+='<div style="font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Foto dei progressi</div>';
+    if(ff.length){const{data:u,error:e2}=await sb.storage.from('mobilita').createSignedUrls(ff.map(o=>uid+'/'+o.name),3600);if(e2)throw e2;
+      const per={};ff.forEach((o,i)=>{const x=cfNome(o.name);if(u[i]&&u[i].signedUrl)(per[x.k]=per[x.k]||{g:x.g,v:[]}).v.push(Object.assign({n:o.name,url:u[i].signedUrl},x))});
+      const date=Object.keys(per).sort(),zero=date[0];
+      date.slice().reverse().forEach(k=>{h+='<div style="margin-top:10px"><div style="font-size:13px;font-weight:700;color:#B45309;margin-bottom:6px">'+per[k].g+(k===zero?' · giorno zero':'')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap">'
+        +per[k].v.sort((a,b)=>a.n<b.n?-1:1).map(x=>'<a href="'+escapeHtml(x.url)+'" target="_blank" rel="noopener" style="width:92px;text-decoration:none;color:var(--text)"><img src="'+escapeHtml(x.url)+'" alt="'+escapeHtml(x.t)+'" style="width:92px;height:92px;object-fit:cover;border-radius:10px;display:block"><span style="display:block;font-size:13px;line-height:1.3;margin-top:4px">'+x.p+' · '+(x.l==='s'?'sin.':'des.')+'</span></a>').join('')+'</div></div>'})
+    }else h+='<p style="font-size:14px;color:var(--text2);margin:0">Nessuna foto caricata.</p>';
+  }catch(e){console.error('[kcPubCorpo]',e);h+='<p style="font-size:14px;color:var(--text2);margin:0">Non riesco a leggere i Rituali di questa persona adesso.</p>'}
+  el.innerHTML=h+'</div>';
+}
 async function kcCorpoFotoCarica(ev){
   const f=ev.target.files[0];try{ev.target.value=''}catch(_){}
   if(!f||_cfBusy||!sb||!profile||!profile.user_id)return;
@@ -10887,6 +10917,7 @@ async function showPubProfile(idx){
   renderKataGrid('pub-sec-kata',memberVids,m.step||0,true,0,m.kata_certs||{},useGhostMode);
   document.getElementById('pub-sec-logbook').innerHTML=renderLogbookHTML(m.step>1?DEMO.log:[],true);
   document.getElementById('pub-sec-cert').innerHTML=renderCerts(m.certs||[]);
+  kcPubCorpo(m); // v3.205
   showPubSec('kata');
 }
 
@@ -10897,7 +10928,7 @@ function closePubProfile(){
 
 let pubTabIdx=0;
 function showPubSec(id){
-  ['kata','logbook','cert'].forEach(s=>{
+  ['kata','logbook','cert','corpo'].forEach(s=>{
     document.getElementById('pub-sec-'+s).style.display=s===id?'block':'none';
     document.getElementById('pub-tog-'+s).classList.toggle('active',s===id);
   });
