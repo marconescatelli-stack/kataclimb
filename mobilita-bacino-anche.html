@@ -728,8 +728,11 @@ var LATO='s'; try{ if(localStorage.getItem('lato')==='d')LATO='d' }catch(e){}
    (almeno tre negli ultimi sette giorni). Se la persona salta, non si aumenta. */
 var LIV=0;
 function cyc(i){var t=0;CM[i].c.forEach(function(x){t+=x[0]});return t}
+// i due esercizi di apertura (Ricentra) sono leggeri: sempre 6 (Marco, 26 dic 2026)
 // ripetizioni: si parte da 4 (3 negli esercizi sul fianco), una in più per ogni lezione regolare, mai oltre 6 (5 sul fianco) né oltre quelle di prima
-function nrip(i,sec){var o=Math.max(1,Math.round(sec/cyc(i))), p=/fianco|alzata/i.test(EX[i].n), t=Math.min(p?5:6,(p?3:4)+LIV); return Math.min(o,t)}
+// ripetizioni fissate da Marco esercizio per esercizio (prova dal telefono, 26 dic 2026)
+var RIPFISSE={"Cerchi piccoli con la gamba, sul fianco":4};
+function nrip(i,sec){if(RIPFISSE[EX[i].n])return RIPFISSE[EX[i].n]; var o=Math.max(1,Math.round(sec/cyc(i))), p=/fianco|alzata/i.test(EX[i].n), t=EX[i].ph==="Ricentra"?6:Math.min(p?5:6,(p?3:4)+LIV); return Math.min(o,t)}
 function dz(i,sec){return nrip(i,sec)*cyc(i)}
 function ripTxt(n){return n+(n===1?" ripetizione":" ripetizioni")}
 function livello(){ var ks=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort(), n=0;
@@ -774,7 +777,7 @@ function show(){
   var g=SEG[idx], e=EX[g[0]];
   if(curEx!==g[0]){ curEx=g[0]; if(!G)$("fig").innerHTML=draw(e); $("name").textContent=(g[0]+1)+". "+e.n; if(G)$("musc").textContent=G.mtext(g[0]); $("check").textContent=e.k;
     $("steps").innerHTML=e.cue.split(". ").map(function(s,i){return '<li><b>0'+(i+1)+'</b><span>'+s.replace(/\.$/,"")+'.</span></li>'}).join("");
-    $("phase").textContent="Attuale · "+e.ph+" · "+(g[0]+1)+" di "+EX.length;
+    $("phase").textContent="Esercizio "+(g[0]+1)+" di "+EX.length+" · "+e.ph;
     EX.forEach(function(_,i){$("row"+i).setAttribute("aria-current",i===g[0]?"true":"false")}); }
   if(curIdx!==idx){ curIdx=idx; var n=SEG[idx+1];
     $("side").textContent=g[1]||"\u00a0";
@@ -784,7 +787,7 @@ function show(){
   var done=0; for(var i=0;i<idx;i++)done+=SEG[i][2]+SEG[i][3];
   if(mode==="run")done+=g[3]+g[2]-left; else if(mode==="prep")done+=Math.max(0,g[3]-left);
   if(mode==="done")done=total;
-  $("rest").textContent=fmt(total-done);
+  $("rest").textContent="Durata "+fmt(total-done);
   for(var p=0;p<PB.length;p++)PB[p].style.width=(mode==="done"||p<idx?100:p===idx&&mode==="run"?100*(g[2]-left)/g[2]:0)+"%";
   $("fine").hidden=!(mode==="done"&&fineOpen); $("next").disabled=mode==="done";
   $("go").textContent=mode==="prep"?"Pronto":mode==="run"?"Pausa":mode==="paused"?"Riprendi":mode==="done"?"Ricomincia":"Avvia";
