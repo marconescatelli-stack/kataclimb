@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="Percorso guidato di mobilità e riequilibrio muscolare per bacino e anche: tre sedute, figura animata e voce che dà i comandi. Versione di prova.">
 <link rel="icon" href="favicon.ico">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Mobilità bacino ed anche</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -88,6 +89,16 @@ button.main{background:var(--btn);color:var(--btn-ink);border-color:var(--btn);f
 .row h3{font-size:1.05rem;font-weight:500}
 .row small{color:var(--muted);font-size:.88rem;display:block}
 .foot{color:var(--muted);font-size:.88rem}
+.wknav{display:flex;align-items:center;gap:8px}
+.wknav span{flex:1;text-align:center;color:var(--ink);font-weight:600;font-size:.95rem}
+.wknav button{width:36px;height:36px;padding:0;border-radius:10px;font-size:1.3rem;line-height:1}
+.wknav button:disabled{opacity:.35}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wk{display:flex;flex-direction:column;align-items:center;gap:4px}
+.wk small{color:var(--muted);font-size:.82rem}
+.wk b{width:100%;max-width:40px;aspect-ratio:1;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:600;color:var(--muted)}
+.wk.oggi b{border-color:var(--ink);color:var(--ink)}
+.wk.on b{background:var(--accent);border-color:var(--accent);color:#000}
 .dots{display:flex;gap:6px;flex-wrap:wrap}
 .dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
 .dots i.on{background:var(--accent);border-color:var(--accent)}
@@ -125,10 +136,16 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 #sesbar .label{margin-right:4px}
 #sesbar button,#latobar button{padding:8px 13px;border-radius:10px}
 #sesbar button[aria-pressed="true"],#latobar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+#gate>div{display:flex;flex-direction:column;gap:16px;align-items:center;max-width:380px}
+#gate h1{font-family:var(--display);font-size:1.6rem;margin:0}
+#gate p{margin:0;color:var(--muted)}
+.gbtn{background:var(--btn);color:var(--btn-ink);padding:14px 28px;border-radius:14px;font-weight:600;text-decoration:none}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="gate"><div><h1>Mobilità bacino ed anche</h1><p id="gatemsg">Controllo l'accesso…</p><a class="gbtn" id="gatego" href="portale.html" hidden>Entra nel portale</a><p id="gatehint" hidden>Dopo l'accesso torna su questa pagina: ti riconosce da sola.</p></div></div>
+<div class="wrap" hidden>
   <header class="top">
     <h1>Mobilità bacino ed anche</h1>
     <span style="display:flex;gap:8px;align-items:center"><span id="sesbar" role="group" aria-label="Scegli la seduta"><span class="label">Seduta</span><button type="button" data-s="A" aria-pressed="true">A</button><button type="button" data-s="B" aria-pressed="false">B</button><button type="button" data-s="C" aria-pressed="false">C</button></span><span class="chip" id="rest" title="Tempo che resta">0:00</span></span>
@@ -194,6 +211,16 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
   </section>
 
   <section class="panel">
+    <h2>Come usarla</h2>
+    <ol>
+      <li><strong>Una seduta al giorno</strong>, a rotazione: A, poi B, poi C. Cinque giorni su sette bastano.</li>
+      <li><strong>Datti almeno quattro settimane</strong> prima di giudicare: è un lavoro di costanza, non di forza.</li>
+      <li><strong>Foto del giorno zero</strong> prima di cominciare, poi a metà e alla fine: le trovi più sotto.</li>
+      <li><strong>Mai dentro il dolore.</strong> Se un giorno sei infiammato, salti.</li>
+    </ol>
+  </section>
+
+  <section class="panel">
     <h2>La regola</h2>
     <p>Ti fermi <strong>un attimo prima del fine corsa</strong>, mai dentro. Se senti il pizzico davanti all'inguine, riduci il movimento. Parti dal lato che si muove meglio: il corpo impara lo schema lì e lo ripete a specchio dall'altra parte. Dal secondo giro il lato libero resta all'ampiezza che l'altro ha raggiunto.</p>
     <div id="latobar" role="group" aria-label="Da che lato parti"><span class="label">Parto da</span><button type="button" data-l="s" aria-pressed="true">Sinistra</button><button type="button" data-l="d" aria-pressed="false">Destra</button></div>
@@ -203,8 +230,9 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
   <section class="panel">
     <h2>Diario</h2>
     <p class="dsum" id="dsum">Nessuna sessione ancora</p>
-    <div class="dots" id="ddots" aria-label="Ultimi quattordici giorni"></div>
-    <p id="dstat">La sessione si segna da sola quando arrivi in fondo alla sequenza. Il diario resta su questo telefono.</p>
+    <div class="wknav"><button type="button" id="wprev" aria-label="Settimana prima">&#8249;</button><span id="wlab"></span><button type="button" id="wnext" aria-label="Settimana dopo">&#8250;</button></div>
+    <div class="week" id="ddots" aria-label="Lezioni fatte nella settimana"></div>
+    <p id="dstat">La sessione si segna da sola quando arrivi in fondo alla sequenza. Il diario si salva nel tuo profilo del portale.</p>
     <label class="label" for="nota">Nota di oggi</label>
     <textarea id="nota" maxlength="500" placeholder="Per esempio: oggi un lato arrivava un po' più in là"></textarea>
     <button type="button" id="salva" disabled>Salva la nota</button>
@@ -775,11 +803,16 @@ $("voice").onchange=function(){ try{localStorage.setItem("voce",this.checked?"1"
 var col=null, days={}, ready=false, pendingDone=false, noteSet=false;
 function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function back(n){var d=new Date();d.setDate(d.getDate()-n);return ymd(d)}
+var weekOff=0;
 function renderDiary(){
   var done=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}), streak=0, n=days[back(0)]&&days[back(0)].fatta?0:1;
   while(days[back(n)]&&days[back(n)].fatta){streak++;n++}
   $("dsum").textContent=done.length?done.length+(done.length===1?" sessione":" sessioni")+" · "+streak+(streak===1?" giorno di fila":" giorni di fila"):"Nessuna sessione ancora";
-  var h="";for(var i=13;i>=0;i--){var k=back(i);h+='<i'+(days[k]&&days[k].fatta?' class="on"':'')+' title="'+k+'"></i>'}
+  var wd=new Date(); wd.setHours(12,0,0,0); wd.setDate(wd.getDate()-((wd.getDay()+6)%7)+7*weekOff); var h="", nw=0, GG=["L","M","M","G","V","S","D"];
+  for(var i=0;i<7;i++){ var d=new Date(wd); d.setDate(wd.getDate()+i); var k=ymd(d), o=days[k], on=!!(o&&o.fatta), sd=on&&/^[ABC]$/.test(String(o.seduta||""))?String(o.seduta):"\u2713"; if(on)nw++;
+    h+='<span class="wk'+(on?' on':'')+(k===back(0)?' oggi':'')+'"><small>'+GG[i]+'</small><b>'+(on?sd:d.getDate())+'</b></span>'; }
+  var we=new Date(wd); we.setDate(wd.getDate()+6);
+  $("wlab").textContent=(weekOff===0?"Questa settimana":"Dal "+wd.getDate()+"/"+(wd.getMonth()+1)+" al "+we.getDate()+"/"+(we.getMonth()+1))+": "+nw+(nw===1?" lezione":" lezioni"); $("wnext").disabled=weekOff>=0;
   $("ddots").innerHTML=h;
   var ul=$("dlist");ul.textContent="";
   Object.keys(days).filter(function(k){return days[k]&&(days[k].nota||days[k].sens)}).sort().reverse().slice(0,10).forEach(function(k){
@@ -795,17 +828,34 @@ function markDone(){
   if(!col){return} if(!ready){pendingDone=true;return} pendingDone=false;
   saveDay({fatta:true,seduta:SES}).then(function(){$("dstat").textContent="Sessione di oggi segnata."},function(){$("dstat").textContent="Non sono riuscito a segnare la sessione di oggi."});
 }
+$("wprev").onclick=function(){weekOff--;renderDiary()}; $("wnext").onclick=function(){if(weekOff<0)weekOff++;renderDiary()};
 $("salva").onclick=function(){
   if(!col||!ready)return;
   saveDay({nota:$("nota").value.trim().slice(0,500)}).then(function(){$("dstat").textContent="Nota salvata."},function(){$("dstat").textContent="Nota non salvata: riprova."});
 };
-try{ days=JSON.parse(localStorage.getItem("diarioMobilita")||"{}")||{} }catch(e){ days={} }
-col={doc:function(t){return {set:function(o){days[t]=o; renderDiary(); try{localStorage.setItem("diarioMobilita",JSON.stringify(days));return Promise.resolve()}catch(e){return Promise.reject(e)}}}}};
-ready=true; $("salva").disabled=false; renderDiary();
-(function(){ var ks=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort();
-  if(ks.length){ var last=days[ks[ks.length-1]].seduta||"A", nx=last==="A"?"B":last==="B"?"C":"A"; if(SES!==nx)setSession(nx); }
+var SBU="https://wbtougychlhnlcnonqge.supabase.co", SBK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndidG91Z3ljaGxobmxjbm9ucWdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0MTQ0MTUsImV4cCI6MjA5MDk5MDQxNX0.QwYWbaOkquJCwOHV6e9w38bLGEO-iNzuH7mwBVgTa9E";
+var sb=null, uid=null;
+function gate(on,msg){ $("gate").hidden=!on; document.querySelector(".wrap").hidden=on; if(msg){ $("gatemsg").textContent=msg; $("gatego").hidden=false; $("gatehint").hidden=false; } }
+col={doc:function(t){return {set:function(o){ if(!sb||!uid)return Promise.reject(new Error("senza accesso"));
+  return sb.from("mobilita_sessioni").upsert({user_id:uid,giorno:t,fatta:!!o.fatta,seduta:/^[ABC]$/.test(String(o.seduta||""))?String(o.seduta):null,sens:o.sens||null,nota:o.nota||null,aggiornato_il:new Date().toISOString()},{onConflict:"user_id,giorno"}).then(function(r){ if(r.error)throw r.error; days[t]=o; renderDiary(); }); }}}};
+renderDiary();
+(async function(){
   function lato(){ [].forEach.call(document.querySelectorAll("#latobar button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-l")===LATO?"true":"false")}) }
   lato(); [].forEach.call(document.querySelectorAll("#latobar button"),function(b){b.onclick=function(){ LATO=this.getAttribute("data-l"); try{localStorage.setItem("lato",LATO)}catch(e){} lato(); setSession(SES); }});
+  try{
+    if(!window.supabase){ gate(true,"Non riesco a collegarmi al portale adesso. Riprova tra poco."); return; }
+    sb=window.supabase.createClient(SBU,SBK);
+    var r=await sb.auth.getSession(), ses=r&&r.data&&r.data.session;
+    if(!ses){ gate(true,"Questa pagina è per chi è nel portale KataClimb. Entra con il tuo account e torna qui."); return; }
+    uid=ses.user.id; gate(false);
+    var q=await sb.from("mobilita_sessioni").select("giorno,fatta,seduta,sens,nota").eq("user_id",uid).order("giorno");
+    if(q.error){ $("dstat").textContent="Il diario non risponde adesso. La sequenza funziona lo stesso."; return; }
+    days={}; (q.data||[]).forEach(function(w){ days[w.giorno]={giorno:w.giorno,fatta:!!w.fatta,seduta:w.seduta||"",sens:w.sens||"",nota:w.nota||""}; });
+    ready=true; $("salva").disabled=false; if(pendingDone)markDone();
+    var ks=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort();
+    if(ks.length&&mode==="idle"&&idx===0){ var last=days[ks[ks.length-1]].seduta||"A", nx=last==="A"?"B":last==="B"?"C":"A"; if(SES!==nx)setSession(nx); }
+    renderDiary();
+  }catch(e){ gate(true,"Non riesco a collegarmi al portale adesso. Riprova tra poco."); }
 })();
 loadV();
 try{ if(localStorage.getItem("auto")==="1")$("auto").checked=true }catch(e){}
