@@ -824,7 +824,7 @@ function startSeg(how){
   say((idx>0?"Recupera. ":"")+ann+msg+" Quando sei pronto, tocca Avvia.");
   clearInterval(tick); mode="wait"; show();
 }
-/* La voce spiega per intero i primi due giri di ogni esercizio; dopo dice solo il richiamo (Marco, 26 dic 2026).
+/* La voce spiega per intero solo il primo giro di ogni esercizio ("fallo lentamente" si dice una volta, all'inizio); dopo dice solo il richiamo (Marco, 26 dic 2026).
    Le tenute contate (milleuno, milledue, milletre) restano sempre intere. */
 var CORTI={"Senti il pavimento. Schiaccia la schiena e tienila lì. Apri il ginocchio verso fuori: spingilo con l'interno della coscia.":"Apri il ginocchio verso fuori.",
  "Tieni la schiena schiacciata. Riporta il ginocchio dentro, con l'esterno della gamba. Tieni fermo l'altro ginocchio.":"Riportalo dentro. Tieni la schiena schiacciata.",
@@ -861,7 +861,7 @@ function step(){
     while(k<m.c.length-1&&cy>=acc+m.c[k][0]){acc+=m.c[k][0];k++}
     var key=Math.floor(tr/m.C)+"-"+k; if(key!==lastCmd&&left>2.5){ lastCmd=key;
       var giri=Math.floor(tr/m.C), j; for(j=0;j<idx;j++)if(SEG[j][0]===SEG[idx][0])giri+=Math.round(SEG[j][2]/m.C);
-      var frase=giri>=2?corto(m.c[k][1]):m.c[k][1]; say((tr<1.2?"Via. ":"")+frase); $("cmd").textContent=frase; } }
+      var frase=giri>=1?corto(m.c[k][1]):m.c[k][1]; say((tr<1.2?"Via. ":"")+frase); $("cmd").textContent=frase; } }
   var _c=cyc(SEG[idx][0]), _n=Math.round(SEG[idx][2]/_c);
   $("time").textContent=mode==="run"?"Ripetizione "+Math.min(_n,Math.floor((SEG[idx][2]-left)/_c)+1)+" di "+_n+" · "+fmt(left):ripTxt(_n)+" · "+fmt(mode==="prep"?left:SEG[idx][2]); $("state").textContent=mode==="prep"?"Recupera e preparati":"Lavora";
   show();
