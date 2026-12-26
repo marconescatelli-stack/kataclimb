@@ -9800,12 +9800,13 @@ const DCC_TAPPE=[
     ["cambiato","Di cosa ti sei accorto, rispetto a quando sei entrato?",{v:"In questi anni, di cosa ti sei accorto che è cambiato?"}],
     ["cosa_trovato","Cosa hai trovato finora?",{v:"In tutto questo tempo, cosa hai trovato?"}]]],
   ["Cosa riconosci di te",[
-    ["apprezzi","Cos’è che apprezzi di te?"],
-    ["orgoglioso","Di cosa sei orgoglioso, di quello che hai fatto nel tuo percorso?"],
+    ["apprezzi","Rileggendo quello che hai scritto fin qui, cos’è che apprezzi di te?"],
+    ["orgoglioso","Lo stai vedendo, quello che hai compiuto? Di cosa sei orgoglioso?"],
+    ["momenti","Quali sono stati i momenti che ti hanno fatto sentire davvero parte, e contento di esistere?"],
     ["bravo","In cosa ti sei reso conto di essere stato bravo?"],
     ["visto_in_te","Cosa ti ha permesso di vedere in te, questo percorso?"],
     ["contento","Di cosa sei contento, di quello che hai raggiunto?"],
-    ["in_grado","Cosa sei in grado di fare, oggi?"]]],
+    ["in_grado","Cosa sei in grado di fare, oggi?"]],false,true],
   ["Dove vuoi andare",[
     ["sei_mesi","Tra sei mesi, cosa vorresti fosse diverso?"],
     ["bisogno","Cosa senti di aver bisogno per andare oltre?"],
@@ -9830,7 +9831,7 @@ function dccUltime(){const u={};_dccRighe.forEach(r=>{if(!u[r.domanda])u[r.doman
 function dccVet(){const r=dccUltime().da_quanto;return !!(r&&(r.testo===DCC_DA_QUANTO[2]||r.testo===DCC_DA_QUANTO[3]))}
 function dccTutte(){const vet=dccVet(),out=[];
   DCC_TAPPE.forEach((t,i)=>t[1].forEach(d=>{const o=d[2]||{};if(o.soloV&&!vet)return;
-    out.push({k:d[0],q:(vet&&o.v)?o.v:d[1],tappa:i,nome:t[0],gen:!!t[2],scelte:o.scelte||null})}));
+    out.push({k:d[0],q:(vet&&o.v)?o.v:d[1],tappa:i,nome:t[0],gen:!!t[2],rie:!!t[3],scelte:o.scelte||null})}));
   return out}
 async function kcPercheRender(){
   const el=document.getElementById("my-perche");if(!el)return;
@@ -9861,12 +9862,13 @@ function dccDisegna(){
     h+='<div id="perche-festa" style="background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;border-radius:12px;padding:12px;margin-bottom:12px;font-size:15px;font-weight:700;line-height:1.45">👏 '
       +(fatte===tot?'Hai risposto a tutte. Grazie: questo percorso lo stai tracciando tu.'
         :tappaFatta?'Tappa «'+escapeHtml(df.nome)+'» completata. Grazie: ci sei, e si vede.'
-        :'Grazie. Hai appena aggiunto un pezzo al tuo percorso.')+'</div>';
+        :'Grazie. Aprirsi è una forma di coraggio, e non lo diamo per scontato.')+'</div>';
     _dccFesta=null;
   }
   if(pross){
     h+='<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px">'
       +'<div style="font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#B45309;margin-bottom:6px">Tappa '+(pross.tappa+1)+' di '+DCC_TAPPE.length+' · '+escapeHtml(pross.nome)+'</div>'
+      +(pross.rie?dccRiepilogo(pross.tappa):'')
       +'<div style="font-weight:700;font-size:15px;margin-bottom:8px">'+escapeHtml(pross.q)+'</div>'
       +(ritorno?'<div style="font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:8px;border-left:3px solid var(--border);padding-left:10px">Il '+dccData(ritorno.creato_il)+' hai risposto: «'+escapeHtml(ritorno.testo||"")+'». Oggi?</div>':'');
     if(pross.scelte){
@@ -9895,6 +9897,16 @@ function dccDisegna(){
       if(ht)h+='<div style="font-size:13px;color:#B45309;font-weight:700;margin:10px 0 6px">'+(i+1)+'. '+escapeHtml(t[0])+'</div>'+ht});
   }
   el.innerHTML=h+'</div>';
+}
+/* Constatare (Marco, 26 dic 2026): prima di chiedere cosa riconosci di te, la persona rilegge quello che ha già detto.
+   Non sono domande generiche: partono dalle sue risposte. E si dichiara che il suo potere è già in atto. */
+function dccRiepilogo(tappa){
+  const u=dccUltime(),righe=dccTutte().filter(d=>d.tappa<tappa&&!d.scelte&&u[d.k]&&!u[d.k].saltata&&u[d.k].testo);
+  let h='<div style="background:rgba(27,73,101,.06);border-radius:10px;padding:12px;margin-bottom:12px">'
+    +'<div style="font-size:14px;font-weight:700;line-height:1.5;margin-bottom:8px">Fermati un momento. Non è un domani: lo stai già facendo. Vieni, partecipi, e ogni volta fai un passo verso qualcosa che non conosci.</div>';
+  if(righe.length){h+='<div style="font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text2);margin-bottom:6px">Quello che hai detto fin qui</div>';
+    righe.forEach(d=>{const t=u[d.k].testo;h+='<div style="font-size:14px;line-height:1.5;margin-bottom:6px"><span style="color:var(--text2)">'+escapeHtml(d.q)+'</span><br>«'+escapeHtml(t.length>220?t.slice(0,220)+'…':t)+'»</div>'})}
+  return h+'</div>';
 }
 function dccClick(ev){
   const b=ev.target.closest("[data-act]");if(!b)return;ev.preventDefault();
