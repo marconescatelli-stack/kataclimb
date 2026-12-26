@@ -20,6 +20,7 @@ html.kc-boot body::before{
 try{window.KC_HASH0=window.location.hash||''}catch(e){window.KC_HASH0=''}
 try{if(localStorage.getItem('sb-wbtougychlhnlcnonqge-auth-token')){document.documentElement.classList.add('kc-boot');setTimeout(function(){document.documentElement.classList.remove('kc-boot')},8000)}}catch(e){}</script>
 
+<!-- KC-BUILD: portale v3.204 · 2026-12-26 · PROFILO · RITUALI A CORPO LIBERO: scheda "Foto, testimonianza dei progressi". La persona carica, se vuole, le foto delle quattro prove della misura (giorno zero, poi ogni due settimane), le rivede per data e le può togliere. Bucket privato "mobilita" (sql/mobilita/2026-12-26_mobilita_foto_bucket.sql): le vedono la persona e lo staff. Nessuna tabella nuova. -->
 <!-- KC-BUILD: portale v3.203 · 2026-12-26 · ACCESSO: dopo "Password dimenticata?" o "Mandami un link via email" resta a schermo solo la conferma "Mail inviata" (prima il modulo restava uguale e sembrava non fosse successo niente). Nessuna modifica alla logica di accesso. -->
 <!-- KC-BUILD: portale v3.202 · 2026-12-26 · LE DOMANDE SU MISURA (Marco 26 dic: "non appiattire le persone, rispettare il loro percorso"): la scheda comincia chiedendo "Da quanto frequenti l'Accademia?" (quattro risposte a tocco). A chi è dentro da più di un anno le domande cambiano parole ("Ti ricordi perché sei venuto, la prima volta?", "In questi anni, di cosa ti sei accorto che è cambiato?") e compare "Cosa ti motiva, oggi, a portare avanti KataClimb? Cosa vorresti ancora trovare?" (non "perché continui a venire": Marco, suona come "che vieni a fare"). Ultima tappa "La tua domanda": "Hai una domanda che ti continui a fare, e alla quale stai ancora cercando una risposta? Qual è?" (parole di Marco: non "fai tu una domanda", ma la domanda che la persona sta già portando). Non si usa quello che il DB sa già: si chiede e si ascolta. Tappa "Cosa riconosci di te" (Marco: non solo quello che vuoi migliorare, anche quello che apprezzi e di cui sei orgoglioso, per rendersi conto dei progressi). Totale e percentuale si calcolano sulle domande della persona. -->
 <!-- KC-BUILD: portale v3.201 · 2026-12-26 · LE DOMANDE CHE CONTANO (Marco 26 dic: "sono le domande a guidare"): la scheda "Parla di te · Il tuo perché" diventa "Le domande che contano": sei tappe (da dove parti, cosa senti, cosa hai scoperto, dove vuoi andare, cosa diresti a un altro, se sei un genitore), 21 domande (tolte da Marco, perché chiudono la persona nelle sue convinzioni: "hai visto che il metodo funziona?" e "pensi di poter imparare a gestire la paura?") prese da quelle già lavorate (questionario Prima Lezione, pre e post lezione di aprile, arrampichi-gia, Percorsi interiori, genitori, 26 dic), una alla volta, percentuale sul totale. Risposte datate e mai sovrascritte; dopo 90 giorni la domanda più vecchia torna con la risposta di allora. percorso_risposte: il vincolo sulla domanda è ora un formato (lettere, cifre, trattino basso), così aggiungere domande non tocca il DB. -->
@@ -1740,9 +1741,11 @@ fill="#1d4ed8" stroke="none">
         <a href="mobilita-bacino-anche.html" class="card" style="display:block;text-decoration:none;color:var(--text);padding:16px">
           <div style="font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#B45309;margin-bottom:6px">In prova</div>
           <div style="font-family:var(--serif);font-size:19px;margin-bottom:6px">Mobilità bacino ed anche</div>
-          <p style="font-size:14px;color:var(--text2);line-height:1.5;margin:0 0 12px">Un quarto d'ora guidato per chi sente il bacino e le anche bloccati: la figura ti fa vedere il movimento, la voce ti dà i comandi. Tre sedute a rotazione e il tuo diario della settimana.</p>
+          <p style="font-size:14px;color:var(--text2);line-height:1.5;margin:0 0 12px">Una ventina di minuti guidati per chi sente il bacino e le anche bloccati: la figura ti fa vedere il movimento, la voce ti dà i comandi. Tre sedute a rotazione e il tuo diario della settimana.</p>
           <span class="btn" style="display:inline-block;background:#1B4965;color:#fff;font-size:14px;padding:12px 22px">Apri la pratica &rarr;</span>
         </a>
+        <!-- v3.204 — Foto, testimonianza dei progressi (kcCorpoFoto, bucket privato "mobilita") -->
+        <div class="card" id="my-corpo-foto" style="padding:16px;margin-top:14px"></div>
       </div>
     </div>
 
@@ -9995,6 +9998,62 @@ function showMySec(id){
     document.getElementById('my-sec-'+s).style.display=s===id?'block':'none';
     document.getElementById('my-tog-'+s).classList.toggle('active',s===id);
   });
+  if(id==='corpo')kcCorpoFoto(); // v3.204
+}
+/* v3.204 — Foto, testimonianza dei progressi. Le quattro prove della misura (giorno zero, poi ogni due settimane),
+   sinistra e destra. Caricarle è una scelta della persona, come per i video dei Kata (Marco, 26 dic 2026).
+   Bucket privato "mobilita", cartella = user_id, nome AAAA-MM-GG_prova_lato.jpg. Le vedono la persona e lo staff. */
+const CF_PROVE={1:'Ginocchio al petto',2:'Farfalla',3:'Rotazione verso dentro',4:'Rotazione verso fuori'};
+let _cfBusy=false,_cfMsg='';
+function cfNome(n){const m=/^(\d{4})-(\d\d)-(\d\d)_(\d)_([sd])\.jpg$/.exec(n);return m?{k:m[1]+m[2]+m[3],g:m[3]+'/'+m[2]+'/'+m[1],p:+m[4],l:m[5],t:CF_PROVE[m[4]]+' · '+(m[5]==='s'?'sinistra':'destra')}:null}
+async function kcCorpoFoto(){
+  const el=document.getElementById('my-corpo-foto');if(!el)return;
+  if(typeof sb==='undefined'||!sb||!profile||!profile.user_id){el.style.display='none';return}
+  const uid=profile.user_id;let foto=[],err='';
+  try{const{data,error}=await sb.storage.from('mobilita').list(uid,{limit:200,sortBy:{column:'name',order:'desc'}});if(error)throw error;
+    const ff=(data||[]).filter(o=>cfNome(o.name));
+    if(ff.length){const{data:u,error:e2}=await sb.storage.from('mobilita').createSignedUrls(ff.map(o=>uid+'/'+o.name),3600);if(e2)throw e2;
+      foto=ff.map((o,i)=>Object.assign({n:o.name,url:u[i]&&u[i].signedUrl},cfNome(o.name))).filter(x=>x.url)}
+  }catch(e){err='Non riesco a leggere le tue foto adesso.'}
+  let h='<div style="font-family:var(--serif);font-size:19px;margin-bottom:6px">Foto, <em>testimonianza dei progressi</em></div>'
+    +'<p style="font-size:14px;color:var(--text2);line-height:1.5;margin:0 0 12px">Le quattro prove della misura, sinistra e destra: il giorno zero, e poi ogni due settimane. Caricarle è una tua scelta, come per i video dei Kata. Le vedi tu e lo staff dell’Accademia che sta studiando questo percorso. Puoi toglierle quando vuoi.</p>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="cf-prova" class="input" style="flex:2;min-width:150px;font-size:14px">'+[1,2,3,4].map(i=>'<option value="'+i+'">'+i+' · '+CF_PROVE[i]+'</option>').join('')+'</select>'
+    +'<select id="cf-lato" class="input" style="flex:1;min-width:110px;font-size:14px"><option value="s">Sinistra</option><option value="d">Destra</option></select></div>'
+    +'<button class="btn" id="cf-btn" onclick="document.getElementById(\'cf-file\').click()" style="background:#1B4965;color:#fff;font-size:14px;padding:12px 20px">Carica una foto</button>'
+    +'<input type="file" id="cf-file" accept="image/*" style="display:none" onchange="kcCorpoFotoCarica(event)">'
+    +'<div id="cf-msg" style="font-size:14px;color:var(--text2);min-height:20px;margin:8px 0">'+escapeHtml(err||_cfMsg)+'</div>';
+  if(foto.length){const per={};foto.forEach(x=>{(per[x.k]=per[x.k]||{g:x.g,v:[]}).v.push(x)});
+    const date=Object.keys(per).sort(),zero=date[0];
+    date.slice().reverse().forEach(k=>{h+='<div style="margin-top:10px"><div style="font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#B45309;margin-bottom:6px">'+per[k].g+(k===zero?' · giorno zero':'')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
+      per[k].v.sort((a,b)=>a.n<b.n?-1:1).forEach(x=>{h+='<a href="'+escapeHtml(x.url)+'" target="_blank" rel="noopener" style="width:92px;text-decoration:none;color:var(--text)"><img src="'+escapeHtml(x.url)+'" alt="'+escapeHtml(x.t)+'" style="width:92px;height:92px;object-fit:cover;border-radius:10px;display:block"><span style="display:block;font-size:13px;line-height:1.3;margin-top:4px">'+x.p+' · '+(x.l==='s'?'sin.':'des.')+'</span></a>'
+        +'<button class="btn btn-g" onclick="kcCorpoFotoTogli(\''+x.n+'\')" style="font-size:13px;padding:6px 8px;align-self:flex-end" aria-label="Togli la foto '+escapeHtml(x.t)+'">Togli</button>'});
+      h+='</div></div>'})
+  }else if(!err){h+='<p style="font-size:14px;color:var(--text2);margin:0">Qui non c’è ancora nessuna foto. La prima che carichi diventa il tuo giorno zero.</p>'}
+  el.style.display='';el.innerHTML=h;
+}
+async function kcCorpoFotoCarica(ev){
+  const f=ev.target.files[0];try{ev.target.value=''}catch(_){}
+  if(!f||_cfBusy||!sb||!profile||!profile.user_id)return;
+  const msg=document.getElementById('cf-msg'),btn=document.getElementById('cf-btn');
+  if(!f.type.startsWith('image/')){if(msg)msg.textContent='Scegli una foto.';return}
+  const d=new Date(),p2=n=>('0'+n).slice(-2);
+  const nome=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'_'+document.getElementById('cf-prova').value+'_'+document.getElementById('cf-lato').value+'.jpg';
+  _cfBusy=true;if(btn)btn.disabled=true;if(msg)msg.textContent='Carico…';
+  try{
+    const blob=await new Promise((ok,no)=>{const im=new Image(),url=URL.createObjectURL(f);
+      im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),w=Math.round(im.width*k),hh=Math.round(im.height*k),c=document.createElement('canvas');c.width=w;c.height=hh;c.getContext('2d').drawImage(im,0,0,w,hh);URL.revokeObjectURL(url);c.toBlob(b=>b?ok(b):no(new Error('foto')),'image/jpeg',.82)};
+      im.onerror=()=>{URL.revokeObjectURL(url);no(new Error('foto'))};im.src=url});
+    const{error}=await sb.storage.from('mobilita').upload(profile.user_id+'/'+nome,blob,{upsert:true,contentType:'image/jpeg'});if(error)throw error;
+    _cfMsg='Foto caricata.';
+  }catch(e){console.error('[kcCorpoFotoCarica]',e);_cfMsg='Non si è caricata: riprova tra poco.'}
+  _cfBusy=false;await kcCorpoFoto();_cfMsg='';
+}
+async function kcCorpoFotoTogli(nome){
+  if(_cfBusy||!sb||!profile||!profile.user_id||!cfNome(nome))return;
+  _cfBusy=true;
+  try{const{error}=await sb.storage.from('mobilita').remove([profile.user_id+'/'+nome]);if(error)throw error;_cfMsg='Foto tolta.'}
+  catch(e){console.error('[kcCorpoFotoTogli]',e);_cfMsg='Non sono riuscito a toglierla: riprova.'}
+  _cfBusy=false;await kcCorpoFoto();_cfMsg='';
 }
 
 /* ═══ AGENDA (P0.3) ═══ */
