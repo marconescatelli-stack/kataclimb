@@ -38,6 +38,12 @@ p{margin:0}
 .fig svg{display:block;width:100%;height:auto}
 .fig canvas{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab;border-radius:12px}
 .thumb img{display:block;width:100%;border-radius:12px}
+.figbox{position:relative}
+.rot{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:52px;padding:0;border-radius:12px;font-size:1.7rem;line-height:1;background:rgba(42,43,48,.72);color:var(--ink);border:1px solid var(--line)}
+#rotl{left:4px}#rotr{right:4px}
+#draghint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--btn);color:var(--btn-ink);font-size:.85rem;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;animation:sway 1.6s ease-in-out infinite}
+@keyframes sway{0%,100%{margin-left:-8px}50%{margin-left:8px}}
+@media (prefers-reduced-motion:reduce){#draghint{animation:none}}
 .hint{color:var(--muted);font-size:.85rem;text-align:center}
 .b{stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .a{stroke:var(--accent)}
@@ -137,6 +143,8 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
     </div>
     <div class="figbox">
       <div class="fig" id="fig"></div>
+      <button type="button" class="rot" id="rotl" aria-label="Gira la figura verso sinistra" hidden>&#8249;</button><button type="button" class="rot" id="rotr" aria-label="Gira la figura verso destra" hidden>&#8250;</button>
+      <span id="draghint" hidden>&#8596; Trascina per girare la figura</span>
       
       
       
@@ -521,7 +529,7 @@ var G=null;
     function mkth(){ var r=PP.map(function(_,i){ frame(i,false,null); return cv.toDataURL("image/jpeg",.72); }); ci=-1; return r; }
     var th=mkth();
     ci=-1;
-    G={cv:cv,frame:frame,th:th,set:function(n){var k=n==="B"?1:n==="C"?2:0;PP=[P3,P3B,P3C][k];AA=[ACT,ACTB,ACTC][k];OO=[OFF,OFFB,OFFC][k];TR=[TRA,TRB,TRC][k];ci=-1;G.th=mkth();},guide:function(on){guides=on;ci=-1;},skel:skel,zoom:function(d){zm=Math.max(.4,Math.min(1.4,zm*d))},musShow:musShow,mtext:mtext,snap:function(i,mir,ts){frame(i,mir,ts);return cv.toDataURL("image/jpeg",.8)}};
+    G={turn:function(d){daz+=d},cv:cv,frame:frame,th:th,set:function(n){var k=n==="B"?1:n==="C"?2:0;PP=[P3,P3B,P3C][k];AA=[ACT,ACTB,ACTC][k];OO=[OFF,OFFB,OFFC][k];TR=[TRA,TRB,TRC][k];ci=-1;G.th=mkth();},guide:function(on){guides=on;ci=-1;},skel:skel,zoom:function(d){zm=Math.max(.4,Math.min(1.4,zm*d))},musShow:musShow,mtext:mtext,snap:function(i,mir,ts){frame(i,mir,ts);return cv.toDataURL("image/jpeg",.8)}};
   }catch(err){ G=null; }
 })();
 function pic(i){return G?'<img alt="" src="'+G.th[i]+'">':draw(EX[i])}
@@ -614,7 +622,8 @@ var SEG=[], total=0, PB=[]; // segmenti piatti: [esercizio, lato, secondi, prepa
 var $=function(i){return document.getElementById(i)};
 function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
 
-if(G){ $("fig").appendChild(G.cv); $("hint").hidden=false; $("bones").hidden=false; $("musb").hidden=false; $("zin").hidden=$("zout").hidden=$("gdb").hidden=false;
+if(G){ $("rotl").hidden=$("rotr").hidden=false; $("rotl").onclick=function(){G.turn(-35);girato()}; $("rotr").onclick=function(){G.turn(35);girato()}; var giaG=false; try{giaG=localStorage.getItem("girato")==="1"}catch(e){} $("draghint").hidden=giaG; G.cv.addEventListener("pointerdown",girato);
+  $("fig").appendChild(G.cv); $("hint").hidden=false; $("bones").hidden=false; $("musb").hidden=false; $("zin").hidden=$("zout").hidden=$("gdb").hidden=false;
   $("gdb").onclick=function(){ var on=this.getAttribute("aria-pressed")!=="true"; this.setAttribute("aria-pressed",on?"true":"false"); G.guide(on); };
   $("zin").onclick=function(){G.zoom(.82)}; $("zout").onclick=function(){G.zoom(1.22)}; $("musc").hidden=false;
   $("musb").onclick=function(){ var on=this.getAttribute("aria-pressed")!=="true"; this.setAttribute("aria-pressed",on?"true":"false"); G.musShow(on); $("musc").hidden=!on; };
@@ -646,6 +655,7 @@ function setSession(n){
 }
 
 var idx=0, mode="idle", left=0, end=0, tick=null, was="", ac=null, lastBeep=-1, curEx=-1, curIdx=-1;
+function girato(){ $("draghint").hidden=true; try{localStorage.setItem("girato","1")}catch(e){} }
 function voiceOn(){return $("voice").checked}
 // Voce del telefono, rallentata. Nessun'altra voce: quella naturale toglieva l'audio alla pagina.
 var VL=[];
