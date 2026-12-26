@@ -16,3 +16,9 @@ create policy mobilita_self_delete on storage.objects for delete to authenticate
   using (bucket_id = 'mobilita' and (storage.foldername(name))[1] = (auth.uid())::text);
 create policy mobilita_staff_select on storage.objects for select to authenticated
   using (bucket_id = 'mobilita' and is_staff());
+
+-- AGGIORNAMENTO dello stesso giorno (migrazione mobilita_foto_solo_creator, APPLICATA): Marco ha deciso che le foto
+-- le vedono solo la persona e il creator, non tutto lo staff. La regola mobilita_staff_select qui sopra non esiste più.
+drop policy if exists mobilita_staff_select on storage.objects;
+create policy mobilita_creator_select on storage.objects for select to authenticated
+  using (bucket_id = 'mobilita' and public._is_creator());
