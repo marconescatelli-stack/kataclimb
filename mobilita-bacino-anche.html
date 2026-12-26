@@ -6,6 +6,12 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="Percorso guidato di mobilità e riequilibrio muscolare per bacino e anche: tre sedute, figura animata e voce che dà i comandi. Versione di prova.">
 <link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1b1c1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mobilità">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Mobilità bacino ed anche</title>
@@ -140,11 +146,16 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 #gate>div{display:flex;flex-direction:column;gap:16px;align-items:center;max-width:380px}
 #gate h1{font-family:var(--display);font-size:1.6rem;margin:0}
 #gate p{margin:0;color:var(--muted)}
-.gbtn{background:var(--btn);color:var(--btn-ink);padding:14px 28px;border-radius:14px;font-weight:600;text-decoration:none}
+.gbtn{background:var(--btn);color:var(--btn-ink);padding:14px 28px;border-radius:14px;font-weight:600;text-decoration:none;border:0;font-size:1rem;margin-top:8px}
+#gatego{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left}
+#gatego label{color:var(--muted);font-size:.85rem}
+#gatego input{background:#000;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;width:100%;box-sizing:border-box}
+#gerr{color:var(--accent);min-height:1.4em;text-align:center}
+#gate a{color:var(--ink)}
 </style>
 </head>
 <body>
-<div id="gate"><div><h1>Mobilità bacino ed anche</h1><p id="gatemsg">Controllo l'accesso…</p><a class="gbtn" id="gatego" href="portale.html" hidden>Entra nel portale</a><p id="gatehint" hidden>Dopo l'accesso torna su questa pagina: ti riconosce da sola.</p></div></div>
+<div id="gate"><div><h1>Mobilità bacino ed anche</h1><p id="gatemsg">Controllo l'accesso…</p><form id="gatego" hidden><label for="gmail">Email</label><input id="gmail" type="email" autocomplete="username" required><label for="gpw">Password</label><input id="gpw" type="password" autocomplete="current-password" required><button type="submit" class="gbtn" id="gbtn">Entra</button><p id="gerr" role="alert"></p></form><p id="gatehint" hidden>Entri con Google o hai dimenticato la password? <a href="portale.html">Entra dal portale</a>, poi torna su questa pagina: ti riconosce da sola.</p></div></div>
 <div class="wrap" hidden>
   <header class="top">
     <h1>Mobilità bacino ed anche</h1>
@@ -846,7 +857,13 @@ renderDiary();
     if(!window.supabase){ gate(true,"Non riesco a collegarmi al portale adesso. Riprova tra poco."); return; }
     sb=window.supabase.createClient(SBU,SBK);
     var r=await sb.auth.getSession(), ses=r&&r.data&&r.data.session;
-    if(!ses){ gate(true,"Questa pagina è per chi è nel portale KataClimb. Entra con il tuo account e torna qui."); return; }
+    $("gatego").onsubmit=async function(ev){ ev.preventDefault(); $("gerr").textContent=""; $("gbtn").disabled=true;
+      try{ var x=await sb.auth.signInWithPassword({email:$("gmail").value.trim(),password:$("gpw").value}); if(x.error||!x.data||!x.data.session){ $("gerr").textContent="Email o password non corrette."; $("gbtn").disabled=false; return; } $("gpw").value=""; await dentro(x.data.session); }
+      catch(e){ $("gerr").textContent="Non riesco a collegarmi adesso. Riprova."; $("gbtn").disabled=false; } };
+    if(!ses){ gate(true,"Questa pagina è per chi è nel portale KataClimb. Entra con il tuo account."); return; }
+    await dentro(ses);
+  }catch(e){ gate(true,"Non riesco a collegarmi al portale adesso. Riprova tra poco."); }
+  async function dentro(ses){
     uid=ses.user.id; gate(false);
     var q=await sb.from("mobilita_sessioni").select("giorno,fatta,seduta,sens,nota").eq("user_id",uid).order("giorno");
     if(q.error){ $("dstat").textContent="Il diario non risponde adesso. La sequenza funziona lo stesso."; return; }
@@ -855,7 +872,7 @@ renderDiary();
     var ks=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort();
     if(ks.length&&mode==="idle"&&idx===0){ var last=days[ks[ks.length-1]].seduta||"A", nx=last==="A"?"B":last==="B"?"C":"A"; if(SES!==nx)setSession(nx); }
     renderDiary();
-  }catch(e){ gate(true,"Non riesco a collegarmi al portale adesso. Riprova tra poco."); }
+  }
 })();
 loadV();
 try{ if(localStorage.getItem("auto")==="1")$("auto").checked=true }catch(e){}
