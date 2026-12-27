@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<!-- KC-BUILD: profilo v1.11 · 2026-12-27 · I TUOI BADGE: riquadro con i badge del metodo assegnati alla persona (profiles.badges), stessa grafica del Portale completo. I badge non erano stati tolti dal DB: questa pagina non li mostrava. Il riquadro "Scudetti" resta quello degli eventi. Sola lettura. -->
 <!-- KC-BUILD: profilo v1.10 · 2026-12-27 · RITUALI A CORPO LIBERO: riquadro a tutta larghezza che apre direttamente la pratica (mobilita-bacino-anche.html). Prima si trovava solo dal Portale completo. Nessuna lettura o scrittura nuova. -->
 <!-- KC-BUILD: profilo v1.9 · 2026-11-20 · DOPPIA SCADENZA: LEZIONI E SALA CON MONITOR (Marco 19-20 nov, DB sala_corso_blocco_e_date_2026_11_20, RPC mie_scadenze_corso). Chi è nel Corso Advance, Intro Corda o Evo Corda KataClimb vede due tessere: "Lezioni del corso" e "Sala con Monitor", ognuna con i giorni che restano e la data. Sala scaduta: lo dice e dice cosa fare. Il Corso Open KataClimb resta com'era. CUMULA v1.8 -->
 <!-- KC-BUILD: profilo v1.8 · 2026-11-07 · ISCRIZIONE VALIDA FINO ALLA SCADENZA (decisione Marco 7 nov, trigger DB tesseramento_dicembre_anno_dopo): la tessera ASD non cerca più la riga dell'anno in corso. Tesserato = stato attivo e data_scadenza >= oggi (data locale); se ce ne sono più di una vale quella che scade più tardi. Testi: grande "ATTIVA ✓", sotto "Iscrizione attiva fino al 31/12/2027" con la scadenza vera dal DB. Senza iscrizione valida resta RINNOVA con l'ultimo anno. CUMULA v1.7 -->
@@ -284,6 +285,16 @@ function render(){
   }
   const grado=RUOLO_LBL[pdata.staff_role]||RUOLO_LBL[profilo.role]||TIPO_LBL[pdata.corso_attivo]||'KataClimb';
 
+  /* v1.11 — I badge del metodo (profiles.badges): gli stessi del Portale completo, con la stessa grafica (badge-<nome>.svg).
+     Non erano stati tolti: questa pagina non li mostrava (Marco, 27 dic 2026). Sola lettura. */
+  const BADGE_ORD=['kataclimber','assistente','monitor','istruttore-jr','istruttore-sr','istruttore-tutor','maestro','garantito'];
+  const BADGE_LBL={'kataclimber':'KataClimber','assistente':'Assistente','monitor':'Monitor','istruttore-jr':'Istruttore Jr','istruttore-sr':'Istruttore Sr','istruttore-tutor':'Istruttore Tutor','maestro':'Maestro','garantito':'Garantito'};
+  const miei=Array.isArray(profilo.badges)?BADGE_ORD.filter(b=>profilo.badges.includes(b)):[];
+  const badgeHtml=miei.length?`<a class="t full" href="/portale.html?nav=profilo" style="min-height:0; gap:10px">
+      <span class="et mono">I tuoi badge</span>
+      <div style="display:flex; gap:14px; flex-wrap:wrap">${miei.map(b=>`<span style="display:flex; flex-direction:column; align-items:center; gap:4px; width:76px; text-align:center"><img src="/badge-${b}.svg" alt="Badge ${BADGE_LBL[b]}" width="64" height="64" loading="lazy"><span style="font-size:.82rem; line-height:1.25">${BADGE_LBL[b]}</span></span>`).join('')}</div>
+    </a>`:'';
+
   /* validità pacchetto (solo se il dato c'è) */
   let valHtml='';
   if(pdata.corso_attivo==='open' && pdata.scadenza_consumo_open){
@@ -369,6 +380,8 @@ function render(){
     <p id="parola-txt">…</p>
     <span class="cmd mono" id="parola-k"></span>
   </a>
+
+  ${badgeHtml}
 
   <a class="t t-scudi due" id="t-scudi" href="/portale.html?nav=profilo" style="display:none">
     <span class="et mono">🛡 Scudetti</span>
