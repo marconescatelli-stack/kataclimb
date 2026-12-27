@@ -173,7 +173,7 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 </style>
 </head>
 <body>
-<div id="gate"><div><h1>Mobilità bacino ed anche</h1><p id="gatemsg">Controllo l'accesso…</p><form id="gatego" hidden><label for="gmail">Email</label><input id="gmail" type="email" autocomplete="username" required><label for="gpw">Password</label><input id="gpw" type="password" autocomplete="current-password" required><button type="submit" class="gbtn" id="gbtn">Entra</button><p id="gerr" role="alert"></p></form><p id="gatehint" hidden>Entri con Google o hai dimenticato la password? <a href="portale.html">Entra dal portale</a>, poi torna su questa pagina: ti riconosce da sola.</p></div></div>
+<div id="gate"><div><h1 id="gateh">Rituali a corpo libero</h1><p id="gatemsg">Controllo l'accesso…</p><form id="gatego" hidden><label for="gmail">Email</label><input id="gmail" type="email" autocomplete="username" required><label for="gpw">Password</label><input id="gpw" type="password" autocomplete="current-password" required><button type="submit" class="gbtn" id="gbtn">Entra</button><p id="gerr" role="alert"></p></form><p id="gatehint" hidden>Entri con Google o hai dimenticato la password? <a href="portale.html">Entra dal portale</a>, poi torna su questa pagina: ti riconosce da sola.</p></div></div>
 <div class="wrap" hidden>
   <a class="back" href="portale.html">&#8249; Torna al portale</a>
   <header class="top">
@@ -328,6 +328,7 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
   <p class="foot">Le figure sono un manichino animato: mostrano posizione, direzione, ritmo e ampiezza. Le rotazioni fini dei segmenti stanno nella riga "Controlla" e nei dettagli di ogni esercizio. La sequenza è una prima versione; dopo due settimane la rivediamo insieme a chi la prova.</p>
 </div>
 
+<script>try{ if(/[?&]parte=superiore/.test(location.search))document.getElementById("gateh").textContent="Rituali a corpo libero · parte superiore" }catch(e){}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 var F=170; // linea del pavimento
