@@ -461,9 +461,11 @@ var G=null;
       var a=limb("arm"+S,.28,.05,.042,cl,k*.195,0,0), f=limb("fore"+S,.27,.042,.034,a,0,-.28,0);
       // mano con il palmo segnato in giallo: si accende solo negli esercizi dove conta da che parte guarda il palmo
       var hg=new T.Group(); hg.position.set(0,-.27,0); f.add(hg); hg.visible=false; hg.scale.set(1.4,1.4,1.4); J["hand"+S]=hg; // mano grande: si deve leggere anche sul telefono
-      var hm=new T.Mesh(new T.BoxGeometry(.095,.12,.026),new T.MeshLambertMaterial({color:0xd8d3c8})); hm.position.y=-.06; hg.add(hm); // piena, non trasparente: il segno del palmo si vede solo dal lato del palmo
-      var pm=new T.Mesh(new T.CylinderGeometry(.04,.04,.008,18),new T.MeshBasicMaterial({color:0xffd60a})); pm.rotation.x=Math.PI/2; pm.position.set(0,-.06,.018); hg.add(pm);
-      var th=new T.Mesh(new T.CylinderGeometry(.014,.012,.07,10),new T.MeshLambertMaterial({color:0xd8d3c8})); th.position.set(k*.066,-.035,0); th.rotation.z=k*.75; hg.add(th); // pollice: dice da che parte è girata la mano
+      // mano aperta a paletta: palmo, quattro dita aperte e pollice grosso. Piena, non trasparente: il segno giallo si vede solo dal lato del palmo
+      var mH=new T.MeshLambertMaterial({color:0xd8d3c8}), hm=new T.Mesh(new T.BoxGeometry(.095,.075,.024),mH); hm.position.y=-.04; hg.add(hm);
+      for(var fi=0;fi<4;fi++){ var fz=(fi-1.5)*.2, fg=new T.Mesh(new T.CylinderGeometry(.0105,.009,.075,8),mH); fg.position.set((fi-1.5)*.027+Math.sin(fz)*.036,-.078-Math.cos(fz)*.036,0); fg.rotation.z=fz; hg.add(fg); }
+      var pm=new T.Mesh(new T.CylinderGeometry(.03,.03,.008,18),new T.MeshBasicMaterial({color:0xffd60a})); pm.rotation.x=Math.PI/2; pm.position.set(0,-.04,.016); hg.add(pm);
+      var th=new T.Mesh(new T.CylinderGeometry(.016,.013,.085,10),mH); th.position.set(k*.078,-.03,0); th.rotation.z=k*1.05; hg.add(th); // pollice: dice da che parte è girata la mano
       var hn=new T.Mesh(new T.SphereGeometry(.045,14,10),mB); hn.position.y=-.29; f.add(hn); M["fore"+S].push(hn);
       var t=limb("thigh"+S,.42,.08,.058,root,k*.1,-.03,0), s=limb("shin"+S,.42,.058,.04,t,0,-.42,0);
       var fg=new T.Group(); fg.position.set(0,-.42,0); fg.rotation.order="XZY"; s.add(fg);
