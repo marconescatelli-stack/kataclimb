@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Rituali">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Mobilità bacino ed anche</title>
+<title>Rituali a corpo libero</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
 /* Layout: schermo scuro unico, come un'app di allenamento. In alto il palco nero con figura, nome e timer; sotto la scheda "Prossimo", poi giorno zero e sequenza completa. */
@@ -177,9 +177,11 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 <div class="wrap" hidden>
   <a class="back" href="portale.html">&#8249; Torna al portale</a>
   <header class="top">
-    <h1>Mobilità bacino ed anche</h1>
+    <h1>Rituali a corpo libero</h1>
     <span style="display:flex;gap:8px;align-items:center"><span id="sesbar" role="group" aria-label="Scegli la seduta"><span class="label">Seduta</span><button type="button" data-s="A" aria-pressed="true">A</button><button type="button" data-s="B" aria-pressed="false">B</button><button type="button" data-s="C" aria-pressed="false">C</button></span><span class="chip" id="rest" title="Tempo che resta">0:00</span></span>
   </header>
+  <p id="sottotit" style="font-size:.85rem;line-height:1.45;color:var(--muted);margin:0">Rituali di riallineamento: rimettono in armonia articolazioni, postura e catene del movimento.</p>
+  <p id="partenome" style="font-size:1rem;font-weight:700;color:var(--ink);margin:0">Parte inferiore · bacino e anche</p>
   <div id="partebar" role="group" aria-label="Scegli la parte del corpo" hidden style="display:flex;gap:8px">
     <button type="button" id="parteinf" aria-pressed="true" style="flex:1;min-height:44px;font-size:.9rem">Parte inferiore<br><span style="font-weight:400;font-size:.82rem">bacino e anche</span></button>
     <button type="button" id="partesup" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem">Parte superiore<br><span style="font-weight:400;font-size:.82rem">collo, spalle, scapole · in prova</span></button>
@@ -826,7 +828,6 @@ var CMS=[
  {pos:"Mettiti con la schiena al muro, piedi un passo avanti. Gomiti e dorso delle mani al muro, come un candelabro.",c:[[5,"Fai salire le braccia lungo il muro. Gomiti e mani restano a contatto."],[3,"Tieni in alto."],[5,"Scendi lento. Tira i gomiti verso le tasche."]]}
 ];
 CMS.forEach(function(m){m.C=m.c.reduce(function(a,x){return a+x[0]},0)});
-var TITOLO={S:"Collo, spalle e scapole"};
 function post(m){ var t=m.pos; return /pancia in giù/.test(t)?"p":/sulla schiena/.test(t)?"s":/sul fianco/.test(t)?"l":/quattro zampe/.test(t)?"q":"st"; }
 var LATO='s'; try{ if(localStorage.getItem('lato')==='d')LATO='d' }catch(e){}
 /* Progressione (Marco, 26 dic 2026): si parte con meno ripetizioni. Si aggiunge un passo solo per le lezioni fatte con regolarità
@@ -863,7 +864,7 @@ function build(){
 build();
 function setSession(n){
   stop(); SES=n; var E={A:EXA,B:EXB,C:EXC,S:EXS}[n], M={A:CMA,B:CMB,C:CMC,S:CMS}[n];
-  try{ document.querySelector(".top h1").textContent=TITOLO[n]||"Mobilità bacino ed anche"; var gz=document.querySelector("#fotobox"); if(gz&&gz.closest("section"))gz.closest("section").hidden=n==="S";
+  try{ $("partenome").textContent=n==="S"?"Parte superiore · collo, spalle e scapole":"Parte inferiore · bacino e anche"; var gz=document.querySelector("#fotobox"); if(gz&&gz.closest("section"))gz.closest("section").hidden=n==="S";
     [].forEach.call(document.querySelectorAll("#sesbar>*"),function(x){x.hidden=n==="S"}); $("parteinf").setAttribute("aria-pressed",n==="S"?"false":"true"); $("partesup").setAttribute("aria-pressed",n==="S"?"true":"false");
     var nt0=$("sesnota"); if(nt0){ if(n==="S"){ nt0.textContent="Parte superiore, in prova: collo, spalle e scapole. Sono "+EXS.length+" esercizi. La vedi solo tu, e non si segna nel diario."; nt0.hidden=false } else if(window.__sesnota)nt0.textContent=window.__sesnota; } }catch(e){}
   for(var i=0;i<EX.length;i++){ EX[i]=E[i]; CM[i]=M[i]; }
