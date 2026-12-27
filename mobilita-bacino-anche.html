@@ -454,11 +454,16 @@ var G=null;
     ["L","R"].forEach(function(S){ var k=S==="L"?1:-1;
       var cl=new T.Group(); cl.position.set(k*.03,.07,0); cl.rotation.order="XZY"; sp.add(cl); J["sh"+S]=cl;
       var scp=new T.Mesh(new T.SphereGeometry(1,14,10),mB); scp.scale.set(.075,.1,.02); scp.position.set(k*.125,-.075,-.118); cl.add(scp); M["sh"+S]=[scp];
+      // freccia rossa sulla scapola: verso la colonna e verso il bacino. Si accende dove le scapole devono scendere e avvicinarsi
+      var sa=new T.Group(), mSa=new T.MeshBasicMaterial({color:0xff3b30}); sa.position.set(k*.15,.05,-.17); sa.rotation.z=-k*.7; sp.add(sa); sa.visible=false; J["sarr"+S]=sa;
+      var sa1=new T.Mesh(new T.CylinderGeometry(.011,.011,.1,10),mSa); sa1.position.y=-.05; sa.add(sa1);
+      var sa2=new T.Mesh(new T.ConeGeometry(.032,.065,14),mSa); sa2.rotation.x=Math.PI; sa2.position.y=-.13; sa.add(sa2);
       var a=limb("arm"+S,.28,.05,.042,cl,k*.195,0,0), f=limb("fore"+S,.27,.042,.034,a,0,-.28,0);
       // mano con il palmo segnato in giallo: si accende solo negli esercizi dove conta da che parte guarda il palmo
       var hg=new T.Group(); hg.position.set(0,-.27,0); f.add(hg); hg.visible=false; J["hand"+S]=hg;
       var hm=new T.Mesh(new T.BoxGeometry(.095,.12,.026),new T.MeshLambertMaterial({color:0xd8d3c8})); hm.position.y=-.06; hg.add(hm); // piena, non trasparente: il segno del palmo si vede solo dal lato del palmo
       var pm=new T.Mesh(new T.CylinderGeometry(.04,.04,.008,18),new T.MeshBasicMaterial({color:0xffd60a})); pm.rotation.x=Math.PI/2; pm.position.set(0,-.06,.018); hg.add(pm);
+      var th=new T.Mesh(new T.CylinderGeometry(.014,.012,.07,10),new T.MeshLambertMaterial({color:0xd8d3c8})); th.position.set(k*.066,-.035,0); th.rotation.z=k*.75; hg.add(th); // pollice: dice da che parte è girata la mano
       var hn=new T.Mesh(new T.SphereGeometry(.045,14,10),mB); hn.position.y=-.29; f.add(hn); M["fore"+S].push(hn);
       var t=limb("thigh"+S,.42,.08,.058,root,k*.1,-.03,0), s=limb("shin"+S,.42,.058,.04,t,0,-.42,0);
       var fg=new T.Group(); fg.position.set(0,-.42,0); fg.rotation.order="XZY"; s.add(fg);
@@ -518,6 +523,7 @@ var G=null;
       ["thigh","shin","foot","arm","fore"].forEach(function(n){ [["L","R"],["R","L"]].forEach(function(q){ var v=s[n+q[0]]; if(v===undefined)return; o[n+q[1]]=typeof v==="number"?v:[v[0],-(v[1]||0),-(v[2]||0)]; }); });
       if(s.torso!==undefined)o.torso=s.torso;
       if(s.neck)o.neck=[s.neck[0],-(s.neck[1]||0),-(s.neck[2]||0)]; if(s.shL)o.shR=s.shL; if(s.shR)o.shL=s.shR;
+      if(s.palmL!==undefined)o.palmR=-s.palmL; if(s.palmR!==undefined)o.palmL=-s.palmR; if(s.wristL!==undefined)o.wristR=s.wristL; if(s.wristR!==undefined)o.wristL=s.wristR;
       if(s.twist)o.twist=-s.twist; if(s.side)o.side=-s.side; if(s.ribs)o.ribs=s.ribs; return o;
     }
     var TW=[0,0,.2,.35,.45]; // dove gira e si inclina il busto: solo la parte alta
@@ -533,7 +539,7 @@ var G=null;
         var ar=arr(s["arm"+S],tb), fo=s["fore"+S]; if(fo===undefined)fo=ar[0];
         var kk=S==="L"?1:-1, gq=s["sh"+S]||[0,0]; // cingolo: [su, avanti] in gradi; il braccio non segue l'inclinazione della clavicola
         J["sh"+S].rotation.set(0,-kk*(gq[1]||0)*D,kk*(gq[0]||0)*D);
-        J["arm"+S].rotation.set((ar[0]-tb)*D,((ar[1]||0)+kk*(gq[1]||0))*D,((ar[2]||0)-kk*(gq[0]||0))*D); J["fore"+S].rotation.x=(fo-ar[0])*D; J["hand"+S].rotation.y=(s["palm"+S]||0)*D;
+        J["arm"+S].rotation.set((ar[0]-tb)*D,((ar[1]||0)+kk*(gq[1]||0))*D,((ar[2]||0)-kk*(gq[0]||0))*D); J["fore"+S].rotation.x=(fo-ar[0])*D; J["hand"+S].rotation.set((s["wrist"+S]||0)*D,(s["palm"+S]||0)*D,0);
       });
     }
     function L(a,b,t){return a+(b-a)*t}
@@ -622,25 +628,25 @@ var G=null;
     function stand(){return {root:{p:[0,.885,0],r:[0,0,0]},thighL:0,thighR:0,shinL:0,shinR:0,footL:0,footR:0}}
     var P3S=[
       // 1. respiro che apre le costole, a terra
-      {cam:[-40,44,2.5,0,.18,-.3],hot:["ribs"],nobar:1,f:function(t){var s=supine(); s.ribs=.14*t; s.armL=[-90,-70,34]; s.armR=[-90,70,-34]; s.foreL=s.foreR=-200; return s;}},
+      {cam:[-40,44,2.5,0,.18,-.3],hot:["ribs"],nobar:1,hands:1,f:function(t){var s=supine(); s.ribs=.14*t; s.armL=[-90,-70,34]; s.armR=[-90,70,-34]; s.foreL=s.foreR=-200; return s;}},
       // 2. sì e no con la testa, a terra
-      {cam:[0,50,1.9,0,.16,-.62],hot:["neck"],nobar:1,face:1,f:function(t,ph){var s=supine(); s.neck=[kf(ph,[[0,0],[.222,14],[.389,0],[1,0]]),kf(ph,[[0,0],[.389,0],[.611,55],[.833,-55],[1,0]]),0]; return s;}},
+      {cam:[0,50,1.9,0,.16,-.62],hot:["neck"],nobar:1,hands:1,face:1,f:function(t,ph){var s=supine(); s.neck=[kf(ph,[[0,0],[.222,14],[.389,0],[1,0]]),kf(ph,[[0,0],[.389,0],[.611,55],[.833,-55],[1,0]]),0]; return s;}},
       // 3. angelo a terra
       {cam:[0,78,3.6,0,.1,-.3],hot:["armL","armR","foreL","foreR"],nobar:1,hands:1,f:function(t,ph){var a=kf(ph,[[0,18],[.417,150],[.583,150],[1,18]]), s=supine(); s.armL=[-90,0,a]; s.armR=[-90,0,-a]; return s;}},
       // 4. libro aperto, sul fianco
-      {cam:[0,62,3.5,0,.2,0],hot:["armR","foreR","torso"],matx:1,nobar:1,f:function(t,ph){var a=kf(ph,[[0,0],[.417,1],[.667,1],[1,0]]); return {root:{p:[0,.2,0],r:[0,0,-90]},thighL:-80,thighR:-80,shinL:10,shinR:10,footL:10,footR:10,armL:[-90,0,0],armR:[-90,0,-105*a],twist:-45*a,neck:[0,-50*a,0]};}},
+      {cam:[0,62,3.5,0,.2,0],hot:["armR","foreR","shR"],matx:1,nobar:1,hands:1,f:function(t,ph){var a=kf(ph,[[0,0],[.417,1],[.667,1],[1,0]]); return {root:{p:[0,.2,0],r:[0,0,-90]},thighL:-80,thighR:-80,shinL:10,shinR:10,footL:10,footR:10,armL:[-90,0,0],armR:[-90,0,-105*a],twist:-45*a,neck:[0,-50*a,0],palmL:90,palmR:90};}},
       // 5. scapole in tasca, a pancia in giù
-      {cam:[150,52,2.6,0,.15,.3],hot:["shL","shR"],nobar:1,hands:1,f:function(t,ph){var a=kf(ph,[[0,0],[.364,1],[.636,1],[1,0]]); return {root:{p:[0,.1,0],r:[90,0,0]},thighL:90,thighR:90,shinL:90,shinR:90,footL:180,footR:180,armL:[90+10*a,0,10],armR:[90+10*a,0,-10],shL:[-8*a,-14*a],shR:[-8*a,-14*a]};}},
+      {cam:[150,52,2.6,0,.15,.3],hot:["shL","shR"],nobar:1,hands:1,sarr:1,f:function(t,ph){var a=kf(ph,[[0,0],[.364,1],[.636,1],[1,0]]); return {root:{p:[0,.1,0],r:[90,0,0]},thighL:90,thighR:90,shinL:90,shinR:90,footL:180,footR:180,armL:[90+14*a,0,10],armR:[90+14*a,0,-10],shL:[-10*a,-14*a],shR:[-10*a,-14*a]};}},
       // 6. candelabro a pancia in giù
-      {cam:[180,60,2.7,0,.15,.25],hot:["armL","armR","foreL","foreR","shL","shR"],nobar:1,f:function(t,ph){var a=kf(ph,[[0,0],[.364,1],[.636,1],[1,0]]); return {root:{p:[0,.1,0],r:[90,0,0]},thighL:90,thighR:90,shinL:90,shinR:90,footL:180,footR:180,armL:[90+10*a,90,90],armR:[90+10*a,-90,-90],foreL:0+10*a,foreR:0+10*a,shL:[0,-12*a],shR:[0,-12*a]};}},
+      {cam:[180,60,2.7,0,.15,.25],hot:["armL","armR","foreL","foreR","shL","shR"],nobar:1,hands:1,sarr:1,f:function(t,ph){var a=kf(ph,[[0,0],[.364,1],[.636,1],[1,0]]); return {root:{p:[0,.1,0],r:[90,0,0]},thighL:90,thighR:90,shinL:90,shinR:90,footL:180,footR:180,armL:[90+10*a,90,90],armR:[90+10*a,-90,-90],foreL:0+10*a,foreR:0+10*a,shL:[0,-12*a],shR:[0,-12*a],palmL:-90,palmR:90};}},
       // 7. spinta delle scapole in quadrupedia
-      {cam:[-62,18,2.7,0,.32,.15],hot:["shL","shR"],nobar:1,f:function(t,ph){var pr=kf(ph,[[0,2],[.444,-13],[1,2]])+ (kf(ph,[[0,0],[.444,0],[.9,13],[1,0]])), s=quad(0); s.root.p[1]=.48+.19*Math.sin(pr*D); s.shL=[0,pr]; s.shR=[0,pr]; return s;}},
+      {cam:[-62,18,2.7,0,.32,.15],hot:["shL","shR"],nobar:1,hands:1,f:function(t,ph){var pr=kf(ph,[[0,2],[.444,-13],[1,2]])+ (kf(ph,[[0,0],[.444,0],[.9,13],[1,0]])), s=quad(0); s.root.p[1]=.48+.19*Math.sin(pr*D); s.shL=[0,pr]; s.shR=[0,pr]; s.wristL=s.wristR=-90; s.palmL=s.palmR=180; return s;}},
       // 8. cerchi delle spalle, in piedi
-      {cam:[-152,12,2.3,0,1.2,0],hot:["shL","shR"],nobar:1,f:function(t,ph){var u=(ph/(2*Math.PI))%1, th=4*Math.PI*u, sg=u<.5?-1:1, s=stand(); s.shL=s.shR=[11*Math.cos(th),sg*11*Math.sin(th)]; return s;}},
+      {cam:[-152,12,2.3,0,1.2,0],hot:["shL","shR"],nobar:1,hands:1,f:function(t,ph){var u=(ph/(2*Math.PI))%1, th=4*Math.PI*u, sg=u<.5?-1:1, s=stand(); s.shL=s.shR=[11*Math.cos(th),sg*11*Math.sin(th)]; s.palmL=90; s.palmR=-90; return s;}},
       // 9. scivola sul muro
-      {cam:[158,8,3.3,0,1.15,0],hot:["armL","armR","foreL","foreR"],wall:.36,nobar:1,f:function(t,ph){var a=kf(ph,[[0,0],[.385,1],[.615,1],[1,0]]), s=stand(); s.root={p:[0,.885,.2],r:[0,180,0]}; var z=L(78,150,a); s.armL=[0,90,z]; s.armR=[0,-90,-z]; s.foreL=L(-100,-30,a); s.foreR=L(-100,-30,a); return s;}}
+      {cam:[158,8,3.3,0,1.15,0],hot:["armL","armR","foreL","foreR"],wall:.36,nobar:1,hands:1,f:function(t,ph){var a=kf(ph,[[0,0],[.385,1],[.615,1],[1,0]]), s=stand(); s.root={p:[0,.885,.2],r:[0,180,0]}; var z=L(78,150,a); s.armL=[0,90,z]; s.armR=[0,-90,-z]; s.foreL=L(-100,-30,a); s.foreR=L(-100,-30,a); s.palmL=-90; s.palmR=90; return s;}}
     ];
-    var ACTS=P3S.map(function(){return []}), OFFS=ACTS, TRS=[null,null,["foreR",[0,-.27,0]],["foreR",[0,-.27,0]],null,null,null,null,["foreR",[0,-.27,0]]];
+    var ACTS=P3S.map(function(){return []}), OFFS=ACTS, TRS=[null,null,["foreR",[0,-.27,0]],["foreR",[0,-.27,0]],["foreR",[0,-.33,0]],null,null,null,["foreR",[0,-.27,0]]];
     // Guide: asse rosso del bacino, linea bianca di riferimento in piano, e freccia rossa lungo il percorso del punto che si muove
     var TRA=[["root"],["footR",[0,0,.1]],["shinR"],["root"],["footR"],["footL"],["root"],null,["shinR"]],
         TRB=[["root"],["footR",[0,0,.1]],["shinL"],["root"],["footR"],["footL"],["root"],["foreR",[0,-.27,0]],["shinR"]],
@@ -671,7 +677,7 @@ var G=null;
       list.forEach(function(n){ if(mir)n=n.replace(/[LR]$/,function(c){return c==="L"?"R":"L"}); (M[n]||[]).forEach(function(m){m.material=mH}); });
     }
     function frame(i,mir,ts,px){
-      var e=PP[i]; if(i!==ci||mir!==cm){ ci=i; cm=mir; daz=0; del=0; hot(e.hot,mir); musSet(i,mir); mkPath(e,TR[i],mir); bar.visible=guides&&!e.nobar; J.face.visible=!!e.face; J.handL.visible=J.handR.visible=!!e.hands; ref.visible=guides&&!!e.lvl&&!e.circ; wall.visible=!!e.wall; if(e.wall)wall.position.z=e.wall; mat.rotation.y=e.matx?Math.PI/2:0; }
+      var e=PP[i]; if(i!==ci||mir!==cm){ ci=i; cm=mir; daz=0; del=0; hot(e.hot,mir); musSet(i,mir); mkPath(e,TR[i],mir); bar.visible=guides&&!e.nobar; J.face.visible=!!e.face; J.handL.visible=J.handR.visible=!!e.hands; J.sarrL.visible=J.sarrR.visible=!!e.sarr; ref.visible=guides&&!!e.lvl&&!e.circ; wall.visible=!!e.wall; if(e.wall)wall.position.z=e.wall; mat.rotation.y=e.matx?Math.PI/2:0; }
       var t=ts===null?1:(1-Math.cos(ts/1700*Math.PI))/2, ph=ts===null?Math.PI:ts/1100; if(px!==undefined){ ph=px; t=(1-Math.cos(px))/2; } var s=e.f(t,ph), ar=guides&&!!s._ar, up=guides&&s._up; if(mir)s=mirror(s); apply(s); musUpd(); if(e.lvl)ref.position.set(root.position.x,root.position.y+.02,root.position.z);
       arK.visible=arH.visible=ar;
       if(up){ var pu=J["foot"+up].localToWorld(new T.Vector3(0,0,0)); arH.visible=true; arH.position.set(pu.x,pu.y+.09,pu.z); } // piede che si stacca: freccia rossa verso l'alto
@@ -809,12 +815,12 @@ var EXS=[
  exs({ph:"Apri",n:"Libro aperto, sul fianco",segs:[["Mano sinistra",36],["Mano destra",36]],
   k:"Le ginocchia restano una sull'altra.",
   cue:"Sdraiato sul fianco, ginocchia piegate una sull'altra, braccia tese davanti al petto, mani unite. Apri il braccio sopra come la pagina di un libro, e seguilo con lo sguardo. Resta aperto e butta fuori l'aria. Richiudi lento"}),
- exs({ph:"Attiva",n:"Scapole in tasca, a pancia in giù",segs:[["",55]],
-  k:"Palmi in giù, verso il pavimento: da sopra vedi il dorso della mano, senza segno giallo. Il collo resta lungo.",
-  cue:"Sdraiato a pancia in giù, fronte a terra, braccia lungo i fianchi con i palmi in giù. Porta le scapole indietro e in basso, verso le tasche dietro dei pantaloni, e stacca le mani due dita. Tieni tre secondi. Lascia andare"}),
+ exs({ph:"Attiva",n:"Braccia verso i piedi, a pancia in giù",segs:[["",55]],
+  k:"Testa dritta, fronte a terra: non girata di lato e non sul mento. Palmi in giù. Si staccano solo braccia e mani, di due dita.",
+  cue:"Sdraiato a pancia in giù. La testa è dritta, con la fronte appoggiata a terra e il naso verso il pavimento: non girata su un fianco e non appoggiata sul mento. Se dà fastidio, metti un asciugamano piegato sotto la fronte. Braccia lungo i fianchi con i palmi in giù, verso il pavimento. Stacca braccia e mani da terra, di due dita, e allungale verso i piedi. Così le scapole scendono lontano dalle orecchie e si avvicinano tra loro: sono le frecce rosse. Tieni tre secondi. Appoggia e lascia andare"}),
  exs({ph:"Attiva",n:"Candelabro a pancia in giù",segs:[["",44]],
-  k:"Si staccano mani e gomiti insieme, di poco.",
-  cue:"Sdraiato a pancia in giù, fronte a terra. Braccia aperte all'altezza delle spalle, gomiti piegati a squadra, mani verso l'alto: un candelabro. Stacca mani e gomiti due dita, avvicinando le scapole. Tieni tre secondi. Appoggia"}),
+  k:"Testa dritta, fronte a terra. Palmi in giù. Si staccano mani e gomiti insieme, di poco.",
+  cue:"Sdraiato a pancia in giù, testa dritta con la fronte a terra. Braccia aperte all'altezza delle spalle, gomiti piegati a squadra, mani verso la testa con i palmi in giù: un candelabro. Stacca mani e gomiti due dita, avvicinando le scapole. Tieni tre secondi. Appoggia"}),
  exs({ph:"Spingi",n:"Spinta delle scapole in quadrupedia",segs:[["",54]],
   k:"I gomiti restano tesi: si muovono solo le scapole.",
   cue:"A quattro zampe, mani sotto le spalle, braccia tese. Lascia scendere il petto tra le spalle: le scapole si avvicinano. Poi spingi via il pavimento: la schiena alta si allarga e le scapole si allontanano. La schiena bassa non si muove"}),
@@ -823,18 +829,18 @@ var EXS=[
   cue:"In piedi, braccia morbide lungo i fianchi. Disegna un cerchio lento con le spalle: su, indietro, giù, avanti. Dopo un giro cambia verso. Il più grande che riesci, senza fretta"}),
  exs({ph:"Tieni",n:"Scivola sul muro",segs:[["",52]],
   k:"Costole basse: la schiena bassa non si stacca dal muro.",
-  cue:"In piedi con la schiena al muro, piedi un passo avanti, ginocchia morbide. Nuca, schiena, gomiti e dorso delle mani a contatto con il muro. Fai salire le braccia lungo il muro. Tieni in alto tre secondi. Scendi lento, tirando i gomiti verso le tasche"})
+  cue:"In piedi con la schiena al muro, piedi un passo avanti, ginocchia morbide. Nuca, schiena, gomiti e dorso delle mani a contatto con il muro. Fai salire le braccia lungo il muro. Tieni in alto tre secondi. Scendi lento, tirando i gomiti verso i fianchi"})
 ];
 var CMS=[
  {pos:"Sdraiati sulla schiena, ginocchia piegate. Appoggia le mani sulle costole basse, ai lati.",c:[[5,"Prendi aria dal naso. Senti le costole che si aprono di lato e dietro, contro il pavimento."],[7,"Butta fuori l'aria, lento e lungo. Tieni le spalle lontane dalle orecchie."]]},
  {pos:"Resta sulla schiena, braccia lungo i fianchi.",c:[[4,"Porta il mento verso la gola, piccolo. La nuca si allunga."],[3,"Torna."],[4,"Gira la testa a sinistra, piano, fin dove va libera."],[4,"Torna al centro, e gira a destra."],[3,"Torna al centro."]]},
  {pos:"Resta sulla schiena, ginocchia piegate. Braccia lungo i fianchi, palmi in su, verso il soffitto.",c:[[5,"Fai scivolare le braccia sul pavimento, verso l'alto, come un angelo nella neve."],[2,"Fermati dove il dorso delle mani resta a terra."],[5,"Torna giù, lento. Tieni le costole basse."]]},
  {pos:"Sdraiati sul fianco, ginocchia piegate una sull'altra. Braccia tese davanti al petto, mani unite.",c:[[5,"Apri il braccio sopra, come la pagina di un libro. Lo sguardo segue la mano."],[3,"Resta aperto e butta fuori l'aria. Tieni le ginocchia unite."],[4,"Richiudi, lento."]]},
- {pos:"Sdraiati a pancia in giù, fronte a terra. Braccia lungo i fianchi, palmi in giù.",c:[[4,"Porta le scapole indietro e in basso, verso le tasche dietro. Stacca le mani due dita."],[3,"Tieni."],[4,"Lascia andare."]]},
- {pos:"Resta a pancia in giù. Apri le braccia all'altezza delle spalle, gomiti piegati a squadra, mani verso l'alto.",c:[[4,"Stacca mani e gomiti due dita. Avvicina le scapole."],[3,"Tieni."],[4,"Appoggia."]]},
+ {pos:"Sdraiati a pancia in giù. Testa dritta, fronte appoggiata a terra, naso verso il pavimento. Braccia lungo i fianchi, palmi in giù, verso il pavimento.",c:[[4,"Stacca braccia e mani da terra, due dita, e allungale verso i piedi. Le scapole scendono e si avvicinano."],[3,"Tieni."],[4,"Appoggia, e lascia andare."]]},
+ {pos:"Resta a pancia in giù, testa dritta, fronte a terra. Apri le braccia all'altezza delle spalle, gomiti piegati a squadra, mani verso la testa, palmi in giù.",c:[[4,"Stacca mani e gomiti due dita. Avvicina le scapole."],[3,"Tieni."],[4,"Appoggia."]]},
  {pos:"Mettiti a quattro zampe. Mani sotto le spalle, braccia tese.",c:[[4,"Lascia scendere il petto tra le spalle. Le scapole si avvicinano."],[5,"Ora spingi via il pavimento. La schiena alta si allarga."]]},
  {pos:"Alzati in piedi. Braccia morbide lungo i fianchi.",c:[[8,"Disegna un cerchio lento con le spalle: su, indietro, giù, avanti."],[8,"Ora cambia verso: su, avanti, giù, indietro."]]},
- {pos:"Mettiti con la schiena al muro, piedi un passo avanti. Gomiti e dorso delle mani al muro, come un candelabro.",c:[[5,"Fai salire le braccia lungo il muro. Gomiti e mani restano a contatto."],[3,"Tieni in alto."],[5,"Scendi lento. Tira i gomiti verso le tasche."]]}
+ {pos:"Mettiti con la schiena al muro, piedi un passo avanti. Gomiti e dorso delle mani al muro, come un candelabro.",c:[[5,"Fai salire le braccia lungo il muro. Gomiti e mani restano a contatto."],[3,"Tieni in alto."],[5,"Scendi lento. Tira i gomiti verso i fianchi."]]}
 ];
 CMS.forEach(function(m){m.C=m.c.reduce(function(a,x){return a+x[0]},0)});
 function post(m){ var t=m.pos; return /pancia in giù/.test(t)?"p":/sulla schiena/.test(t)?"s":/sul fianco/.test(t)?"l":/quattro zampe/.test(t)?"q":"st"; }
