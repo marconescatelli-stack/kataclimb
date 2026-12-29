@@ -106,6 +106,7 @@ button.main{background:var(--btn);color:var(--btn-ink);border-color:var(--btn);f
 .wk b{width:100%;max-width:40px;aspect-ratio:1;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:600;color:var(--muted)}
 .wk.oggi b{border-color:var(--ink);color:var(--ink)}
 .wk.on b{background:var(--accent);border-color:var(--accent);color:#000}
+.wk.ini b{border-style:dashed;border-color:var(--accent);color:var(--accent)} /* lezione iniziata e non finita */
 .dots{display:flex;gap:6px;flex-wrap:wrap}
 .dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
 .dots i.on{background:var(--accent);border-color:var(--accent)}
@@ -225,7 +226,7 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
     </div>
     <p class="prep" id="prepmsg"></p>
     <div id="fine" hidden role="dialog" aria-label="Seduta completata">
-      <div id="fine1"><p class="big" aria-hidden="true">👏</p><h2>Ben fatto!</h2><p>Lezione completata.</p><button type="button" id="finego">Continua</button></div>
+      <div id="fine1"><p class="big" id="finebig" aria-hidden="true">👏</p><h2 id="fineh">Ben fatto!</h2><p id="finep">Lezione completata.</p><button type="button" id="finego">Continua</button><button type="button" id="fineno" style="margin-top:10px;background:transparent;border:1px solid var(--line,#444);color:inherit;font-size:.9rem;min-height:44px">Non l'ho fatta, stavo solo guardando</button></div>
       <div id="fine2" hidden><h2>Come hai trovato la lezione?</h2><div id="sensbar" role="group" aria-label="Come hai trovato la seduta"><button type="button" data-v="troppo facile" aria-pressed="false"><span aria-hidden="true">😌</span>Troppo facile</button><button type="button" data-v="giusta" aria-pressed="false"><span aria-hidden="true">🙂</span>Giusta</button><button type="button" data-v="troppo difficile" aria-pressed="false"><span aria-hidden="true">😮‍💨</span>Troppo difficile</button></div><p id="sensmsg"></p><button type="button" id="fineclose">Salta</button></div>
     </div>
     <div class="time" id="time">0:00</div>
@@ -912,8 +913,8 @@ var EXP=[
   k:"Si passa da una figura all'altra senza appoggiare il piede libero. Il cambio è lento: il difficile è il passaggio, non le due posizioni.",
   cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Parti dalla posizione dell'angelo. Senza appoggiare il piede libero, rialza il busto e porta il ginocchio in alto davanti, coscia orizzontale. Fermati un attimo. Poi torna all'angelo. Il passaggio è lento: è lì che si impara a stare, non nelle due posizioni di arrivo"}),
  exs({ph:"Stai",n:"Tallone alto, su un piede",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
-  k:"Sulla base dell'alluce, tallone alto e dritto: non cade in fuori né in dentro. Come in parete.",
-  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Sali sulla base dell'alluce del piede d'appoggio, con il tallone alto. Il tallone sale dritto, sopra il secondo dito: non cade in fuori e non cade in dentro. È la posizione del piede in parete. Resta lì otto secondi. Se serve, un dito sul muro: un dito, non la mano. Poi scendi lento, e appoggia tutto il piede"})
+  k:"Sulla base dell'alluce, tallone alto e dritto: non cade in fuori né in dentro. A gradini: mano al muro, poi un dito, poi senza muro.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Sali sulla base dell'alluce del piede d'appoggio, con il tallone alto. Il tallone sale dritto, sopra il secondo dito: non cade in fuori e non cade in dentro. È la posizione del piede in parete. Resta lì otto secondi. È la figura più difficile, e si impara a gradini: prima con la mano aperta appoggiata al muro; quando ci stai, con un dito solo; quando ci stai anche così, senza muro. Resta sul gradino dove riesci a tenere, non su quello dopo. Poi scendi lento, e appoggia tutto il piede"})
 ];
 var CMP=[
  {pos:"Mettiti in piedi, a piedi scalzi. Senti i tre punti del piede a terra: tallone, base dell'alluce, base del mignolo.",spi:"In questa parte non conta stare immobili: conta restare. Si entra nella figura, la si capisce, e ci si sta. Se oscilli, lascia lavorare la caviglia e resta. Solo dopo si sceglie di andare oltre.",c:[[4, "Ginocchio in alto, coscia orizzontale."], [8, "Stai. Tre punti a terra, bacino in piano."], [4, "Scendi lento."]]},
@@ -924,7 +925,7 @@ var CMP=[
  {pos:"Resta in piedi.",spi:"Busto e gamba si muovono insieme, come un'altalena attorno all'anca d'appoggio. Testa, schiena e tallone su una linea sola.",c:[[4, "Busto avanti, gamba indietro, insieme."], [8, "Stai. Una linea sola, braccia aperte. Le anche guardano terra."], [4, "Risali lento."]]},
  {pos:"Resta in piedi. Entra nella posizione dell'angelo.",c:[[7, "Apri il bacino verso l'esterno, lento. Il piede a terra non si muove."], [7, "Richiudi, oltre il centro. Gira attorno all'anca d'appoggio."]]},
  {pos:"Resta in piedi. Entra nella posizione dell'angelo.",c:[[5, "Rialza il busto, ginocchio in alto. Senza appoggiare."], [2, "Fermo."], [5, "Torna all'angelo, lento."], [2, "Fermo."]]},
- {pos:"Resta in piedi. Se serve, un dito sul muro.",c:[[4, "Sali sulla base dell'alluce. Tallone dritto."], [8, "Stai. Tallone alto, come in parete."], [4, "Scendi lento, tutto il piede a terra."]]}
+ {pos:"Mettiti di fianco a un muro, a un braccio di distanza. Appoggia la mano aperta al muro: poi, quando ci stai, un dito solo, e poi senza muro.",c:[[4, "Sali sulla base dell'alluce. Tallone dritto."], [8, "Stai. Tallone alto, come in parete."], [4, "Scendi lento, tutto il piede a terra."]]}
 ];
 // PARTE SUPERIORE, SEDUTA B — le tenute. La A fa sentire e sblocca; la B insegna al corpo dove stare: si arriva nella posizione e ci si resta, con più carico.
 var EXT=[
@@ -1018,7 +1019,7 @@ build();
 function sup(n){return n==="S"||n==="T"}
 function prova(n){return sup(n)||n==="P"}  // parti in prova: le vede solo il creator, non si segnano nel diario. P = equilibrio  // parte superiore: S = seduta A (sentire e sbloccare), T = seduta B (tenute)
 function setSession(n){
-  stop(); SES=n; var E={A:EXA,B:EXB,C:EXC,S:EXS,T:EXT,P:EXP}[n], M={A:CMA,B:CMB,C:CMC,S:CMS,T:CMT,P:CMP}[n];
+  stop(); SES=n; try{fatti={};iniSalvata=false}catch(e){} var E={A:EXA,B:EXB,C:EXC,S:EXS,T:EXT,P:EXP}[n], M={A:CMA,B:CMB,C:CMC,S:CMS,T:CMT,P:CMP}[n];
   try{ $("partenome").textContent=n==="P"?"Equilibrio · stare su una gamba":sup(n)?"Parte superiore · collo, spalle e scapole":"Parte inferiore · bacino e anche"; var gz=document.querySelector("#fotobox"); if(gz&&gz.closest("section"))gz.closest("section").hidden=prova(n);
     [].forEach.call(document.querySelectorAll("#sesbar>*"),function(x){x.hidden=prova(n)}); $("parteequ").setAttribute("aria-pressed",n==="P"?"true":"false"); $("parteinf").setAttribute("aria-pressed",prova(n)?"false":"true"); $("partesup").setAttribute("aria-pressed",sup(n)?"true":"false");
     var nt0=$("sesnota"); if(nt0){ if(n==="P"){ nt0.textContent="Nove figure su una gamba, a piedi scalzi. In prova: non si segna nel diario."; nt0.hidden=false } else if(sup(n)){ nt0.textContent=(n==="T"?"Le tenute":"Sentire e sbloccare")+" · "+EXS.length+" esercizi. In prova: non si segna nel diario."; nt0.hidden=false } else if(window.__sesnota)nt0.textContent=window.__sesnota; } }catch(e){}
@@ -1124,7 +1125,7 @@ function step(){
   var s=Math.ceil(left);
   if(left<=0){
     if(mode==="prep"){ beep(880,.25); $("prepmsg").textContent=""; begin("run",SEG[idx][2]); return; }
-    beep(520,.4);
+    beep(520,.4); fatti[idx]=1; segnaIniziata(); // questo pezzo è stato fatto davvero, fino in fondo
     if(idx<SEG.length-1){ idx++; startSeg("next"); return; }
     finish(); return;
   }
@@ -1155,8 +1156,23 @@ $("sesbar").onclick=function(ev){ var b=ev.target.closest("button"); if(!b||mode
 $("prev").onclick=function(){jump(idx-1)}; $("nextcard").onclick=function(){jump(idx+1)};
 $("next").onclick=function(){ if(idx<SEG.length-1){jump(idx+1);return} if(mode==="done")return; finish(); };
 var fineOpen=false;
-function finish(){ fineOpen=true; $("fine1").hidden=false; $("fine2").hidden=true; $("fineclose").textContent="Salta"; stop(); $("prepmsg").textContent=""; mode="done"; $("time").textContent="0:00"; $("state").textContent="Fatto"; $("sensmsg").textContent=""; [].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.setAttribute("aria-pressed","false")}); say("Ben fatto. Lezione completata."); show(); markDone(); }
-$("fine1").onclick=function(){ $("fine1").hidden=true; $("fine2").hidden=false; say("Come hai trovato la lezione? Troppo facile, giusta o troppo difficile?"); };
+// Marco, 29 dic 2026: "se do un'occhiata e arrivo alla fine mi fa ben fatto, ma io ho solo guardato gli esercizi… non vorrei che mi rimanesse in memoria".
+// La lezione si segna solo se è stata fatta davvero: almeno sei pezzi su dieci arrivati in fondo a tempo, non saltati con Avanti. E c'è sempre il tasto per dire "non l'ho fatta".
+var fatti={}, primaDiOggi=null, iniSalvata=false;
+function fattaDavvero(){ return Object.keys(fatti).length>=Math.ceil(SEG.length*.6) }
+function esFatti(){ var q={}; Object.keys(fatti).forEach(function(k){ q[SEG[k][0]]=1 }); return Object.keys(q).length }
+// "Ci si è messo, quindi bravo" (Marco, 29 dic 2026): basta un esercizio fatto fino in fondo e nel diario resta che oggi la persona ha cominciato.
+// Si scrive subito, al primo esercizio finito, così resta anche se poi chiude tutto. Nel diario: giorno con la seduta ma non "fatta". Non fa avanzare la rotazione A, B, C.
+function segnaIniziata(){ if(iniSalvata||prova(SES)||!col||!ready)return; var o=days[back(0)]; if(o&&o.fatta){iniSalvata=true;return} iniSalvata=true; saveDay({seduta:SES}).then(function(){$("dstat").textContent="Oggi ti ci sei messo: resta segnato."},function(){iniSalvata=false}); }
+function finish(){ var vera=fattaDavvero(), nes=esFatti(), ini=!vera&&nes>0; fineOpen=true; $("fine1").hidden=false; $("fine2").hidden=true; $("fineclose").textContent=vera?"Salta":"Chiudi"; stop(); $("prepmsg").textContent=""; mode="done"; $("time").textContent="0:00"; $("state").textContent=vera?"Fatto":ini?"Iniziata":"Solo guardata"; $("sensmsg").textContent=""; [].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.setAttribute("aria-pressed","false")});
+  $("finebig").textContent=vera?"\uD83D\uDC4F":ini?"\uD83D\uDCAA":"\uD83D\uDC40"; $("fineh").textContent=vera?"Ben fatto!":ini?"Ti ci sei messo: bravo":"Hai guardato gli esercizi";
+  $("finep").textContent=vera?"Lezione completata.":ini?("Hai fatto "+nes+(nes===1?" esercizio":" esercizi")+" su "+EX.length+". "+(prova(SES)?"":"Nel diario resta che oggi hai cominciato. ")+"La prossima volta ritrovi questa seduta."):"La lezione non è segnata: si segna quando la fai.";
+  $("finego").hidden=!vera; $("fineno").hidden=!vera||prova(SES);
+  if(vera){ say("Ben fatto. Lezione completata."); try{ var t0=ymd(new Date()); primaDiOggi=days[t0]?JSON.parse(JSON.stringify(days[t0])):null }catch(e){primaDiOggi=null} } else if(ini){ say("Ti ci sei messo: bravo.") }
+  show(); if(vera)markDone(); fatti={}; iniSalvata=false; }
+$("finego").onclick=function(){ $("fine1").hidden=true; $("fine2").hidden=false; say("Come hai trovato la lezione? Troppo facile, giusta o troppo difficile?"); };
+// "Non l'ho fatta": toglie il segno di oggi e rimette il diario com'era prima
+$("fineno").onclick=function(){ var p=primaDiOggi&&primaDiOggi.fatta?primaDiOggi:{fatta:false,seduta:"",sens:""}; fineOpen=false; if(col&&ready){ saveDay(p).then(function(){$("dstat").textContent="Tolta: la lezione di oggi non è segnata."},function(){$("dstat").textContent="Non sono riuscito a togliere il segno: riprova."}) } $("state").textContent="Non segnata"; show(); };
 $("fineclose").onclick=function(){ fineOpen=false; show(); };
 [].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.onclick=function(){ var v=this.getAttribute("data-v"); [].forEach.call(document.querySelectorAll("#sensbar button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); if(prova(SES)){$("sensmsg").textContent="Seduta di prova: non la segno nel diario. Dimmi a voce com'è andata."; $("fineclose").textContent="Chiudi"; return} if(!col||!ready){$("sensmsg").textContent="Il diario non è attivo: non l'ho potuto segnare."; $("fineclose").textContent="Chiudi"; return} saveDay({fatta:true,seduta:SES,sens:v}).then(function(){$("sensmsg").textContent="Segnato nel diario: "+v+"."; $("fineclose").textContent="Chiudi"},function(){$("sensmsg").textContent="Non sono riuscito a segnarlo."}); }});
 $("info").onclick=function(){ var o=$("det").hidden; $("det").hidden=!o; this.setAttribute("aria-expanded",o?"true":"false"); };
@@ -1174,11 +1190,11 @@ function renderDiary(){
   var done=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}), streak=0, n=days[back(0)]&&days[back(0)].fatta?0:1;
   while(days[back(n)]&&days[back(n)].fatta){streak++;n++}
   $("dsum").textContent=done.length?done.length+(done.length===1?" sessione":" sessioni")+" · "+streak+(streak===1?" giorno di fila":" giorni di fila"):"Nessuna sessione ancora";
-  var wd=new Date(); wd.setHours(12,0,0,0); wd.setDate(wd.getDate()-((wd.getDay()+6)%7)+7*weekOff); var h="", nw=0, GG=["L","M","M","G","V","S","D"];
-  for(var i=0;i<7;i++){ var d=new Date(wd); d.setDate(wd.getDate()+i); var k=ymd(d), o=days[k], on=!!(o&&o.fatta), sd=on&&/^[ABC]$/.test(String(o.seduta||""))?String(o.seduta):"\u2713"; if(on)nw++;
-    h+='<span class="wk'+(on?' on':'')+(k===back(0)?' oggi':'')+'"><small>'+GG[i]+'</small><b>'+(on?sd:d.getDate())+'</b></span>'; }
+  var wd=new Date(); wd.setHours(12,0,0,0); wd.setDate(wd.getDate()-((wd.getDay()+6)%7)+7*weekOff); var h="", nw=0, ni=0, GG=["L","M","M","G","V","S","D"];
+  for(var i=0;i<7;i++){ var d=new Date(wd); d.setDate(wd.getDate()+i); var k=ymd(d), o=days[k], on=!!(o&&o.fatta), ini=!on&&!!o&&/^[ABC]$/.test(String(o.seduta||"")), sd=on&&/^[ABC]$/.test(String(o.seduta||""))?String(o.seduta):"\u2713"; if(on)nw++; if(ini)ni++;
+    h+='<span class="wk'+(on?' on':ini?' ini':'')+(k===back(0)?' oggi':'')+'"'+(ini?' title="Lezione iniziata"':'')+'><small>'+GG[i]+'</small><b>'+(on?sd:ini?String(o.seduta).toLowerCase()+"\u00B7":d.getDate())+'</b></span>'; }
   var we=new Date(wd); we.setDate(wd.getDate()+6);
-  $("wlab").textContent=(weekOff===0?"Questa settimana":"Dal "+wd.getDate()+"/"+(wd.getMonth()+1)+" al "+we.getDate()+"/"+(we.getMonth()+1))+": "+nw+(nw===1?" lezione":" lezioni"); $("wnext").disabled=weekOff>=0;
+  $("wlab").textContent=(weekOff===0?"Questa settimana":"Dal "+wd.getDate()+"/"+(wd.getMonth()+1)+" al "+we.getDate()+"/"+(we.getMonth()+1))+": "+nw+(nw===1?" lezione":" lezioni")+(ni?" · "+ni+(ni===1?" iniziata":" iniziate"):""); $("wnext").disabled=weekOff>=0;
   $("ddots").innerHTML=h;
   var ul=$("dlist");ul.textContent="";
   Object.keys(days).filter(function(k){return days[k]&&(days[k].nota||days[k].sens)}).sort().reverse().slice(0,10).forEach(function(k){
