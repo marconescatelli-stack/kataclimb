@@ -162,7 +162,7 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 #sesbar button,#latobar button{padding:8px 13px;border-radius:10px}
 #sesbar button[aria-pressed="true"],#latobar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 /* il blu dice dove ti trovi: parte del corpo e seduta della parte superiore (Marco, 29 dic 2026) */
-#partebar button[aria-pressed="true"],#supbar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+#partebar button[aria-pressed="true"],#supbar button[aria-pressed="true"],#equbar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
 #gate>div{display:flex;flex-direction:column;gap:16px;align-items:center;max-width:380px}
 #gate h1{font-family:var(--display);font-size:1.6rem;margin:0}
@@ -189,6 +189,11 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
     <button type="button" id="parteinf" aria-pressed="true" style="flex:1;min-height:44px;font-size:.9rem;padding:0 4px">Inferiore</button>
     <button type="button" id="partesup" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem;padding:0 4px">Superiore</button>
     <button type="button" id="parteequ" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem;padding:0 4px">Equilibrio</button>
+  </div>
+  <div id="equbar" role="group" aria-label="Scegli la seduta di equilibrio" hidden style="display:flex;gap:8px;margin-top:8px">
+    <button type="button" id="equP" aria-pressed="true" style="flex:1;min-height:44px;font-size:.9rem;padding:0 4px">A · stare</button>
+    <button type="button" id="equQ" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem;padding:0 4px">B · figure</button>
+    <button type="button" id="equR" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem;padding:0 4px">C · angelo</button>
   </div>
   <div id="supbar" role="group" aria-label="Scegli la seduta della parte superiore" hidden style="display:flex;gap:8px;margin-top:8px">
     <button type="button" id="supA" aria-pressed="true" style="flex:1;min-height:44px;font-size:.9rem">A · sbloccare</button>
@@ -431,6 +436,7 @@ var G=null;
         mM=new T.MeshStandardMaterial({color:0x25272d,roughness:.95}), mW=new T.MeshStandardMaterial({color:0x34373f,roughness:.95});
     var mat=new T.Mesh(new T.BoxGeometry(1,.02,2.4),mM); mat.position.y=-.012; sc.add(mat);
     var wall=new T.Mesh(new T.BoxGeometry(1.3,1.7,.05),mW); wall.position.set(0,.85,.37); sc.add(wall);
+    var wallX=new T.Mesh(new T.BoxGeometry(.05,1.9,1.1),mW); wallX.position.set(-.6,.95,0); wallX.visible=false; sc.add(wallX); // muro di fianco: per appoggiare la mano negli esercizi di equilibrio
     var J={}, M={};
     function limb(name,len,r1,r2,parent,x,y,z){
       var g=new T.Group(); g.position.set(x,y,z); g.rotation.order="XZY"; parent.add(g);
@@ -691,7 +697,7 @@ var G=null;
       list.forEach(function(n){ if(mir)n=n.replace(/[LR]$/,function(c){return c==="L"?"R":"L"}); (M[n]||[]).forEach(function(m){m.material=mH}); });
     }
     function frame(i,mir,ts,px){
-      var e=PP[i]; if(i!==ci||mir!==cm){ ci=i; cm=mir; daz=0; del=0; hot(e.hot,mir); musSet(i,mir); mkPath(e,TR[i],mir); bar.visible=guides&&!e.nobar; J.face.visible=!!e.face; J.handL.visible=J.handR.visible=!!e.hands; J.sarrL.visible=J.sarrR.visible=!!e.sarr; setArr(e.arr); ref.visible=guides&&!!e.lvl&&!e.circ; wall.visible=!!e.wall; if(e.wall)wall.position.z=e.wall; mat.rotation.y=e.matx?Math.PI/2:0; }
+      var e=PP[i]; if(i!==ci||mir!==cm){ ci=i; cm=mir; daz=0; del=0; hot(e.hot,mir); musSet(i,mir); mkPath(e,TR[i],mir); bar.visible=guides&&!e.nobar; J.face.visible=!!e.face; J.handL.visible=J.handR.visible=!!e.hands; J.sarrL.visible=J.sarrR.visible=!!e.sarr; setArr(e.arr); ref.visible=guides&&!!e.lvl&&!e.circ; wall.visible=!!e.wall; if(e.wall)wall.position.z=e.wall; wallX.visible=!!e.wallx; if(e.wallx)wallX.position.x=(mir?-1:1)*e.wallx; mat.rotation.y=e.matx?Math.PI/2:0; }
       var t=ts===null?1:(1-Math.cos(ts/1700*Math.PI))/2, ph=ts===null?Math.PI:ts/1100; if(px!==undefined){ ph=px; t=(1-Math.cos(px))/2; } var s=e.f(t,ph), ar=guides&&!!s._ar, up=guides&&s._up; if(mir)s=mirror(s); apply(s); musUpd(); if(e.lvl)ref.position.set(root.position.x,root.position.y+.02,root.position.z);
       arK.visible=arH.visible=ar;
       if(up){ var pu=J["foot"+up].localToWorld(new T.Vector3(0,0,0)); arH.visible=true; arH.position.set(pu.x,pu.y+.09,pu.z); } // piede che si stacca: freccia rossa verso l'alto
@@ -725,32 +731,55 @@ var G=null;
       riusa(8,[0,.28,.72,1],[0,.385,.615,1])                            // 9. scivola sul muro e tieni in alto
     ];
     var ACTT=P3T.map(function(){return []}), OFFT=ACTT, TRT=[null,null,null,TRS[4],TRS[5],TRS[6],TRS[7],null,TRS[8]];
-    // PARTE DI EQUILIBRIO (Marco, 29 dic 2026): figure tenute su una gamba sola. "Imparare a stare": prima si sta nella figura, la si capisce, la si fa propria; poi si sceglie di andare oltre.
-    // Tutte le figure sono in appoggio sulla gamba destra; a specchio per la sinistra. e1(): in piedi su una gamba, bacino spostato sopra il piede d'appoggio.
+    // PARTE DI EQUILIBRIO (Marco, 29 dic 2026): figure tenute su una gamba sola, in tre sedute. A = cominciare a stare; B = figure; C = l'angelo e le sue rotazioni.
+    // "Le B sono più difficili delle A, le C più difficili delle B: si prova il difficile per trovare l'argine nel facile." Il tallone alto: mano al muro (A), un dito (B), senza muro (C).
+    // Tutte le figure sono in appoggio sulla gamba destra; a specchio per la sinistra. Flessione dell'anca = angolo negativo.
     function e1(){ var s=stand(); s.root.p[0]=-.085; s.armL=[0,0,10]; s.armR=[0,0,-10]; return s; }
     function mixp(a,b,w){ var o={root:{p:[0,0,0],r:[0,0,0]}}, k, i; for(i=0;i<3;i++){o.root.p[i]=L(a.root.p[i],b.root.p[i],w); o.root.r[i]=L(a.root.r[i]||0,b.root.r[i]||0,w);} for(k in a){ if(k==="root")continue; var x=a[k], y=b[k]; if(y===undefined){o[k]=x;continue} if(typeof x==="number"&&typeof y==="number"){o[k]=L(x,y,w);continue} if(typeof x==="number")x=[x,0,0]; if(typeof y==="number")y=[y,0,0]; o[k]=[L(x[0],y[0],w),L(x[1]||0,y[1]||0,w),L(x[2]||0,y[2]||0,w)]; } for(k in b)if(o[k]===undefined)o[k]=b[k]; return o; }
-    function eGin(){ var s=e1(); s.thighL=[-90,0,0]; s.shinL=0; s.footL=0; return s; }                                    // ginocchio alto
-    function eAlb(){ var s=e1(); s.thighL=[-50,-78,0]; s.shinL=-50+128; s.footL=s.shinL; s.armL=[0,0,150]; s.armR=[0,0,-150]; return s; } // albero
-    function eQua(){ var s=e1(); s.root.p[1]=.8; s.root.r=[18,0,0]; s.thighR=-38; s.shinR=30; s.footR=0; s.thighL=[-78,-72,0]; s.shinL=-78+100; s.footL=s.shinL; s.armL=[60,0,10]; s.armR=[60,0,-10]; return s; } // il quattro
-    function eAva(){ var s=e1(); s.thighL=[-58,0,0]; s.shinL=-58; s.footL=-58; s.armL=[0,0,80]; s.armR=[0,0,-80]; return s; } // gamba tesa avanti
-    function eLat(){ var s=e1(); s.thighL=[0,0,42]; s.shinL=0; s.footL=0; s.armL=[0,0,80]; s.armR=[0,0,-80]; return s; }   // gamba tesa di lato
-    function eAng(){ var s=e1(); s.root.r=[72,0,0]; s.thighR=0; s.shinR=0; s.footR=0; s.thighL=[72,0,0]; s.shinL=72; s.footL=72; s.armL=[72,0,88]; s.armR=[72,0,-88]; return s; } // l'angelo
-    function ePun(h){ var s=e1(); s.root.p[1]=.885+.075*h; s.footR=-38*h; s.thighL=[-40,0,0]; s.shinL=30; s.footL=30; s.armL=[0,0,35]; s.armR=[0,0,-35]; return s; } // tallone alto
-    function ten(ph,P){ return mixp(e1(),P,kf(ph,[[0,0],[.25,1],[.75,1],[1,0]])); }                                         // entra, tieni, esci
-    var CE=[-25,8,4.3,0,.95,0], CL=[-78,8,4.6,0,.95,0];
-    var P3P=[
-      {cam:CE,hot:["thighL","shinR","footR"],nobar:1,hands:1,f:function(t,ph){return ten(ph,eGin());}},
-      {cam:CE,hot:["thighL","shinL","footR"],nobar:1,hands:1,f:function(t,ph){return ten(ph,eAlb());}},
-      {cam:[-50,10,4.3,0,.9,0],hot:["thighL","shinL","thighR"],nobar:1,hands:1,f:function(t,ph){return ten(ph,eQua());}},
-      {cam:CL,hot:["thighL","shinL","footR"],nobar:1,hands:1,f:function(t,ph){return ten(ph,eAva());}},
-      {cam:[-12,8,4.3,0,.95,0],hot:["thighL","shinL","footR"],nobar:1,hands:1,f:function(t,ph){return ten(ph,eLat());}},
-      {cam:CL,hot:["thighL","shinL","torso","footR"],nobar:1,hands:1,f:function(t,ph){return ten(ph,eAng());}},
-      {cam:[-60,14,4.6,0,.95,0],hot:["thighL","torso","footR"],nobar:1,hands:1,f:function(t,ph){var s=eAng(); s.root.r=[72,0,22*Math.sin(ph)]; return s;}},
-      {cam:CL,hot:["thighL","shinL","torso","footR"],nobar:1,hands:1,f:function(t,ph){return mixp(eAng(),eGin(),kf(ph,[[0,0],[.1,0],[.45,1],[.55,1],[.9,0],[1,0]]));}},
-      {cam:CE,hot:["footR","shinR"],nobar:1,hands:1,f:function(t,ph){return ePun(kf(ph,[[0,0],[.25,1],[.75,1],[1,0]]));}}
+    function eG(th,sh,z,ab){ var s=e1(); s.thighL=[th,0,z||0]; s.shinL=sh; s.footL=sh; if(ab){ s.armL=[0,0,ab]; s.armR=[0,0,-ab]; } return s; }   // gamba libera: coscia, gamba, apertura di lato; braccia aperte
+    function eGin(){ return eG(-90,0); }
+    function eAlb(){ var s=e1(); s.thighL=[-50,-78,0]; s.shinL=78; s.footL=78; s.armL=[0,0,150]; s.armR=[0,0,-150]; return s; }
+    function eQua(d){ var s=e1(); d=d||1; s.root.p[1]=.885-.085*d; s.root.r=[18*d,0,0]; s.thighR=-38*d; s.shinR=30*d; s.footR=0; s.thighL=[-78,-72,0]; s.shinL=22; s.footL=22; s.armL=[60,0,10]; s.armR=[60,0,-10]; return s; }
+    function eAng(q,br){ var s=e1(), g=72*(q||1); s.root.r=[g,0,0]; s.thighR=0; s.shinR=0; s.footR=0; s.thighL=[g,0,0]; s.shinL=g; s.footL=g; if(br){ s.armL=[g-180,0,8]; s.armR=[g-180,0,-8]; } else { s.armL=[g,0,88]; s.armR=[g,0,-88]; } return s; } // q = quanto è inclinato (1 = orizzontale); br = braccia in avanti
+    function ePun(h,muro){ var s=e1(); s.root.p[1]=.885+.075*h; s.footR=-38*h; s.thighL=[-40,0,0]; s.shinL=30; s.footL=30; s.armL=[0,0,35]; s.armR=muro?[0,0,-78]:[0,0,-35]; return s; }
+    function ten(ph,P){ return mixp(e1(),P,kf(ph,[[0,0],[.25,1],[.75,1],[1,0]])); }
+    function fig(cam,hot,P,piu){ var o={cam:cam,hot:hot,nobar:1,hands:1,f:function(t,ph){return ten(ph,typeof P==="function"?P():P);}}, k; if(piu)for(k in piu)o[k]=piu[k]; return o; }
+    var CE=[-25,8,4.3,0,.95,0], CL=[-78,8,4.6,0,.95,0], CF=[-12,8,4.3,0,.95,0], HG=["thighL","shinL","footR"];
+    var P3P=[ // seduta A: cominciare a stare
+      fig(CL,HG,function(){return eG(14,52);}),                         // 1. peso su un piede, l'altra punta sfiora terra
+      fig(CE,HG,function(){return eG(-14,6);}),                         // 2. piede a un dito da terra
+      fig(CL,HG,function(){return eG(-45,12);}),                        // 3. ginocchio a metà
+      fig(CE,HG,eGin),                                                  // 4. ginocchio alto
+      fig(CL,HG,function(){return eG(26,26);}),                         // 5. gamba dietro, bassa
+      fig(CF,HG,function(){return eG(0,0,22,40);}),                     // 6. gamba di lato, bassa
+      fig(CL,HG,function(){return eG(-30,-30);}),                       // 7. gamba avanti, bassa
+      {cam:CL,hot:HG,nobar:1,hands:1,f:function(t,ph){var a=-2-28*Math.cos(ph); return eG(a,a+6);}},  // 8. il pendolo
+      {cam:[-20,8,4.4,-.2,.95,0],hot:["footR","shinR","armR"],nobar:1,hands:1,wallx:-.86,f:function(t,ph){return ePun(kf(ph,[[0,0],[.25,1],[.75,1],[1,0]]),1);}} // 9. tallone alto, mano al muro
     ];
-    var ACTP=P3P.map(function(){return []}), OFFP=ACTP, TRP=[["shinL",[0,0,0]],["shinL",[0,0,0]],["shinL",[0,0,0]],["footL",[0,0,0]],["footL",[0,0,0]],["footL",[0,0,0]],["footL",[0,0,0]],["footL",[0,0,0]],["footR",[0,0,-.04]]];
-    G={turn:function(d){daz+=d},cv:cv,frame:frame,th:th,set:function(n){var k=n==="B"?1:n==="C"?2:n==="S"?3:n==="T"?4:n==="P"?5:0;PP=[P3,P3B,P3C,P3S,P3T,P3P][k];AA=[ACT,ACTB,ACTC,ACTS,ACTT,ACTP][k];OO=[OFF,OFFB,OFFC,OFFS,OFFT,OFFP][k];TR=[TRA,TRB,TRC,TRS,TRT,TRP][k];ci=-1;G.th=mkth();},guide:function(on){guides=on;ci=-1;},skel:skel,zoom:function(d){zm=Math.max(.4,Math.min(1.4,zm*d))},musShow:musShow,mtext:mtext,snap:function(i,mir,ts){frame(i,mir,ts);return cv.toDataURL("image/jpeg",.8)}};
+    var P3Q=[ // seduta B: le figure
+      fig(CE,HG,function(){var s=eGin(); s.armL=[0,0,160]; s.armR=[0,0,-160]; return s;}),   // 1. ginocchio alto, braccia in alto
+      fig(CE,HG,eAlb),                                                  // 2. l'albero
+      fig([-50,10,4.3,0,.9,0],["thighL","shinL","thighR"],function(){return eQua(1);}),       // 3. il quattro
+      fig(CL,HG,function(){return eG(-58,-58,0,80);}),                  // 4. gamba tesa avanti
+      fig(CF,HG,function(){return eG(0,0,42,80);}),                     // 5. gamba tesa di lato
+      fig(CL,["thighL","shinL","torso","footR"],function(){return eAng(.5);}),                // 6. mezzo angelo
+      {cam:CE,hot:["thighL","neck","footR"],nobar:1,hands:1,face:1,f:function(t,ph){var s=eGin(); s.neck=[0,55*Math.sin(ph),0]; return s;}}, // 7. ginocchio alto, la testa gira
+      {cam:CL,hot:["thighL","shinL","torso","footR"],nobar:1,hands:1,f:function(t,ph){return mixp(eGin(),eAng(.5),kf(ph,[[0,0],[.1,0],[.45,1],[.55,1],[.9,0],[1,0]]));}}, // 8. dal ginocchio alto al mezzo angelo
+      {cam:[-20,8,4.4,-.2,.95,0],hot:["footR","shinR","armR"],nobar:1,hands:1,wallx:-.86,f:function(t,ph){return ePun(kf(ph,[[0,0],[.25,1],[.75,1],[1,0]]),1);}} // 9. tallone alto, un dito al muro
+    ];
+    var P3R=[ // seduta C: l'angelo
+      fig(CE,HG,eAlb),                                                  // 1. l'albero a occhi chiusi
+      fig([-50,10,4.3,0,.9,0],["thighL","shinL","thighR"],function(){return eQua(1.5);}),     // 2. il quattro, più in basso
+      fig(CL,["thighL","shinL","torso","footR"],function(){return eAng(1);}),                 // 3. l'angelo
+      {cam:[-60,14,4.6,0,.95,0],hot:["thighL","torso","footR"],nobar:1,hands:1,f:function(t,ph){var s=eAng(1); s.root.r=[72,0,22*Math.sin(ph)]; return s;}}, // 4. l'angelo che ruota
+      {cam:CL,hot:["thighL","shinL","torso","footR"],nobar:1,hands:1,f:function(t,ph){return mixp(eAng(1),eGin(),kf(ph,[[0,0],[.1,0],[.45,1],[.55,1],[.9,0],[1,0]]));}}, // 5. dall'angelo al ginocchio alto
+      fig(CL,["thighL","torso","armL","armR","footR"],function(){return eAng(1,1);}),         // 6. l'angelo con le braccia avanti
+      {cam:CL,hot:["thighL","shinL","footR"],nobar:1,hands:1,f:function(t,ph){var u=((ph/(2*Math.PI))%1)*3, i=Math.floor(u)%3, w=u-Math.floor(u); w=w*w*(3-2*w); var P=[eG(-58,-58,0,80),eG(0,0,42,80),eG(40,40,0,80),eG(-58,-58,0,80)]; return mixp(P[i],P[i+1],w);}}, // 7. la gamba libera gira: avanti, lato, dietro
+      {cam:CE,hot:["thighL","neck","footR"],nobar:1,hands:1,face:1,f:function(t,ph){var s=eGin(); s.neck=[0,55*Math.sin(ph),0]; return s;}}, // 8. ginocchio alto a occhi chiusi
+      {cam:CE,hot:["footR","shinR"],nobar:1,hands:1,f:function(t,ph){return ePun(kf(ph,[[0,0],[.25,1],[.75,1],[1,0]]),0);}} // 9. tallone alto, senza muro
+    ];
+    var ACTP=P3P.map(function(){return []}), OFFP=ACTP, ACTQ=ACTP, OFFQ=ACTP, ACTR=ACTP, OFFR=ACTP, FT=["footL",[0,0,0]], TRP=[null,null,["shinL",[0,0,0]],["shinL",[0,0,0]],FT,FT,FT,FT,["footR",[0,0,-.04]]], TRQ=[["shinL",[0,0,0]],["shinL",[0,0,0]],["shinL",[0,0,0]],FT,FT,FT,null,FT,["footR",[0,0,-.04]]], TRR=[["shinL",[0,0,0]],["shinL",[0,0,0]],FT,FT,FT,FT,FT,null,["footR",[0,0,-.04]]];
+    G={turn:function(d){daz+=d},cv:cv,frame:frame,th:th,set:function(n){var k=n==="B"?1:n==="C"?2:n==="S"?3:n==="T"?4:n==="P"?5:n==="Q"?6:n==="R"?7:0;PP=[P3,P3B,P3C,P3S,P3T,P3P,P3Q,P3R][k];AA=[ACT,ACTB,ACTC,ACTS,ACTT,ACTP,ACTQ,ACTR][k];OO=[OFF,OFFB,OFFC,OFFS,OFFT,OFFP,OFFQ,OFFR][k];TR=[TRA,TRB,TRC,TRS,TRT,TRP,TRQ,TRR][k];ci=-1;G.th=mkth();},guide:function(on){guides=on;ci=-1;},skel:skel,zoom:function(d){zm=Math.max(.4,Math.min(1.4,zm*d))},musShow:musShow,mtext:mtext,snap:function(i,mir,ts){frame(i,mir,ts);return cv.toDataURL("image/jpeg",.8)}};
   }catch(err){ G=null; }
 })();
 function pic(i){return G?'<img alt="" src="'+G.th[i]+'">':draw(EX[i])}
@@ -886,46 +915,126 @@ var EXS=[
   k:"Arrivo: un attimo prima che il gomito si stacchi dal muro. Braccia a ipsilon, non tese; le mani restano larghe e non si toccano. Talloni a un piede dal muro; bacino, schiena e nuca sempre al muro.",
   cue:"In piedi con la schiena al muro. I talloni stanno a un piede dal muro, cioè la lunghezza del tuo piede, non di più: ginocchia morbide. Tre punti toccano il muro e non si staccano mai: il bacino, la schiena tra le scapole e la nuca. Poi appoggia al muro i gomiti, all'altezza delle spalle, e il dorso delle mani, con le dita verso l'alto. Da lì fai scivolare gomiti e mani verso l'alto lungo il muro: è la freccia rossa. Il punto di arrivo è il tuo: un attimo prima che il gomito si stacchi dal muro. Non serve stendere le braccia: in alto restano piegate, a forma di ipsilon. Le mani non si toccano tra loro: restano larghe, più larghe delle spalle. Tieni tre secondi. Scendi lento, tirando i gomiti verso i fianchi. Se la schiena bassa si stacca dal muro o le costole escono in avanti, sei salito troppo"})
 ];
-// PARTE DI EQUILIBRIO, seduta A — figure tenute su una gamba sola (Marco, 29 dic 2026). L'ultima delle tre parti. Da portare a tre sedute A, B, C in rotazione.
+// PARTE DI EQUILIBRIO — figure tenute su una gamba sola (Marco, 29 dic 2026). Tre sedute: A cominciare a stare, B le figure, C l'angelo. Tutte diverse, ogni seduta più difficile della precedente.
 var EXP=[
+ exs({ph:"Stai",n:"Peso su un piede",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Tutto il peso sul piede d'appoggio; l'altro sfiora terra solo con la punta, senza peso. Bacino in piano.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Porta tutto il peso su un piede. L'altro piede resta dietro, con la punta che sfiora terra ma non porta peso: è una stampella leggera. Senti i tre punti del piede d'appoggio che si riempiono. È il primo gradino: qui si impara dov'è il centro."}),
+ exs({ph:"Stai",n:"Piede a un dito da terra",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Il piede libero si stacca di un dito, non di più. Il bacino resta in piano, il busto non si sposta di lato.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Stacca il piede libero da terra di un dito, non di più. Il busto resta dritto sopra il piede d'appoggio: non si piega di lato per compensare. Senti la caviglia che fa piccoli aggiustamenti: è lei che sta lavorando."}),
+ exs({ph:"Stai",n:"Ginocchio a metà",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Ginocchio libero a metà altezza, davanti. Le due creste del bacino alla stessa altezza.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Porta il ginocchio libero in avanti, a metà altezza: la coscia a metà strada tra verticale e orizzontale. Le due creste del bacino restano alla stessa altezza."}),
  exs({ph:"Stai",n:"Ginocchio alto",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
-  k:"Coscia libera orizzontale, bacino in piano: le due creste del bacino alla stessa altezza. Tre punti del piede a terra.",
-  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Porta il ginocchio libero in alto, davanti, fino ad avere la coscia orizzontale. Il bacino resta in piano: non sale dal lato della gamba alzata. Resta lì otto secondi, respirando. Non conta stare immobile: conta restare. Se oscilli, lascia che la caviglia lavori e resta. Poi scendi lento"}),
+  k:"Coscia libera orizzontale, bacino in piano. Tre punti del piede a terra.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Porta il ginocchio libero in alto, davanti, fino ad avere la coscia orizzontale. Il bacino resta in piano: non sale dal lato della gamba alzata."}),
+ exs({ph:"Stai",n:"Gamba dietro, bassa",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Gamba libera tesa dietro, il piede a un palmo da terra. Il busto resta dritto, la schiena bassa non si inarca.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Porta la gamba libera indietro, tesa, con il piede a un palmo da terra. Il busto resta dritto: non si piega in avanti e la schiena bassa non si inarca. Lo senti nel gluteo della gamba dietro."}),
+ exs({ph:"Stai",n:"Gamba di lato, bassa",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Gamba libera tesa di lato, il piede a un palmo da terra. Il busto non si piega dall'altra parte.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Apri la gamba libera di lato, tesa, con il piede a un palmo da terra e la punta in avanti. Il busto resta dritto: non si piega dall'altra parte. Lo senti sul fianco, nel gluteo d'appoggio."}),
+ exs({ph:"Stai",n:"Gamba avanti, bassa",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Gamba libera tesa avanti, il piede a un palmo da terra. Il bacino non si siede indietro.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Porta la gamba libera in avanti, tesa, con il piede a un palmo da terra. Il bacino non si siede indietro e la schiena resta lunga."}),
+ exs({ph:"Stai",n:"Il pendolo",segs:[["In appoggio sulla destra",16],["In appoggio sulla sinistra",16]],
+  k:"La gamba libera oscilla lenta, avanti e indietro, senza toccare terra. Si muove solo la gamba: bacino e busto restano fermi.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Lascia oscillare la gamba libera, tesa, avanti e indietro, lenta, senza toccare terra. Si muove solo la gamba: il bacino non la segue e il busto resta dritto. È il primo movimento sopra l'equilibrio."}),
+ exs({ph:"Stai",n:"Tallone alto, mano al muro",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Mano aperta appoggiata al muro. Si sale sulla base dell'alluce; il tallone sale dritto, non cade in fuori né in dentro.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Mano aperta appoggiata al muro, all'altezza della spalla: il muro c'è per darti sicurezza, non per reggerti. Sali sulla base dell'alluce del piede d'appoggio, con il tallone alto e dritto sopra il secondo dito. È la posizione del piede in parete. Poi scendi lento e appoggia tutto il piede."})
+];
+var EXQ=[
+ exs({ph:"Stai",n:"Ginocchio alto, braccia in alto",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Coscia orizzontale e braccia tese in alto: il centro sale, e stare diventa più difficile.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Ginocchio libero in alto, coscia orizzontale, e insieme le braccia salgono tese sopra la testa. Con le braccia in alto il tuo centro è più lontano da terra: la caviglia lavora di più. Le costole restano basse."}),
  exs({ph:"Stai",n:"L'albero",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
   k:"Pianta del piede libero contro l'interno della coscia d'appoggio, ginocchio aperto di lato. Piede e coscia si spingono uno contro l'altra.",
-  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Appoggia la pianta del piede libero contro l'interno della coscia d'appoggio, sopra o sotto il ginocchio, mai sul ginocchio. Il ginocchio libero si apre di lato. Piede e coscia si spingono uno contro l'altra: è quella spinta che ti tiene. Braccia in alto, larghe. Otto secondi"}),
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Appoggia la pianta del piede libero contro l'interno della coscia d'appoggio, sopra o sotto il ginocchio, mai sul ginocchio. Il ginocchio libero si apre di lato. Piede e coscia si spingono uno contro l'altra: è quella spinta che ti tiene. Braccia in alto, larghe."}),
  exs({ph:"Stai",n:"Il quattro",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
-  k:"La caviglia libera sopra il ginocchio d'appoggio; ci si siede indietro di poco, schiena lunga. Il peso resta sui tre punti, non scappa sulle dita.",
-  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Appoggia la caviglia libera sopra il ginocchio d'appoggio: le gambe disegnano un quattro. Da lì siediti indietro di poco, come su uno sgabello alto, con la schiena lunga e le braccia avanti. Senti lavorare la coscia e il gluteo d'appoggio. Otto secondi"}),
+  k:"La caviglia libera sopra il ginocchio d'appoggio; ci si siede indietro di poco, schiena lunga. Il peso resta sui tre punti.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Appoggia la caviglia libera sopra il ginocchio d'appoggio: le gambe disegnano un quattro. Siediti indietro di poco, come su uno sgabello alto, schiena lunga e braccia avanti. Senti lavorare coscia e gluteo d'appoggio."}),
  exs({ph:"Stai",n:"Gamba tesa avanti",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
-  k:"Gamba libera tesa davanti, alta quanto riesci senza piegare la schiena. Il bacino non si siede indietro.",
-  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Stendi la gamba libera davanti a te, tesa, e alzala fin dove la schiena resta dritta e lunga: appena la schiena si arrotonda, sei troppo alto. Braccia aperte di lato. Lo senti davanti, nell'anca della gamba alzata, e sotto, nella caviglia che lavora. Otto secondi"}),
+  k:"Gamba libera tesa davanti, alta quanto riesci senza arrotondare la schiena.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Stendi la gamba libera davanti a te, tesa, e alzala fin dove la schiena resta dritta: appena si arrotonda, sei troppo alto. Braccia aperte di lato."}),
  exs({ph:"Stai",n:"Gamba tesa di lato",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
-  k:"Gamba libera tesa di lato; il bacino resta in piano e il busto non si piega dall'altra parte.",
-  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Apri la gamba libera di lato, tesa, con la punta del piede in avanti. Sali fin dove il bacino resta in piano: se il busto si piega dall'altra parte per compensare, sei troppo alto. Braccia aperte di lato. Lo senti sul fianco, nel gluteo d'appoggio. Otto secondi"}),
+  k:"Gamba libera tesa di lato, alta; il bacino resta in piano e il busto non si piega dall'altra parte.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Apri la gamba libera di lato, tesa, e sali fin dove il bacino resta in piano. Se il busto si piega dall'altra parte, sei troppo alto. Braccia aperte."}),
+ exs({ph:"Stai",n:"Mezzo angelo",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Busto in avanti e gamba dietro, insieme, fino a metà. Testa, schiena e tallone su una linea sola, inclinata.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Inclina il busto in avanti e, insieme, porta la gamba libera indietro, tesa: salgono e scendono come un'altalena attorno all'anca d'appoggio. Fermati a metà strada: testa, schiena e tallone su una linea sola, inclinata. Braccia aperte di lato. Le due anche guardano il pavimento."}),
+ exs({ph:"Stai",n:"Ginocchio alto, la testa gira",segs:[["In appoggio sulla destra",20],["In appoggio sulla sinistra",20]],
+  k:"Coscia orizzontale; la testa gira lenta a destra e a sinistra. Quando lo sguardo si muove, è il piede che deve tenere.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Ginocchio libero in alto. Da lì gira la testa lenta, a destra e a sinistra: è la freccia rossa. Quando lo sguardo si muove perdi il tuo punto fermo, e tocca al piede tenere."}),
+ exs({ph:"Stai",n:"Dal ginocchio alto al mezzo angelo",segs:[["In appoggio sulla destra",28],["In appoggio sulla sinistra",28]],
+  k:"Si passa da una figura all'altra senza appoggiare il piede libero. Il difficile è il passaggio.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Parti con il ginocchio alto. Senza appoggiare il piede libero, inclina il busto e porta la gamba indietro, fino al mezzo angelo. Fermati un attimo, e torna al ginocchio alto. Il passaggio è lento: è lì che si impara a stare."}),
+ exs({ph:"Stai",n:"Tallone alto, un dito al muro",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Un dito solo al muro: un riferimento, non un appoggio. Tallone alto e dritto.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Appoggia al muro un dito solo: ti dice dov'è il muro, non ti regge. Sali sulla base dell'alluce, tallone alto e dritto sopra il secondo dito. Se un dito non basta, torna alla mano aperta: si resta sul gradino dove si riesce a tenere."})
+];
+var EXR=[
+ exs({ph:"Stai",n:"L'albero a occhi chiusi",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Come l'albero, a occhi chiusi. Senza lo sguardo, resta solo quello che senti sotto il piede.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Entra nell'albero: pianta del piede contro l'interno della coscia, ginocchio aperto. Quando sei fermo, chiudi gli occhi. Senza lo sguardo resta solo quello che senti sotto il piede: i tre punti a terra. Se perdi la figura, apri gli occhi, ritrovala, e richiudi."}),
+ exs({ph:"Stai",n:"Il quattro, più in basso",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Come il quattro, seduti più in basso. Schiena lunga, ginocchio d'appoggio sopra il secondo dito.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Caviglia libera sopra il ginocchio d'appoggio, e siediti indietro più in basso che riesci tenendo la schiena lunga. Il ginocchio d'appoggio resta sopra il secondo dito: non cade verso l'interno. Lavorano forte coscia e gluteo d'appoggio."}),
  exs({ph:"Stai",n:"L'angelo",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
-  k:"Testa, schiena e tallone dietro su una linea sola, parallela al pavimento. Bacino in piano: le due anche guardano terra. Braccia aperte di lato.",
-  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Inclina il busto in avanti e, insieme, porta la gamba libera indietro, tesa: salgono e scendono come un'altalena, attorno all'anca d'appoggio. Arriva fin dove testa, schiena e tallone stanno su una linea sola, se riesci parallela al pavimento. Le braccia si aprono di lato. Le due anche guardano il pavimento: quella della gamba dietro non si apre verso l'alto. Otto secondi. Il ginocchio d'appoggio resta morbido"}),
+  k:"Testa, schiena e tallone dietro su una linea sola, parallela al pavimento. Le due anche guardano terra. Braccia aperte di lato.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Inclina il busto in avanti e, insieme, porta la gamba libera indietro, tesa, fino ad avere testa, schiena e tallone su una linea sola, parallela al pavimento. Le braccia si aprono di lato. Le due anche guardano il pavimento: quella della gamba dietro non si apre verso l'alto. Il ginocchio d'appoggio resta morbido."}),
  exs({ph:"Stai",n:"L'angelo che ruota",segs:[["In appoggio sulla destra",28],["In appoggio sulla sinistra",28]],
-  k:"Dalla posizione dell'angelo il bacino si apre verso l'esterno e si richiude, lento. Si gira attorno all'anca d'appoggio; il piede a terra non si muove.",
-  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Entra nella posizione dell'angelo. Da lì apri il bacino verso l'esterno: l'anca della gamba dietro sale verso il soffitto, e il busto la segue. Poi richiudi, fin oltre il centro. Tutto gira attorno all'anca d'appoggio: il piede a terra resta fermo sui tre punti, il ginocchio guarda sempre il secondo dito. Lento. È una delle figure più difficili: se serve, un dito sul muro"}),
+  k:"Dalla posizione dell'angelo il bacino si apre verso l'esterno e si richiude, lento. Il piede a terra non si muove.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Entra nell'angelo. Da lì apri il bacino verso l'esterno: l'anca della gamba dietro sale verso il soffitto e il busto la segue. Poi richiudi, fin oltre il centro. Tutto gira attorno all'anca d'appoggio: il piede a terra resta fermo sui tre punti."}),
  exs({ph:"Stai",n:"Dall'angelo al ginocchio alto",segs:[["In appoggio sulla destra",28],["In appoggio sulla sinistra",28]],
-  k:"Si passa da una figura all'altra senza appoggiare il piede libero. Il cambio è lento: il difficile è il passaggio, non le due posizioni.",
-  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Parti dalla posizione dell'angelo. Senza appoggiare il piede libero, rialza il busto e porta il ginocchio in alto davanti, coscia orizzontale. Fermati un attimo. Poi torna all'angelo. Il passaggio è lento: è lì che si impara a stare, non nelle due posizioni di arrivo"}),
- exs({ph:"Stai",n:"Tallone alto, su un piede",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
-  k:"Sulla base dell'alluce, tallone alto e dritto: non cade in fuori né in dentro. A gradini: mano al muro, poi un dito, poi senza muro.",
-  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Sali sulla base dell'alluce del piede d'appoggio, con il tallone alto. Il tallone sale dritto, sopra il secondo dito: non cade in fuori e non cade in dentro. È la posizione del piede in parete. Resta lì otto secondi. È la figura più difficile, e si impara a gradini: prima con la mano aperta appoggiata al muro; quando ci stai, con un dito solo; quando ci stai anche così, senza muro. Resta sul gradino dove riesci a tenere, non su quello dopo. Poi scendi lento, e appoggia tutto il piede"})
+  k:"Si passa da una figura all'altra senza appoggiare il piede libero. Il difficile è il passaggio, non le due posizioni.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Parti dall'angelo. Senza appoggiare il piede libero, rialza il busto e porta il ginocchio in alto davanti, coscia orizzontale. Fermati un attimo. Poi torna all'angelo."}),
+ exs({ph:"Stai",n:"L'angelo con le braccia avanti",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Come l'angelo, con le braccia tese in avanti, accanto alle orecchie: dalle dita al tallone una linea sola.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Entra nell'angelo, poi porta le braccia in avanti, tese, accanto alle orecchie. Dalla punta delle dita al tallone dietro c'è una linea sola. Con le braccia avanti il peso si sposta verso la punta del piede: tienilo sui tre punti."}),
+ exs({ph:"Stai",n:"La gamba libera gira",segs:[["In appoggio sulla destra",24],["In appoggio sulla sinistra",24]],
+  k:"Gamba libera tesa: avanti, di lato, dietro, senza toccare terra. Il bacino resta in piano per tutto il giro.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Gamba libera tesa, alta quanto riesci a tenere. Portala avanti, poi di lato, poi dietro, lenta, senza toccare terra e senza fermarti. Il bacino resta in piano per tutto il giro, il busto dritto."}),
+ exs({ph:"Stai",n:"Ginocchio alto a occhi chiusi, la testa gira",segs:[["In appoggio sulla destra",20],["In appoggio sulla sinistra",20]],
+  k:"Coscia orizzontale, occhi chiusi, e la testa gira lenta. Restano solo i tre punti del piede.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Ginocchio libero in alto. Chiudi gli occhi. Poi gira la testa lenta, a destra e a sinistra. Hai tolto lo sguardo e hai mosso la testa: resta solo il piede. Se perdi la figura, apri gli occhi e ricomincia."}),
+ exs({ph:"Stai",n:"Tallone alto, senza muro",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Sulla base dell'alluce, tallone alto e dritto, senza appoggi. Il gradino più alto: se non tiene, si torna al dito.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido. Lo sguardo fermo su un punto davanti a te. Senza muro. Sali sulla base dell'alluce del piede d'appoggio, tallone alto e dritto sopra il secondo dito. È il gradino più alto. Se non tiene, torna a un dito sul muro: si prova il difficile per trovare l'argine nel facile."})
 ];
 var CMP=[
- {pos:"Mettiti in piedi, a piedi scalzi. Senti i tre punti del piede a terra: tallone, base dell'alluce, base del mignolo.",spi:"In questa parte non conta stare immobili: conta restare. Si entra nella figura, la si capisce, e ci si sta. Se oscilli, lascia lavorare la caviglia e resta. Solo dopo si sceglie di andare oltre.",c:[[4, "Ginocchio in alto, coscia orizzontale."], [8, "Stai. Tre punti a terra, bacino in piano."], [4, "Scendi lento."]]},
- {pos:"Resta in piedi.",c:[[4, "Pianta del piede contro l'interno della coscia. Ginocchio aperto."], [8, "Stai. Piede e coscia si spingono. Braccia in alto."], [4, "Scendi lento."]]},
+ {pos:"Mettiti in piedi, a piedi scalzi. Senti i tre punti del piede a terra: tallone, base dell'alluce, base del mignolo.",spi:"In questa parte non conta stare immobili: conta restare. Si entra nella figura, la si capisce, e ci si sta. Se oscilli, lascia lavorare la caviglia e resta. Solo dopo si sceglie di andare oltre.",c:[[4, "Tutto il peso su un piede. L'altra punta sfiora terra."], [8, "Stai. Senti i tre punti. La punta dietro non pesa."], [4, "Torna su due piedi."]]},
+ {pos:"Resta in piedi.",c:[[4, "Stacca il piede libero, un dito da terra."], [8, "Stai. Lascia lavorare la caviglia."], [4, "Appoggia."]]},
+ {pos:"Resta in piedi.",c:[[4, "Ginocchio avanti, a metà altezza."], [8, "Stai. Bacino in piano."], [4, "Scendi lento."]]},
+ {pos:"Resta in piedi.",c:[[4, "Ginocchio in alto, coscia orizzontale."], [8, "Stai. Tre punti a terra, bacino in piano."], [4, "Scendi lento."]]},
+ {pos:"Resta in piedi.",c:[[4, "Gamba libera indietro, tesa, bassa."], [8, "Stai. Busto dritto, schiena lunga."], [4, "Torna."]]},
+ {pos:"Resta in piedi.",c:[[4, "Gamba libera di lato, tesa, bassa."], [8, "Stai. Il busto resta dritto."], [4, "Torna."]]},
+ {pos:"Resta in piedi.",c:[[4, "Gamba libera avanti, tesa, bassa."], [8, "Stai. Schiena lunga."], [4, "Torna."]]},
+ {pos:"Resta in piedi.",c:[[4, "Gamba libera avanti, lenta."], [4, "Ora indietro. Il bacino resta fermo."]]},
+ {pos:"Mettiti di fianco a un muro, a un braccio di distanza, con il piede d'appoggio dalla parte del muro. Appoggia la mano aperta al muro.",c:[[4, "Sali sulla base dell'alluce. Tallone dritto."], [8, "Stai. Mano al muro, leggera."], [4, "Scendi lento, tutto il piede a terra."]]}
+];
+var CMQ=[
+ {pos:"Mettiti in piedi, a piedi scalzi. Senti i tre punti del piede a terra: tallone, base dell'alluce, base del mignolo.",spi:"In questa parte non conta stare immobili: conta restare. Si entra nella figura, la si capisce, e ci si sta. Se oscilli, lascia lavorare la caviglia e resta. Solo dopo si sceglie di andare oltre.",c:[[4, "Ginocchio in alto, braccia in alto."], [8, "Stai. Costole basse, sguardo fermo."], [4, "Scendi lento."]]},
+ {pos:"Resta in piedi.",c:[[4, "Pianta del piede contro l'interno della coscia. Ginocchio aperto."], [8, "Stai. Piede e coscia si spingono."], [4, "Scendi lento."]]},
  {pos:"Resta in piedi.",c:[[4, "Caviglia sopra il ginocchio. Siediti indietro, di poco."], [8, "Stai. Schiena lunga, peso sui tre punti."], [4, "Risali, e appoggia."]]},
- {pos:"Resta in piedi.",c:[[4, "Gamba libera tesa avanti. Schiena dritta."], [8, "Stai. Braccia aperte, sguardo fermo."], [4, "Scendi lento."]]},
- {pos:"Resta in piedi.",c:[[4, "Gamba libera tesa di lato. Bacino in piano."], [8, "Stai. Il busto resta dritto."], [4, "Scendi lento."]]},
- {pos:"Resta in piedi.",spi:"Busto e gamba si muovono insieme, come un'altalena attorno all'anca d'appoggio. Testa, schiena e tallone su una linea sola.",c:[[4, "Busto avanti, gamba indietro, insieme."], [8, "Stai. Una linea sola, braccia aperte. Le anche guardano terra."], [4, "Risali lento."]]},
+ {pos:"Resta in piedi.",c:[[4, "Gamba libera tesa avanti, alta. Schiena dritta."], [8, "Stai. Braccia aperte, sguardo fermo."], [4, "Scendi lento."]]},
+ {pos:"Resta in piedi.",c:[[4, "Gamba libera tesa di lato, alta. Bacino in piano."], [8, "Stai. Il busto resta dritto."], [4, "Scendi lento."]]},
+ {pos:"Resta in piedi.",spi:"Busto e gamba si muovono insieme, come un'altalena attorno all'anca d'appoggio. È la strada verso l'angelo.",c:[[4, "Busto avanti, gamba indietro, insieme. Fino a metà."], [8, "Stai. Una linea sola, le anche guardano terra."], [4, "Risali lento."]]},
+ {pos:"Resta in piedi.",c:[[5, "Ginocchio alto. Gira la testa a destra, lenta."], [5, "A sinistra. Il piede tiene."]]},
+ {pos:"Resta in piedi. Porta il ginocchio in alto.",c:[[5, "Dal ginocchio alto al mezzo angelo. Senza appoggiare."], [2, "Fermo."], [5, "Torna al ginocchio alto, lento."], [2, "Fermo."]]},
+ {pos:"Mettiti di fianco a un muro, a un braccio di distanza, con il piede d'appoggio dalla parte del muro. Appoggia al muro un dito solo.",c:[[4, "Sali sulla base dell'alluce. Tallone dritto."], [8, "Stai. Un dito al muro, leggero."], [4, "Scendi lento, tutto il piede a terra."]]}
+];
+var CMR=[
+ {pos:"Mettiti in piedi, a piedi scalzi. Senti i tre punti del piede a terra: tallone, base dell'alluce, base del mignolo.",spi:"In questa parte non conta stare immobili: conta restare. Si entra nella figura, la si capisce, e ci si sta. Se oscilli, lascia lavorare la caviglia e resta. Solo dopo si sceglie di andare oltre.",c:[[4, "Entra nell'albero."], [8, "Chiudi gli occhi. Stai. Senti i tre punti."], [4, "Apri gli occhi, e scendi."]]},
+ {pos:"Resta in piedi.",c:[[4, "Caviglia sopra il ginocchio. Siediti indietro, in basso."], [8, "Stai. Ginocchio sopra il secondo dito."], [4, "Risali, e appoggia."]]},
+ {pos:"Resta in piedi.",spi:"Busto e gamba si muovono insieme, come un'altalena attorno all'anca d'appoggio.",c:[[4, "Busto avanti, gamba indietro, insieme."], [8, "Stai. Una linea sola, braccia aperte. Le anche guardano terra."], [4, "Risali lento."]]},
  {pos:"Resta in piedi. Entra nella posizione dell'angelo.",c:[[7, "Apri il bacino verso l'esterno, lento. Il piede a terra non si muove."], [7, "Richiudi, oltre il centro. Gira attorno all'anca d'appoggio."]]},
  {pos:"Resta in piedi. Entra nella posizione dell'angelo.",c:[[5, "Rialza il busto, ginocchio in alto. Senza appoggiare."], [2, "Fermo."], [5, "Torna all'angelo, lento."], [2, "Fermo."]]},
- {pos:"Mettiti di fianco a un muro, a un braccio di distanza. Appoggia la mano aperta al muro: poi, quando ci stai, un dito solo, e poi senza muro.",c:[[4, "Sali sulla base dell'alluce. Tallone dritto."], [8, "Stai. Tallone alto, come in parete."], [4, "Scendi lento, tutto il piede a terra."]]}
+ {pos:"Resta in piedi.",c:[[4, "Entra nell'angelo. Braccia avanti, accanto alle orecchie."], [8, "Stai. Dalle dita al tallone, una linea sola."], [4, "Risali lento."]]},
+ {pos:"Resta in piedi.",c:[[4, "Gamba libera avanti."], [4, "Di lato."], [4, "Dietro. Il bacino resta in piano."]]},
+ {pos:"Resta in piedi.",c:[[5, "Ginocchio alto, occhi chiusi. Testa a destra, lenta."], [5, "A sinistra. Il piede tiene."]]},
+ {pos:"Resta in piedi.",c:[[4, "Sali sulla base dell'alluce. Tallone dritto."], [8, "Stai. Senza muro."], [4, "Scendi lento, tutto il piede a terra."]]}
 ];
 // PARTE SUPERIORE, SEDUTA B — le tenute. La A fa sentire e sblocca; la B insegna al corpo dove stare: si arriva nella posizione e ci si resta, con più carico.
 var EXT=[
@@ -981,7 +1090,7 @@ var CMT=[
 ];
 CMS.forEach(function(m){m.C=m.c.reduce(function(a,x){return a+x[0]},0)});
 // ERRORE DEL 29 DIC 2026, da non ripetere: le liste nuove (seduta B della parte superiore, Equilibrio) erano senza questa durata del ciclo. Senza, la fase della figura non è un numero e l'omino sparisce: restavano solo il piano e le frecce.
-[CMT,CMP].forEach(function(l){l.forEach(function(m){m.C=m.c.reduce(function(a,x){return a+x[0]},0)})});
+[CMT,CMP,CMQ,CMR].forEach(function(l){l.forEach(function(m){m.C=m.c.reduce(function(a,x){return a+x[0]},0)})});
 function post(m){ var t=m.pos; return /pancia in giù/.test(t)?"p":/sulla schiena/.test(t)?"s":/sul fianco/.test(t)?"l":/quattro zampe/.test(t)?"q":"st"; }
 var LATO='s'; try{ if(localStorage.getItem('lato')==='d')LATO='d' }catch(e){}
 /* Progressione (Marco, 26 dic 2026): si parte con meno ripetizioni. Si aggiunge un passo solo per le lezioni fatte con regolarità
@@ -1017,12 +1126,13 @@ function build(){
 }
 build();
 function sup(n){return n==="S"||n==="T"}
-function prova(n){return sup(n)||n==="P"}  // parti in prova: le vede solo il creator, non si segnano nel diario. P = equilibrio  // parte superiore: S = seduta A (sentire e sbloccare), T = seduta B (tenute)
+function equ(n){return n==="P"||n==="Q"||n==="R"}  // equilibrio: P = seduta A, Q = B, R = C
+function prova(n){return sup(n)||equ(n)}  // parti in prova: le vede solo il creator, non si segnano nel diario. P = equilibrio  // parte superiore: S = seduta A (sentire e sbloccare), T = seduta B (tenute)
 function setSession(n){
-  stop(); SES=n; try{fatti={};iniSalvata=false}catch(e){} var E={A:EXA,B:EXB,C:EXC,S:EXS,T:EXT,P:EXP}[n], M={A:CMA,B:CMB,C:CMC,S:CMS,T:CMT,P:CMP}[n];
-  try{ $("partenome").textContent=n==="P"?"Equilibrio · stare su una gamba":sup(n)?"Parte superiore · collo, spalle e scapole":"Parte inferiore · bacino e anche"; var gz=document.querySelector("#fotobox"); if(gz&&gz.closest("section"))gz.closest("section").hidden=prova(n);
-    [].forEach.call(document.querySelectorAll("#sesbar>*"),function(x){x.hidden=prova(n)}); $("parteequ").setAttribute("aria-pressed",n==="P"?"true":"false"); $("parteinf").setAttribute("aria-pressed",prova(n)?"false":"true"); $("partesup").setAttribute("aria-pressed",sup(n)?"true":"false");
-    var nt0=$("sesnota"); if(nt0){ if(n==="P"){ nt0.textContent="Nove figure su una gamba, a piedi scalzi. In prova: non si segna nel diario."; nt0.hidden=false } else if(sup(n)){ nt0.textContent=(n==="T"?"Le tenute":"Sentire e sbloccare")+" · "+EXS.length+" esercizi. In prova: non si segna nel diario."; nt0.hidden=false } else if(window.__sesnota)nt0.textContent=window.__sesnota; } }catch(e){}
+  stop(); SES=n; try{fatti={};iniSalvata=false}catch(e){} var E={A:EXA,B:EXB,C:EXC,S:EXS,T:EXT,P:EXP,Q:EXQ,R:EXR}[n], M={A:CMA,B:CMB,C:CMC,S:CMS,T:CMT,P:CMP,Q:CMQ,R:CMR}[n];
+  try{ $("partenome").textContent=equ(n)?"Equilibrio · stare su una gamba":sup(n)?"Parte superiore · collo, spalle e scapole":"Parte inferiore · bacino e anche"; var gz=document.querySelector("#fotobox"); if(gz&&gz.closest("section"))gz.closest("section").hidden=prova(n);
+    [].forEach.call(document.querySelectorAll("#sesbar>*"),function(x){x.hidden=prova(n)}); $("parteequ").setAttribute("aria-pressed",equ(n)?"true":"false"); $("equbar").hidden=!equ(n); ["P","Q","R"].forEach(function(q){ $("equ"+q).setAttribute("aria-pressed",n===q?"true":"false") }); $("parteinf").setAttribute("aria-pressed",prova(n)?"false":"true"); $("partesup").setAttribute("aria-pressed",sup(n)?"true":"false");
+    var nt0=$("sesnota"); if(nt0){ if(equ(n)){ nt0.textContent=(n==="P"?"Cominciare a stare":n==="Q"?"Le figure":"L'angelo")+" · nove figure su una gamba, a piedi scalzi. In prova: non si segna nel diario."; nt0.hidden=false } else if(sup(n)){ nt0.textContent=(n==="T"?"Le tenute":"Sentire e sbloccare")+" · "+EXS.length+" esercizi. In prova: non si segna nel diario."; nt0.hidden=false } else if(window.__sesnota)nt0.textContent=window.__sesnota; } }catch(e){}
   try{ $("supbar").hidden=!sup(n); $("supA").setAttribute("aria-pressed",n==="S"?"true":"false"); $("supB").setAttribute("aria-pressed",n==="T"?"true":"false"); }catch(e){}
   try{ $("sottotit").hidden=prova(n) }catch(e){}
   M.forEach(function(m){ if(!(m.C>0))m.C=m.c.reduce(function(a,x){return a+x[0]},0) });
@@ -1091,7 +1201,7 @@ function startSeg(how){
   var vista=first? m.pos+(g[1]?" Si parte con: "+g[1].toLowerCase()+".":"") : msg; $("cmd").textContent=vista; $("prepmsg").textContent=vista;
   var auto=$("auto").checked, ann="Esercizio "+(g[0]+1)+". "+e.n+". ";
   // all'inizio della seduta, una volta sola: quanti esercizi sono e che vanno eseguiti lentamente (Marco, 26 dic 2026)
-  var intro=idx===0?(SES==="P"?"Equilibrio":sup(SES)?"Parte superiore, seduta "+(SES==="T"?"B":"A"):"Seduta "+SES)+". "+EX.length+" esercizi. Gli esercizi vanno eseguiti lentamente. ":""; ann=intro+ann;
+  var intro=idx===0?(equ(SES)?"Equilibrio, seduta "+(SES==="P"?"A":SES==="Q"?"B":"C"):sup(SES)?"Parte superiore, seduta "+(SES==="T"?"B":"A"):"Seduta "+SES)+". "+EX.length+" esercizi. Gli esercizi vanno eseguiti lentamente. ":""; ann=intro+ann;
   if(!first){ say(msg); begin("prep",g[3]); return; }                       // cambio lato: sempre da solo
   if(auto){ say((idx>0?"Recupera. ":"")+ann+msg); begin("prep",g[3]+(intro?6:0)); return; } // automatico: preparazione a tempo
   if(how==="go"){ say(ann); begin("prep",intro?14:8.4); return; }                   // manuale, hai toccato Avvia: annuncio breve e conto alla rovescia
@@ -1309,7 +1419,7 @@ renderDiary();
     });
     // due parti nella stessa applicazione: inferiore (bacino e anche, sedute A B C) e superiore (collo, spalle, scapole, in prova).
     // La scelta per ora la vede solo il creator. Collegamento diretto alla parte superiore: ?parte=superiore
-    window.__nx=nx; $("parteinf").onclick=function(){ if(prova(SES))setSession(window.__nx||"A") }; $("parteequ").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="P")setSession("P") }; $("partesup").onclick=function(){ if(!sup(SES))setSession("S") }; $("supA").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="S")setSession("S") }; $("supB").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="T")setSession("T") };
+    window.__nx=nx; $("parteinf").onclick=function(){ if(prova(SES))setSession(window.__nx||"A") }; $("parteequ").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&!equ(SES))setSession("P") }; ["P","Q","R"].forEach(function(q){ $("equ"+q).onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!==q)setSession(q) } }); $("partesup").onclick=function(){ if(!sup(SES))setSession("S") }; $("supA").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="S")setSession("S") }; $("supB").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="T")setSession("T") };
     try{ sb.from("profiles").select("role").eq("user_id",uid).maybeSingle().then(function(r){ if(r&&r.data&&r.data.role==="creator"){ $("partebar").hidden=false; if(/[?&]parte=superiore/.test(location.search)&&mode==="idle"&&idx===0)setSession("S"); if(/[?&]parte=equilibrio/.test(location.search)&&mode==="idle"&&idx===0)setSession("P") } }) }catch(e){}
     renderDiary();
   }
