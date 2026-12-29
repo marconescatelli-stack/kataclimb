@@ -630,7 +630,7 @@ var G=null;
     function stand(){return {root:{p:[0,.885,0],r:[0,0,0]},thighL:0,thighR:0,shinL:0,shinR:0,footL:0,footR:0}}
     var P3S=[
       // 1. respiro che apre le costole, a terra
-      {cam:[-40,44,2.5,0,.18,-.3],hot:["ribs"],arr:[["sp",[.2,-.2,.06],[0,0,90]],["sp",[-.2,-.2,.06],[0,0,-90]]],nobar:1,hands:1,f:function(t){var s=supine(); s.ribs=.14*t; s.armL=[-90,-70,34]; s.armR=[-90,70,-34]; s.foreL=s.foreR=-200; return s;}},
+      {cam:[-40,44,2.5,0,.18,-.3],hot:["ribs"],arr:[["sp",[.2,-.2,.06],[0,0,90]],["sp",[-.2,-.2,.06],[0,0,-90]],["sp",[.09,-.2,.16],[0,0,0]],["sp",[-.09,-.2,.16],[0,0,0]]],nobar:1,hands:1,f:function(t,ph){var s=supine(); s.ribs=.16*kf(ph,[[0,1],[.5,0],[.58,0],[1,1]]); /* prima si soffia fuori tutto e le costole si chiudono sotto le mani, poi si aprono (Marco, 29 dic 2026). L'asciugamano è stato scartato da Marco lo stesso giorno */ s.armL=[-90,-70,34]; s.armR=[-90,70,-34]; s.foreL=s.foreR=-200; return s;}},
       // 2. sì e no con la testa, a terra
       {cam:[0,50,1.9,0,.16,-.62],hot:["neck"],nobar:1,hands:1,face:1,f:function(t,ph){var s=supine(); s.neck=[kf(ph,[[0,0],[.222,14],[.389,0],[1,0]]),kf(ph,[[0,0],[.389,0],[.611,55],[.833,-55],[1,0]]),0]; return s;}},
       // 3. angelo a terra
@@ -809,9 +809,9 @@ if(G){ $("rotl").hidden=$("rotr").hidden=false; $("rotl").onclick=function(){G.t
 var Z={h:[160,36],l:[],ar:[]};
 function exs(o){ for(var q in Z)if(o[q]===undefined)o[q]=Z[q]; return o; }
 var EXS=[
- exs({ph:"Ricentra",n:"Respiro che apre le costole",segs:[["",72]],
-  k:"Le spalle restano lontane dalle orecchie.",
-  cue:"Sdraiato sulla schiena, ginocchia piegate, mani sulle costole basse. Prendi aria dal naso e senti le costole che si aprono di lato e dietro, contro il pavimento. Butta fuori lento e lungo. Il collo resta morbido: non è lui che respira"}),
+ exs({ph:"Ricentra",n:"Respiro che chiude e apre le costole",segs:[["",72]],
+  k:"Soffiando dalla bocca le costole basse scendono verso il bacino e verso terra, fino a toccare il pavimento con la schiena. Con l'aria dal naso si allargano di lato, contro le mani, e dietro, contro il pavimento.",
+  cue:"Sdraiato sulla schiena, ginocchia piegate. Appoggia le mani aperte sulle costole basse, ai lati. Si comincia svuotando: soffia dalla bocca, lungo, come per appannare un vetro, e segui con le mani le costole basse che scendono in due direzioni: verso il bacino e verso terra, fino a sentire la schiena sotto le scapole che tocca il pavimento. Quando non c'è più aria, lascia entrare l'aria dal naso, senza tirarla su: le costole basse si allargano di lato, contro le mani, e dietro, contro il pavimento. Non cercare di aprire: cerca di svuotare bene. La schiena resta appoggiata a terra, pesante, non schiacciata a forza: quando soffi fuori tutto ci va da sola. Quando l'aria entra hai due riferimenti: davanti le mani, dietro il pavimento, con le costole dietro che premono a terra. Se la zona sotto le scapole si stacca da terra, le costole davanti si sono aperte in su: svuota di più. Se si alza il petto alto, hai preso troppa aria"}),
  exs({ph:"Ricentra",n:"Sì e no con la testa, a terra",segs:[["",72]],
   k:"La nuca resta appoggiata: la testa rotola, non si stacca. La freccia rossa è dove guarda il naso.",
   cue:"Sdraiato sulla schiena, braccia lungo i fianchi. Porta il mento verso la gola, piccolo: la nuca si allunga. Torna. Poi gira la testa da una parte e dall'altra, piano, solo dove va libera. Le spalle restano a terra"}),
@@ -838,7 +838,9 @@ var EXS=[
   cue:"In piedi con la schiena al muro, piedi un passo avanti, ginocchia morbide. Nuca, schiena, gomiti e dorso delle mani a contatto con il muro. Fai salire le braccia lungo il muro. Tieni in alto tre secondi. Scendi lento, tirando i gomiti verso i fianchi"})
 ];
 var CMS=[
- {pos:"Sdraiati sulla schiena, ginocchia piegate. Appoggia le mani sulle costole basse, ai lati.",c:[[5,"Prendi aria dal naso. Senti le costole che si aprono di lato e dietro, contro il pavimento."],[7,"Butta fuori l'aria, lento e lungo. Tieni le spalle lontane dalle orecchie."]]},
+ {pos:"Sdraiati sulla schiena, ginocchia piegate. Appoggia le mani aperte sulle costole basse, ai lati.",
+  // spiegazione di profondità, detta prima di partire (Marco, 29 dic 2026: "dargli più profondità a quello che devono riuscire a sentire"); piu = secondi in più di preparazione per dirla
+  spi:"Le direzioni sono due. Quando soffi, le costole basse scendono: verso il bacino e verso terra, fino a sentire la schiena sotto le scapole che tocca il pavimento. Quando l'aria entra, le costole basse si allargano di lato, contro le mani, e dietro, contro il pavimento. Il petto alto resta fermo.",piu:24,c:[[7,"Soffia dalla bocca, lungo. Le costole basse scendono verso il bacino e verso terra, fino a toccare il pavimento con la schiena."],[5,"Aria dal naso. Le costole basse si allargano di lato, contro le mani, e dietro, contro il pavimento."]]},
  {pos:"Resta sulla schiena, braccia lungo i fianchi.",c:[[4,"Porta il mento verso la gola, piccolo. La nuca si allunga."],[3,"Torna."],[4,"Gira la testa a sinistra, piano, fin dove va libera."],[4,"Torna al centro, e gira a destra."],[3,"Torna al centro."]]},
  {pos:"Resta sulla schiena, ginocchia piegate. Braccia lungo i fianchi, palmi in su, verso il soffitto.",c:[[5,"Fai scivolare le braccia sul pavimento, verso l'alto, come un angelo nella neve."],[2,"Fermati dove il dorso delle mani resta a terra."],[5,"Torna giù, lento. Tieni le costole basse."]]},
  {pos:"Sdraiati sul fianco, ginocchia piegate una sull'altra. Braccia tese davanti al petto, mani unite.",c:[[5,"Apri il braccio sopra, come la pagina di un libro. Lo sguardo segue la mano."],[3,"Resta aperto e butta fuori l'aria. Tieni le ginocchia unite."],[4,"Richiudi, lento."]]},
@@ -868,7 +870,7 @@ function livello(){ var ks=Object.keys(days).filter(function(k){return days[k]&&
   ks.forEach(function(k){ var t=new Date(k+'T12:00:00').getTime(), c=ks.filter(function(j){var u=new Date(j+'T12:00:00').getTime();return u<=t&&u>t-7*864e5}).length; if(c>=3)n++; });
   LIV=n; }
 function build(){
-  SEG=[]; EX.forEach(function(e,i){var sg=e.segs.length>1&&LATO==='d'?e.segs.map(function(g,k){return e.segs[k^1]}):e.segs; sg.forEach(function(g,k){SEG.push([i,g[0],dz(i,g[1]),k===0?(i===0?16:post(CM[i])!==post(CM[i-1])?26:22):12])})});
+  SEG=[]; EX.forEach(function(e,i){var sg=e.segs.length>1&&LATO==='d'?e.segs.map(function(g,k){return e.segs[k^1]}):e.segs; sg.forEach(function(g,k){SEG.push([i,g[0],dz(i,g[1]),k===0?(i===0?16:post(CM[i])!==post(CM[i-1])?26:22)+(CM[i].piu||0):12])})});
   total=SEG.reduce(function(a,g){return a+g[2]+g[3]},0);
   $("pills").innerHTML=SEG.map(function(g,i){return '<i'+(i&&EX[g[0]].ph!==EX[SEG[i-1][0]].ph?' class="gap"':'')+'><b></b></i>'}).join("");
   PB=$("pills").querySelectorAll("b");
@@ -943,7 +945,7 @@ function begin(m,secs){ mode=m; left=secs; end=Date.now()+secs*1000; lastBeep=-1
 function startSeg(how){
   var g=SEG[idx], e=EX[g[0]];
   var m=CM[g[0]]; lastCmd="";
-  var first=idx===0||SEG[idx-1][0]!==g[0], msg=first? m.pos+(g[1]?" Si parte con: "+g[1].toLowerCase()+".":"") : "Cambia lato. "+g[1]+".";
+  var first=idx===0||SEG[idx-1][0]!==g[0], msg=first? m.pos+(m.spi?" "+m.spi:"")+(g[1]?" Si parte con: "+g[1].toLowerCase()+".":"") : "Cambia lato. "+g[1]+".";
   // recupero e preparazione: la voce dice dove mettersi prima che l'esercizio parta
   $("cmd").textContent=msg; $("prepmsg").textContent=msg;
   var auto=$("auto").checked, ann="Esercizio "+(g[0]+1)+". "+e.n+". ";
@@ -1139,6 +1141,16 @@ renderDiary();
     if(ks.length){ last=days[ks[ks.length-1]].seduta||"A"; nx=last==="A"?"B":last==="B"?"C":"A"; }
     if(mode==="idle"&&idx===0)setSession(nx);
     var nt=$("sesnota"); nt.textContent=(last?"Oggi tocca alla seduta "+nx+": l'ultima volta hai fatto la "+last+". ":"Si comincia dalla seduta A: poi B, poi C. ")+"Sono "+EX.length+" esercizi."; window.__sesnota=nt.textContent; nt.hidden=false;
+    // Quando si riapre l'applicazione dall'icona, il telefono la riprende dov'era: restava la seduta appena finita (Marco, 29 dic 2026: "mi ha ridato la A").
+    // Al ritorno, se non si sta lavorando, si ripropone la seduta che tocca.
+    var viaDa=0; document.addEventListener("visibilitychange",function(){
+      if(document.hidden){ viaDa=Date.now(); return }
+      if(!viaDa||Date.now()-viaDa<60000||SES==="S"||fineOpen||!(mode==="done"||(mode==="idle"&&idx===0)))return;
+      var k2=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort(); if(!k2.length)return;
+      var l2=days[k2[k2.length-1]].seduta||"A", n2=l2==="A"?"B":l2==="B"?"C":"A";
+      window.__nx=n2; window.__sesnota="Oggi tocca alla seduta "+n2+": l'ultima volta hai fatto la "+l2+". Sono "+EX.length+" esercizi.";
+      livello(); setSession(n2); $("sesnota").textContent=window.__sesnota;
+    });
     // due parti nella stessa applicazione: inferiore (bacino e anche, sedute A B C) e superiore (collo, spalle, scapole, in prova).
     // La scelta per ora la vede solo il creator. Collegamento diretto alla parte superiore: ?parte=superiore
     window.__nx=nx; $("parteinf").onclick=function(){ if(SES==="S")setSession(window.__nx||"A") }; $("partesup").onclick=function(){ if(SES!=="S")setSession("S") };
