@@ -1139,6 +1139,16 @@ renderDiary();
     if(ks.length){ last=days[ks[ks.length-1]].seduta||"A"; nx=last==="A"?"B":last==="B"?"C":"A"; }
     if(mode==="idle"&&idx===0)setSession(nx);
     var nt=$("sesnota"); nt.textContent=(last?"Oggi tocca alla seduta "+nx+": l'ultima volta hai fatto la "+last+". ":"Si comincia dalla seduta A: poi B, poi C. ")+"Sono "+EX.length+" esercizi."; window.__sesnota=nt.textContent; nt.hidden=false;
+    // Quando si riapre l'applicazione dall'icona, il telefono la riprende dov'era: restava la seduta appena finita (Marco, 29 dic 2026: "mi ha ridato la A").
+    // Al ritorno, se non si sta lavorando, si ripropone la seduta che tocca.
+    var viaDa=0; document.addEventListener("visibilitychange",function(){
+      if(document.hidden){ viaDa=Date.now(); return }
+      if(!viaDa||Date.now()-viaDa<60000||SES==="S"||fineOpen||!(mode==="done"||(mode==="idle"&&idx===0)))return;
+      var k2=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort(); if(!k2.length)return;
+      var l2=days[k2[k2.length-1]].seduta||"A", n2=l2==="A"?"B":l2==="B"?"C":"A";
+      window.__nx=n2; window.__sesnota="Oggi tocca alla seduta "+n2+": l'ultima volta hai fatto la "+l2+". Sono "+EX.length+" esercizi.";
+      livello(); setSession(n2); $("sesnota").textContent=window.__sesnota;
+    });
     // due parti nella stessa applicazione: inferiore (bacino e anche, sedute A B C) e superiore (collo, spalle, scapole, in prova).
     // La scelta per ora la vede solo il creator. Collegamento diretto alla parte superiore: ?parte=superiore
     window.__nx=nx; $("parteinf").onclick=function(){ if(SES==="S")setSession(window.__nx||"A") }; $("partesup").onclick=function(){ if(SES!=="S")setSession("S") };
