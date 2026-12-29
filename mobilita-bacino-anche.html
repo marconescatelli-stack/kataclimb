@@ -186,6 +186,10 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
     <button type="button" id="parteinf" aria-pressed="true" style="flex:1;min-height:44px;font-size:.9rem">Parte inferiore<br><span style="font-weight:400;font-size:.82rem">bacino e anche</span></button>
     <button type="button" id="partesup" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem">Parte superiore<br><span style="font-weight:400;font-size:.82rem">collo, spalle, scapole · in prova</span></button>
   </div>
+  <div id="supbar" role="group" aria-label="Scegli la seduta della parte superiore" hidden style="display:flex;gap:8px;margin-top:8px">
+    <button type="button" id="supA" aria-pressed="true" style="flex:1;min-height:44px;font-size:.9rem">Seduta A<br><span style="font-weight:400;font-size:.82rem">sentire e sbloccare</span></button>
+    <button type="button" id="supB" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem">Seduta B<br><span style="font-weight:400;font-size:.82rem">le tenute</span></button>
+  </div>
   <p class="hint" id="sesnota" style="text-align:left;font-size:.9rem" hidden></p>
   <div class="pills" id="pills" aria-hidden="true"></div>
 
@@ -701,7 +705,23 @@ var G=null;
     function mkth(){ var r=PP.map(function(_,i){ frame(i,false,null); return cv.toDataURL("image/jpeg",.72); }); ci=-1; return r; }
     var th=mkth();
     ci=-1;
-    G={turn:function(d){daz+=d},cv:cv,frame:frame,th:th,set:function(n){var k=n==="B"?1:n==="C"?2:n==="S"?3:0;PP=[P3,P3B,P3C,P3S][k];AA=[ACT,ACTB,ACTC,ACTS][k];OO=[OFF,OFFB,OFFC,OFFS][k];TR=[TRA,TRB,TRC,TRS][k];ci=-1;G.th=mkth();},guide:function(on){guides=on;ci=-1;},skel:skel,zoom:function(d){zm=Math.max(.4,Math.min(1.4,zm*d))},musShow:musShow,mtext:mtext,snap:function(i,mir,ts){frame(i,mir,ts);return cv.toDataURL("image/jpeg",.8)}};
+    // PARTE SUPERIORE, SEDUTA B: le tenute (Marco, 29 dic 2026: "le tenute le vedo più educative… con più carico").
+    // Si riusano le figure della seduta A, con i tempi riscritti: wr() porta il tempo nuovo (salita, tenuta lunga, discesa) su quello della figura originale.
+    function wr(ph,A,B){ var u=(ph/(2*Math.PI))%1, i=0; if(u<0)u+=1; while(i<A.length-2&&u>A[i+1])i++; var w=(u-A[i])/((A[i+1]-A[i])||1); return 2*Math.PI*Math.min(.9999,B[i]+(B[i+1]-B[i])*Math.max(0,Math.min(1,w))); }
+    function riusa(i,A,B,piu){ var o={}, q=P3S[i], k; for(k in q)o[k]=q[k]; o.f=function(t,ph){return q.f(t,A?wr(ph,A,B):ph)}; if(piu)for(k in piu)o[k]=piu[k]; return o; }
+    var P3T=[
+      riusa(0),                                                        // 1. respiro che chiude e apre le costole
+      riusa(1,[0,.06,.56,.64,1],[0,.12,.44,.56,1]),                    // 2. nuca contro il pavimento, tenuta lunga
+      {cam:[-58,30,2.3,0,.16,-.45],hot:["neck"],arr:[["neck",[0,.14,.27],[-90,0,0]]],nobar:1,hands:1,f:function(t,ph){var s=supine(), a=kf(ph,[[0,0],[.14,1],[.5,1],[.62,0],[1,0]]); s.neck=[24*a,0,0]; return s;}}, // 3. testa staccata da terra, mento rientrato
+      riusa(4,[0,.25,.75,1],[0,.364,.636,1]),                           // 4. braccia verso i piedi, tieni
+      riusa(5,[0,.25,.75,1],[0,.364,.636,1]),                           // 5. candelabro, tieni
+      riusa(6,[0,.25,.5,.95,1],[0,.444,.9,.9,1]),                       // 6. petto su a quattro zampe, tieni
+      riusa(7),                                                        // 7. cerchi delle spalle (recupero)
+      riusa(8,[0,1],[0,0],{sarr:1}),                                    // 8. gomiti contro il muro: non si muove niente, si preme
+      riusa(8,[0,.28,.72,1],[0,.385,.615,1])                            // 9. scivola sul muro e tieni in alto
+    ];
+    var ACTT=P3T.map(function(){return []}), OFFT=ACTT, TRT=[null,null,null,TRS[4],TRS[5],TRS[6],TRS[7],null,TRS[8]];
+    G={turn:function(d){daz+=d},cv:cv,frame:frame,th:th,set:function(n){var k=n==="B"?1:n==="C"?2:n==="S"?3:n==="T"?4:0;PP=[P3,P3B,P3C,P3S,P3T][k];AA=[ACT,ACTB,ACTC,ACTS,ACTT][k];OO=[OFF,OFFB,OFFC,OFFS,OFFT][k];TR=[TRA,TRB,TRC,TRS,TRT][k];ci=-1;G.th=mkth();},guide:function(on){guides=on;ci=-1;},skel:skel,zoom:function(d){zm=Math.max(.4,Math.min(1.4,zm*d))},musShow:musShow,mtext:mtext,snap:function(i,mir,ts){frame(i,mir,ts);return cv.toDataURL("image/jpeg",.8)}};
   }catch(err){ G=null; }
 })();
 function pic(i){return G?'<img alt="" src="'+G.th[i]+'">':draw(EX[i])}
@@ -837,6 +857,32 @@ var EXS=[
   k:"Arrivo: un attimo prima che il gomito si stacchi dal muro. Braccia a ipsilon, non tese; le mani restano larghe e non si toccano. Talloni a un piede dal muro; bacino, schiena e nuca sempre al muro.",
   cue:"In piedi con la schiena al muro. I talloni stanno a un piede dal muro, cioè la lunghezza del tuo piede, non di più: ginocchia morbide. Tre punti toccano il muro e non si staccano mai: il bacino, la schiena tra le scapole e la nuca. Poi appoggia al muro i gomiti, all'altezza delle spalle, e il dorso delle mani, con le dita verso l'alto. Da lì fai scivolare gomiti e mani verso l'alto lungo il muro: è la freccia rossa. Il punto di arrivo è il tuo: un attimo prima che il gomito si stacchi dal muro. Non serve stendere le braccia: in alto restano piegate, a forma di ipsilon. Le mani non si toccano tra loro: restano larghe, più larghe delle spalle. Tieni tre secondi. Scendi lento, tirando i gomiti verso i fianchi. Se la schiena bassa si stacca dal muro o le costole escono in avanti, sei salito troppo"})
 ];
+// PARTE SUPERIORE, SEDUTA B — le tenute. La A fa sentire e sblocca; la B insegna al corpo dove stare: si arriva nella posizione e ci si resta, con più carico.
+var EXT=[
+ EXS[0],
+ exs({ph:"Tieni",n:"Nuca contro il pavimento, tenuta lunga",segs:[["",54]],
+  k:"Dieci secondi, a due terzi della tua forza. Preme la nuca, non le spalle. La testa non si muove.",
+  cue:"Sdraiato sulla schiena, ginocchia piegate, asciugamano piegato sotto la nuca. Mento verso la gola, poco. Premi la nuca dritta in giù, contro il pavimento: è la freccia rossa. Due terzi della tua forza, dieci secondi, respirando. Senti i muscoli dietro il collo, sotto la nuca, che si induriscono; le spalle restano molli, lontane dalle orecchie. Poi lascia andare tutto e senti il collo che pesa a terra, più lungo. Se compare dolore o formicolio, fermati"}),
+ exs({ph:"Tieni",n:"Testa staccata da terra, mento rientrato",segs:[["",56]],
+  k:"Prima il mento verso la gola, poi la testa si stacca di un dito, non di più. Lavora il davanti del collo, in profondità: i muscoli ai lati della gola restano morbidi.",
+  cue:"Sdraiato sulla schiena, ginocchia piegate, senza asciugamano. Porta il mento verso la gola, come per dire un piccolo sì: la nuca si allunga. Tenendo il mento lì, stacca la testa da terra di un dito, non di più: è la freccia rossa. Tieni sei secondi, respirando. Lo senti davanti, in profondità, dietro la gola. Se il mento scappa in avanti o si induriscono i due muscoli ai lati della gola, hai staccato troppo: appoggia e riparti più piccolo. Poi appoggia la testa e lasciala pesare"}),
+ exs({ph:"Tieni",n:"Braccia verso i piedi, tieni",segs:[["",64]],
+  k:"Otto secondi in alto. Le scapole scendono verso il bacino e si avvicinano alla colonna. Fronte sull'asciugamano, palmi in giù.",
+  cue:"Sdraiato a pancia in giù, fronte su un asciugamano piegato, braccia lungo i fianchi con i palmi in giù. Stacca braccia e mani da terra e allungale verso i piedi: le scapole scendono verso il bacino e si avvicinano alla colonna, sono le frecce rosse. Resta lì otto secondi, respirando: senti lavorare tra le scapole e sotto, non sul collo. Se sale il collo o si alzano le spalle verso le orecchie, abbassa le braccia di poco. Poi appoggia e lascia andare"}),
+ exs({ph:"Tieni",n:"Candelabro, tieni",segs:[["",64]],
+  k:"Otto secondi in alto. Mani e gomiti alla stessa altezza, scapole chiuse dietro verso la colonna. Senza forzare.",
+  cue:"Sdraiato a pancia in giù, fronte su un asciugamano piegato. Braccia aperte all'altezza delle spalle, gomiti piegati a squadra, mani verso la testa, palmi in giù. Alza mani e gomiti insieme, alla stessa altezza, fin dove senti le scapole che si chiudono dietro, verso la colonna. Resta lì otto secondi, respirando. Mani e gomiti restano pari: se la mano scende, stai perdendo la tenuta. Poi scendi pari e appoggia"}),
+ exs({ph:"Tieni",n:"Petto su a quattro zampe, tieni",segs:[["",60]],
+  k:"Gomiti tesi. In alto la schiena tra le scapole è larga e piena, non incavata. Tieni otto secondi spingendo le mani a terra.",
+  cue:"A quattro zampe, mani piatte a terra sotto le spalle, dita in avanti, braccia tese. Lascia scendere il petto di due dita, poi spingi le mani contro il pavimento e fai salire il petto verso il soffitto, è la freccia rossa: la schiena tra le scapole si riempie e si allarga. Resta lì, spingendo, otto secondi. Lo senti sotto le ascelle, ai lati delle costole. La testa resta in linea con la schiena. Per più carico: stacca le ginocchia da terra di due dita, senza perdere la spinta"}),
+ EXS[7],
+ exs({ph:"Tieni",n:"Gomiti contro il muro",segs:[["",56]],
+  k:"Non si muove niente: si preme. Gomiti e dorso delle mani spingono indietro, dentro il muro. Le costole restano basse, la schiena bassa non si inarca.",
+  cue:"In piedi con la schiena al muro, talloni a un piede dal muro. Bacino, schiena e nuca toccano il muro. Gomiti all'altezza delle spalle, piegati a squadra, dorso delle mani al muro, dita in alto. Da lì premi gomiti e dorso delle mani indietro, dentro il muro, come per sfondarlo: le scapole si chiudono verso la colonna, sono le frecce rosse. Otto secondi, a due terzi della forza, respirando. Le costole davanti restano basse: se la schiena bassa si stacca dal muro, stai spingendo con la schiena e non con le scapole. Poi lascia"}),
+ exs({ph:"Tieni",n:"Scivola sul muro e tieni in alto",segs:[["",72]],
+  k:"Otto secondi in alto, un attimo prima che il gomito si stacchi dal muro. Braccia a ipsilon, mani larghe. Bacino, schiena e nuca sempre al muro.",
+  cue:"In piedi con la schiena al muro, talloni a un piede dal muro. Bacino, schiena e nuca al muro. Gomiti e dorso delle mani al muro. Fai scivolare gomiti e mani verso l'alto: fermati un attimo prima che il gomito si stacchi, braccia a ipsilon, mani larghe. Resta lì otto secondi premendo gomiti e mani contro il muro. Le costole restano basse. Poi scendi lento, tirando i gomiti verso i fianchi"})
+];
 var CMS=[
  {pos:"Sdraiati sulla schiena, ginocchia piegate. Appoggia le mani aperte sulle costole basse, ai lati.",
   // spiegazione di profondità, detta prima di partire (Marco, 29 dic 2026: "dargli più profondità a quello che devono riuscire a sentire"); piu = secondi in più di preparazione per dirla
@@ -852,6 +898,17 @@ var CMS=[
  {pos:"Alzati in piedi. Braccia morbide lungo i fianchi.",c:[[8,"Disegna un cerchio lento con le spalle: su, indietro, giù, avanti."],[8,"Ora cambia verso: su, avanti, giù, indietro."]]},
  {pos:"Mettiti con la schiena al muro, talloni a un piede dal muro. Bacino, schiena e nuca toccano il muro. Appoggia al muro i gomiti, all'altezza delle spalle, e il dorso delle mani, dita in alto.",piu:8,c:[[5,"Scivola in alto, gomiti e mani al muro. Fermati un attimo prima che il gomito si stacchi: le mani restano larghe."],[3,"Tieni in alto."],[5,"Scendi lento. Tira i gomiti verso i fianchi."]]}
 ];
+var CMT=[
+ CMS[0],
+ {pos:"Resta sulla schiena, ginocchia piegate. Sotto la nuca, l'asciugamano piegato.",c:[[10,"Premi la nuca in giù, contro il pavimento, e tieni. Mento verso la gola, due terzi della forza, respira."],[8,"Lascia andare tutto. Senti il collo che pesa a terra, più lungo."]]},
+ {pos:"Resta sulla schiena, ginocchia piegate. Togli l'asciugamano da sotto la nuca.",c:[[7,"Mento verso la gola, e stacca la testa di un dito. Tieni, respirando: lavora il davanti del collo, in profondità."],[7,"Appoggia la testa. Lasciala pesare."]]},
+ {pos:"Sdraiati a pancia in giù. Sotto la fronte, l'asciugamano piegato. Braccia lungo i fianchi, palmi in giù.",c:[[4,"Stacca braccia e mani. Allungale verso i piedi: le scapole scendono verso il bacino e si avvicinano."],[8,"Tieni. Respira. Lavora tra le scapole, non sul collo."],[4,"Appoggia, e lascia andare."]]},
+ {pos:"Resta a pancia in giù, fronte sull'asciugamano. Apri le braccia all'altezza delle spalle, gomiti a squadra, mani verso la testa, palmi in giù.",c:[[4,"Alza mani e gomiti insieme. Fin dove le scapole si chiudono dietro, verso la colonna."],[8,"Tieni. Mani e gomiti pari. Respira."],[4,"Scendi pari, e appoggia."]]},
+ {pos:"Mettiti a quattro zampe. Mani piatte a terra sotto le spalle, dita in avanti, braccia tese.",c:[[3,"Petto giù, due dita."],[3,"Spingi le mani a terra, petto su."],[6,"Tieni in alto, spingendo. Lavora sotto le ascelle."]]},
+ CMS[7],
+ {pos:"Mettiti con la schiena al muro, talloni a un piede dal muro. Bacino, schiena e nuca toccano il muro. Gomiti all'altezza delle spalle, a squadra, dorso delle mani al muro.",c:[[8,"Premi gomiti e mani dentro il muro, e tieni. Le scapole si chiudono verso la colonna, le costole restano basse."],[6,"Lascia. Le braccia restano appoggiate."]]},
+ {pos:"Resta con la schiena al muro, gomiti e dorso delle mani al muro.",c:[[5,"Scivola in alto, gomiti e mani al muro. Fermati un attimo prima che il gomito si stacchi."],[8,"Tieni, premendo contro il muro. Costole basse."],[5,"Scendi lento. Gomiti verso i fianchi."]]}
+];
 CMS.forEach(function(m){m.C=m.c.reduce(function(a,x){return a+x[0]},0)});
 function post(m){ var t=m.pos; return /pancia in giù/.test(t)?"p":/sulla schiena/.test(t)?"s":/sul fianco/.test(t)?"l":/quattro zampe/.test(t)?"q":"st"; }
 var LATO='s'; try{ if(localStorage.getItem('lato')==='d')LATO='d' }catch(e){}
@@ -864,15 +921,15 @@ function cyc(i){return /^Cerchi dell'anca in quadrupedia/.test(EX[i].n)?cyc0(i)/
 // i due esercizi di apertura (Ricentra) sono leggeri: sempre 6 (Marco, 26 dic 2026)
 // ripetizioni: si parte da 4 (3 negli esercizi sul fianco), una in più per ogni lezione regolare, mai oltre 6 (5 sul fianco) né oltre quelle di prima
 // ripetizioni fissate da Marco esercizio per esercizio (prova dal telefono, 26 dic 2026)
-var RIPFISSE={"Respiro che chiude e apre le costole":4,"Nuca contro il pavimento":4,"Cerchi piccoli con la gamba, sul fianco":4,"Tallone al soffitto, sui gomiti":6,"Cerchi del bacino a gambe larghe":4,"Cerchi del bacino in piedi":4,"Appoggio su una gamba, braccia che camminano":6,"Cerchi dell'anca in piedi, al muro":4,"Cerchi dell'anca in quadrupedia":4,"Gamba avanti tesa e dietro piegata, sul fianco":2,"Apri e chiudi i piedi a pancia in giù":8};
-function nrip(i,sec){if(RIPFISSE[EX[i].n])return RIPFISSE[EX[i].n]; if(SES==="S")return Math.max(1,Math.round(sec/cyc(i))); var o=Math.max(1,Math.round(sec/cyc(i))), p=/fianco|alzata/i.test(EX[i].n), t=EX[i].ph==="Ricentra"?6:Math.min(p?5:6,(p?3:4)+LIV); return Math.min(o,t)}
+var RIPFISSE={"Respiro che chiude e apre le costole":4,"Nuca contro il pavimento":4,"Nuca contro il pavimento, tenuta lunga":3,"Testa staccata da terra, mento rientrato":4,"Braccia verso i piedi, tieni":4,"Candelabro, tieni":4,"Petto su a quattro zampe, tieni":5,"Gomiti contro il muro":4,"Scivola sul muro e tieni in alto":4,"Cerchi piccoli con la gamba, sul fianco":4,"Tallone al soffitto, sui gomiti":6,"Cerchi del bacino a gambe larghe":4,"Cerchi del bacino in piedi":4,"Appoggio su una gamba, braccia che camminano":6,"Cerchi dell'anca in piedi, al muro":4,"Cerchi dell'anca in quadrupedia":4,"Gamba avanti tesa e dietro piegata, sul fianco":2,"Apri e chiudi i piedi a pancia in giù":8};
+function nrip(i,sec){if(RIPFISSE[EX[i].n])return RIPFISSE[EX[i].n]; if(sup(SES))return Math.max(1,Math.round(sec/cyc(i))); var o=Math.max(1,Math.round(sec/cyc(i))), p=/fianco|alzata/i.test(EX[i].n), t=EX[i].ph==="Ricentra"?6:Math.min(p?5:6,(p?3:4)+LIV); return Math.min(o,t)}
 function dz(i,sec){return nrip(i,sec)*cyc(i)}
 function ripTxt(n){return n+(n===1?" ripetizione":" ripetizioni")}
 function livello(){ var ks=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort(), n=0;
   ks.forEach(function(k){ var t=new Date(k+'T12:00:00').getTime(), c=ks.filter(function(j){var u=new Date(j+'T12:00:00').getTime();return u<=t&&u>t-7*864e5}).length; if(c>=3)n++; });
   LIV=n; }
 function build(){
-  SEG=[]; EX.forEach(function(e,i){var sg=e.segs.length>1&&LATO==='d'?e.segs.map(function(g,k){return e.segs[k^1]}):e.segs; sg.forEach(function(g,k){SEG.push([i,g[0],dz(i,g[1]),k===0?(SES==="S"?Math.max(i===0?16:22,prepS(i)+(i===0?8:0)):(i===0?16:post(CM[i])!==post(CM[i-1])?26:22)+(CM[i].piu||0)):12])})});
+  SEG=[]; EX.forEach(function(e,i){var sg=e.segs.length>1&&LATO==='d'?e.segs.map(function(g,k){return e.segs[k^1]}):e.segs; sg.forEach(function(g,k){SEG.push([i,g[0],dz(i,g[1]),k===0?(sup(SES)?Math.max(i===0?16:22,prepS(i)+(i===0?8:0)):(i===0?16:post(CM[i])!==post(CM[i-1])?26:22)+(CM[i].piu||0)):12])})});
   total=SEG.reduce(function(a,g){return a+g[2]+g[3]},0);
   $("pills").innerHTML=SEG.map(function(g,i){return '<i'+(i&&EX[g[0]].ph!==EX[SEG[i-1][0]].ph?' class="gap"':'')+'><b></b></i>'}).join("");
   PB=$("pills").querySelectorAll("b");
@@ -887,11 +944,13 @@ function build(){
   $("list").innerHTML=html+"</div>";
 }
 build();
+function sup(n){return n==="S"||n==="T"}  // parte superiore: S = seduta A (sentire e sbloccare), T = seduta B (tenute)
 function setSession(n){
-  stop(); SES=n; var E={A:EXA,B:EXB,C:EXC,S:EXS}[n], M={A:CMA,B:CMB,C:CMC,S:CMS}[n];
-  try{ $("partenome").textContent=n==="S"?"Parte superiore · collo, spalle e scapole":"Parte inferiore · bacino e anche"; var gz=document.querySelector("#fotobox"); if(gz&&gz.closest("section"))gz.closest("section").hidden=n==="S";
-    [].forEach.call(document.querySelectorAll("#sesbar>*"),function(x){x.hidden=n==="S"}); $("parteinf").setAttribute("aria-pressed",n==="S"?"false":"true"); $("partesup").setAttribute("aria-pressed",n==="S"?"true":"false");
-    var nt0=$("sesnota"); if(nt0){ if(n==="S"){ nt0.textContent="Parte superiore, in prova: collo, spalle e scapole. Sono "+EXS.length+" esercizi. La vedi solo tu, e non si segna nel diario."; nt0.hidden=false } else if(window.__sesnota)nt0.textContent=window.__sesnota; } }catch(e){}
+  stop(); SES=n; var E={A:EXA,B:EXB,C:EXC,S:EXS,T:EXT}[n], M={A:CMA,B:CMB,C:CMC,S:CMS,T:CMT}[n];
+  try{ $("partenome").textContent=sup(n)?"Parte superiore · collo, spalle e scapole":"Parte inferiore · bacino e anche"; var gz=document.querySelector("#fotobox"); if(gz&&gz.closest("section"))gz.closest("section").hidden=sup(n);
+    [].forEach.call(document.querySelectorAll("#sesbar>*"),function(x){x.hidden=sup(n)}); $("parteinf").setAttribute("aria-pressed",sup(n)?"false":"true"); $("partesup").setAttribute("aria-pressed",sup(n)?"true":"false");
+    var nt0=$("sesnota"); if(nt0){ if(sup(n)){ nt0.textContent=(n==="T"?"Parte superiore, seduta B: le tenute. Si arriva nella posizione e ci si resta. ":"Parte superiore, seduta A: sentire e sbloccare. ")+"Sono "+EXS.length+" esercizi. In prova: la vedi solo tu, e non si segna nel diario."; nt0.hidden=false } else if(window.__sesnota)nt0.textContent=window.__sesnota; } }catch(e){}
+  try{ $("supbar").hidden=!sup(n); $("supA").setAttribute("aria-pressed",n==="S"?"true":"false"); $("supB").setAttribute("aria-pressed",n==="T"?"true":"false"); }catch(e){}
   for(var i=0;i<EX.length;i++){ EX[i]=E[i]; CM[i]=M[i]; }
   if(G)G.set(n); build(); idx=0; mode="idle"; curEx=-1; curIdx=-1; [].forEach.call(document.querySelectorAll("#sesbar button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-s")===SES?"true":"false")}); show();
 }
@@ -946,7 +1005,7 @@ function anim(ts){
 function begin(m,secs){ mode=m; left=secs; end=Date.now()+secs*1000; lastBeep=-1; clearInterval(tick); tick=setInterval(step,200); step(); }
 // Voce senza tagli, parte superiore (Marco, 29 dic 2026: "la voce fa ancora a scatti, sembra tagliata"). La voce dice circa 12 caratteri al secondo:
 // una frase più lunga del suo tempo veniva troncata dalla successiva. Ora quella frase si dice intera prima di partire, e durante l'esercizio resta solo la sua prima frase.
-function lunga(c){ return SES==="S"&&c[1].length/12>c[0] }
+function lunga(c){ return sup(SES)&&c[1].length/12>c[0] }
 function spiega(m){ return m.c.filter(lunga).map(function(c){return c[1]}).join(" ") }
 function prepS(i){ var m=CM[i], t=("Recupera. Esercizio 9. "+EX[i].n+". "+m.pos+" "+(m.spi||"")+" "+spiega(m)).length; return Math.ceil(t/12)+8 }
 function startSeg(how){
@@ -957,7 +1016,7 @@ function startSeg(how){
   $("cmd").textContent=msg; $("prepmsg").textContent=msg;
   var auto=$("auto").checked, ann="Esercizio "+(g[0]+1)+". "+e.n+". ";
   // all'inizio della seduta, una volta sola: quanti esercizi sono e che vanno eseguiti lentamente (Marco, 26 dic 2026)
-  var intro=idx===0?"Seduta "+SES+". "+EX.length+" esercizi. Gli esercizi vanno eseguiti lentamente. ":""; ann=intro+ann;
+  var intro=idx===0?(sup(SES)?"Parte superiore, seduta "+(SES==="T"?"B":"A"):"Seduta "+SES)+". "+EX.length+" esercizi. Gli esercizi vanno eseguiti lentamente. ":""; ann=intro+ann;
   if(!first){ say(msg); begin("prep",g[3]); return; }                       // cambio lato: sempre da solo
   if(auto){ say((idx>0?"Recupera. ":"")+ann+msg); begin("prep",g[3]+(intro?6:0)); return; } // automatico: preparazione a tempo
   if(how==="go"){ say(ann); begin("prep",intro?14:8.4); return; }                   // manuale, hai toccato Avvia: annuncio breve e conto alla rovescia
@@ -1025,7 +1084,7 @@ var fineOpen=false;
 function finish(){ fineOpen=true; $("fine1").hidden=false; $("fine2").hidden=true; $("fineclose").textContent="Salta"; stop(); $("prepmsg").textContent=""; mode="done"; $("time").textContent="0:00"; $("state").textContent="Fatto"; $("sensmsg").textContent=""; [].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.setAttribute("aria-pressed","false")}); say("Ben fatto. Lezione completata."); show(); markDone(); }
 $("fine1").onclick=function(){ $("fine1").hidden=true; $("fine2").hidden=false; say("Come hai trovato la lezione? Troppo facile, giusta o troppo difficile?"); };
 $("fineclose").onclick=function(){ fineOpen=false; show(); };
-[].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.onclick=function(){ var v=this.getAttribute("data-v"); [].forEach.call(document.querySelectorAll("#sensbar button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); if(SES==="S"){$("sensmsg").textContent="Seduta di prova: non la segno nel diario. Dimmi a voce com'è andata."; $("fineclose").textContent="Chiudi"; return} if(!col||!ready){$("sensmsg").textContent="Il diario non è attivo: non l'ho potuto segnare."; $("fineclose").textContent="Chiudi"; return} saveDay({fatta:true,seduta:SES,sens:v}).then(function(){$("sensmsg").textContent="Segnato nel diario: "+v+"."; $("fineclose").textContent="Chiudi"},function(){$("sensmsg").textContent="Non sono riuscito a segnarlo."}); }});
+[].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.onclick=function(){ var v=this.getAttribute("data-v"); [].forEach.call(document.querySelectorAll("#sensbar button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); if(sup(SES)){$("sensmsg").textContent="Seduta di prova: non la segno nel diario. Dimmi a voce com'è andata."; $("fineclose").textContent="Chiudi"; return} if(!col||!ready){$("sensmsg").textContent="Il diario non è attivo: non l'ho potuto segnare."; $("fineclose").textContent="Chiudi"; return} saveDay({fatta:true,seduta:SES,sens:v}).then(function(){$("sensmsg").textContent="Segnato nel diario: "+v+"."; $("fineclose").textContent="Chiudi"},function(){$("sensmsg").textContent="Non sono riuscito a segnarlo."}); }});
 $("info").onclick=function(){ var o=$("det").hidden; $("det").hidden=!o; this.setAttribute("aria-expanded",o?"true":"false"); };
 $("list").onclick=function(ev){ var r=ev.target.closest(".row"); if(!r)return; var i=+r.dataset.i;
   for(var k=0;k<SEG.length;k++)if(SEG[k][0]===i){jump(k);break}
@@ -1058,7 +1117,7 @@ function saveDay(patch){
   return col.doc(t).set(cur);
 }
 function markDone(){
-  if(SES==="S"){ $("dstat").textContent="Seduta di prova: non la segno nel diario."; return }
+  if(sup(SES)){ $("dstat").textContent="Seduta di prova: non la segno nel diario."; return }
   if(!col){return} if(!ready){pendingDone=true;return} pendingDone=false;
   saveDay({fatta:true,seduta:SES}).then(function(){$("dstat").textContent="Sessione di oggi segnata."},function(){$("dstat").textContent="Non sono riuscito a segnare la sessione di oggi."});
 }
@@ -1152,7 +1211,7 @@ renderDiary();
     // Al ritorno, se non si sta lavorando, si ripropone la seduta che tocca.
     var viaDa=0; document.addEventListener("visibilitychange",function(){
       if(document.hidden){ viaDa=Date.now(); return }
-      if(!viaDa||Date.now()-viaDa<60000||SES==="S"||fineOpen||!(mode==="done"||(mode==="idle"&&idx===0)))return;
+      if(!viaDa||Date.now()-viaDa<60000||sup(SES)||fineOpen||!(mode==="done"||(mode==="idle"&&idx===0)))return;
       var k2=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort(); if(!k2.length)return;
       var l2=days[k2[k2.length-1]].seduta||"A", n2=l2==="A"?"B":l2==="B"?"C":"A";
       window.__nx=n2; window.__sesnota="Oggi tocca alla seduta "+n2+": l'ultima volta hai fatto la "+l2+". Sono "+EX.length+" esercizi.";
@@ -1160,7 +1219,7 @@ renderDiary();
     });
     // due parti nella stessa applicazione: inferiore (bacino e anche, sedute A B C) e superiore (collo, spalle, scapole, in prova).
     // La scelta per ora la vede solo il creator. Collegamento diretto alla parte superiore: ?parte=superiore
-    window.__nx=nx; $("parteinf").onclick=function(){ if(SES==="S")setSession(window.__nx||"A") }; $("partesup").onclick=function(){ if(SES!=="S")setSession("S") };
+    window.__nx=nx; $("parteinf").onclick=function(){ if(sup(SES))setSession(window.__nx||"A") }; $("partesup").onclick=function(){ if(!sup(SES))setSession("S") }; $("supA").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="S")setSession("S") }; $("supB").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="T")setSession("T") };
     try{ sb.from("profiles").select("role").eq("user_id",uid).maybeSingle().then(function(r){ if(r&&r.data&&r.data.role==="creator"){ $("partebar").hidden=false; if(/[?&]parte=superiore/.test(location.search)&&mode==="idle"&&idx===0)setSession("S") } }) }catch(e){}
     renderDiary();
   }
