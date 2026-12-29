@@ -162,7 +162,7 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 #sesbar button,#latobar button{padding:8px 13px;border-radius:10px}
 #sesbar button[aria-pressed="true"],#latobar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 /* il blu dice dove ti trovi: parte del corpo e seduta della parte superiore (Marco, 29 dic 2026) */
-#partebar button[aria-pressed="true"],#supbar button[aria-pressed="true"],#equbar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+#partebar button[aria-pressed="true"],#supbar button[aria-pressed="true"],#equbar button[aria-pressed="true"],#notaescome button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
 #gate>div{display:flex;flex-direction:column;gap:16px;align-items:center;max-width:380px}
 #gate h1{font-family:var(--display);font-size:1.6rem;margin:0}
@@ -230,6 +230,22 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
     <ol class="steps" id="steps"></ol>
     </div>
     <p class="prep" id="prepmsg"></p>
+    <div id="notaes" hidden style="margin:8px 0;padding:10px;border:1px solid var(--line,#3a3d46);border-radius:12px;text-align:left">
+      <p id="notaestit" style="margin:0 0 8px;font-size:.9rem;font-weight:600"></p>
+      <div id="notaescome" role="group" aria-label="Com'è andato" style="display:flex;gap:6px">
+        <button type="button" data-c="facile" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem;padding:0 4px">Facile</button>
+        <button type="button" data-c="giusto" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem;padding:0 4px">Giusto</button>
+        <button type="button" data-c="difficile" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem;padding:0 4px">Difficile</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+        <span style="font-size:.9rem;flex:1">Quanto l'hai tenuta?</span>
+        <button type="button" id="notaesmeno" aria-label="Un secondo in meno" style="min-width:44px;min-height:44px">−</button>
+        <b id="notaessec" style="min-width:3.2em;text-align:center;font-size:1rem">8 s</b>
+        <button type="button" id="notaespiu" aria-label="Un secondo in più" style="min-width:44px;min-height:44px">+</button>
+      </div>
+      <input id="notaestxt" type="text" maxlength="300" placeholder="Due parole, se vuoi" style="width:100%;margin-top:8px;min-height:44px;font-size:1rem;box-sizing:border-box;border-radius:10px;border:1px solid var(--line,#3a3d46);background:transparent;color:inherit;padding:0 10px">
+      <p id="notaesmsg" class="hint" style="margin:6px 0 0;font-size:.85rem;text-align:left"></p>
+    </div>
     <div id="fine" hidden role="dialog" aria-label="Seduta completata">
       <div id="fine1"><p class="big" id="finebig" aria-hidden="true">👏</p><h2 id="fineh">Ben fatto!</h2><p id="finep">Lezione completata.</p><button type="button" id="finego">Continua</button><button type="button" id="fineno" style="margin-top:10px;background:transparent;border:1px solid var(--line,#444);color:inherit;font-size:.9rem;min-height:44px">Non l'ho fatta, stavo solo guardando</button></div>
       <div id="fine2" hidden><h2>Come hai trovato la lezione?</h2><div id="sensbar" role="group" aria-label="Come hai trovato la seduta"><button type="button" data-v="troppo facile" aria-pressed="false"><span aria-hidden="true">😌</span>Troppo facile</button><button type="button" data-v="giusta" aria-pressed="false"><span aria-hidden="true">🙂</span>Giusta</button><button type="button" data-v="troppo difficile" aria-pressed="false"><span aria-hidden="true">😮‍💨</span>Troppo difficile</button></div><p id="sensmsg"></p><button type="button" id="fineclose">Salta</button></div>
@@ -1129,10 +1145,10 @@ function sup(n){return n==="S"||n==="T"}
 function equ(n){return n==="P"||n==="Q"||n==="R"}  // equilibrio: P = seduta A, Q = B, R = C
 function prova(n){return sup(n)||equ(n)}  // parti in prova: le vede solo il creator, non si segnano nel diario. P = equilibrio  // parte superiore: S = seduta A (sentire e sbloccare), T = seduta B (tenute)
 function setSession(n){
-  stop(); SES=n; try{fatti={};iniSalvata=false}catch(e){} var E={A:EXA,B:EXB,C:EXC,S:EXS,T:EXT,P:EXP,Q:EXQ,R:EXR}[n], M={A:CMA,B:CMB,C:CMC,S:CMS,T:CMT,P:CMP,Q:CMQ,R:CMR}[n];
+  stop(); SES=n; try{fatti={};iniSalvata=false;$("notaes").hidden=true}catch(e){} var E={A:EXA,B:EXB,C:EXC,S:EXS,T:EXT,P:EXP,Q:EXQ,R:EXR}[n], M={A:CMA,B:CMB,C:CMC,S:CMS,T:CMT,P:CMP,Q:CMQ,R:CMR}[n];
   try{ $("partenome").textContent=equ(n)?"Equilibrio · stare su una gamba":sup(n)?"Parte superiore · collo, spalle e scapole":"Parte inferiore · bacino e anche"; var gz=document.querySelector("#fotobox"); if(gz&&gz.closest("section"))gz.closest("section").hidden=prova(n);
     [].forEach.call(document.querySelectorAll("#sesbar>*"),function(x){x.hidden=prova(n)}); $("parteequ").setAttribute("aria-pressed",equ(n)?"true":"false"); $("equbar").hidden=!equ(n); ["P","Q","R"].forEach(function(q){ $("equ"+q).setAttribute("aria-pressed",n===q?"true":"false") }); $("parteinf").setAttribute("aria-pressed",prova(n)?"false":"true"); $("partesup").setAttribute("aria-pressed",sup(n)?"true":"false");
-    var nt0=$("sesnota"); if(nt0){ if(equ(n)){ nt0.textContent=(n==="P"?"Cominciare a stare":n==="Q"?"Le figure":"L'angelo")+" · nove figure su una gamba, a piedi scalzi. In prova: non si segna nel diario."; nt0.hidden=false } else if(sup(n)){ nt0.textContent=(n==="T"?"Le tenute":"Sentire e sbloccare")+" · "+EXS.length+" esercizi. In prova: non si segna nel diario."; nt0.hidden=false } else if(window.__sesnota)nt0.textContent=window.__sesnota; } }catch(e){}
+    var nt0=$("sesnota"); if(nt0){ if(equ(n)){ nt0.textContent=(n==="P"?"Cominciare a stare":n==="Q"?"Le figure":"L'angelo")+" · nove figure su una gamba, a piedi scalzi."+(ready2&&tocca("equilibrio").ultima?" L'ultima volta hai fatto la "+tocca("equilibrio").ultima+".":""); nt0.hidden=false } else if(sup(n)){ nt0.textContent=(n==="T"?"Le tenute":"Sentire e sbloccare")+" · "+EXS.length+" esercizi."+(ready2&&tocca("superiore").ultima?" L'ultima volta hai fatto la "+tocca("superiore").ultima+".":""); nt0.hidden=false } else if(window.__sesnota)nt0.textContent=window.__sesnota; } }catch(e){}
   try{ $("supbar").hidden=!sup(n); $("supA").setAttribute("aria-pressed",n==="S"?"true":"false"); $("supB").setAttribute("aria-pressed",n==="T"?"true":"false"); }catch(e){}
   try{ $("sottotit").hidden=prova(n) }catch(e){}
   M.forEach(function(m){ if(!(m.C>0))m.C=m.c.reduce(function(a,x){return a+x[0]},0) });
@@ -1234,8 +1250,9 @@ function step(){
   left=(end-Date.now())/1000;
   var s=Math.ceil(left);
   if(left<=0){
-    if(mode==="prep"){ beep(880,.25); $("prepmsg").textContent=""; begin("run",SEG[idx][2]); return; }
+    if(mode==="prep"){ beep(880,.25); $("prepmsg").textContent=""; $("notaes").hidden=true; begin("run",SEG[idx][2]); return; }
     beep(520,.4); fatti[idx]=1; segnaIniziata(); // questo pezzo è stato fatto davvero, fino in fondo
+    if(equ(SES)&&(idx===SEG.length-1||SEG[idx+1][0]!==SEG[idx][0]))notaApri(SEG[idx][0]); // finito l'esercizio (tutti e due i lati): si chiede com'è andato
     if(idx<SEG.length-1){ idx++; startSeg("next"); return; }
     finish(); return;
   }
@@ -1273,18 +1290,18 @@ function fattaDavvero(){ return Object.keys(fatti).length>=Math.ceil(SEG.length*
 function esFatti(){ var q={}; Object.keys(fatti).forEach(function(k){ q[SEG[k][0]]=1 }); return Object.keys(q).length }
 // "Ci si è messo, quindi bravo" (Marco, 29 dic 2026): basta un esercizio fatto fino in fondo e nel diario resta che oggi la persona ha cominciato.
 // Si scrive subito, al primo esercizio finito, così resta anche se poi chiude tutto. Nel diario: giorno con la seduta ma non "fatta". Non fa avanzare la rotazione A, B, C.
-function segnaIniziata(){ if(iniSalvata||prova(SES)||!col||!ready)return; var o=days[back(0)]; if(o&&o.fatta){iniSalvata=true;return} iniSalvata=true; saveDay({seduta:SES}).then(function(){$("dstat").textContent="Oggi ti ci sei messo: resta segnato."},function(){iniSalvata=false}); }
+function segnaIniziata(){ if(iniSalvata)return; if(prova(SES)){ var o2=days2[parteDi(SES)][back(0)]; iniSalvata=true; if(o2&&o2.fatta)return; saveDay2({seduta:lett(SES)}).then(function(){$("dstat").textContent="Oggi ti ci sei messo: resta segnato."},function(){iniSalvata=false}); return } if(!col||!ready)return; var o=days[back(0)]; if(o&&o.fatta){iniSalvata=true;return} iniSalvata=true; saveDay({seduta:SES}).then(function(){$("dstat").textContent="Oggi ti ci sei messo: resta segnato."},function(){iniSalvata=false}); }
 function finish(){ var vera=fattaDavvero(), nes=esFatti(), ini=!vera&&nes>0; fineOpen=true; $("fine1").hidden=false; $("fine2").hidden=true; $("fineclose").textContent=vera?"Salta":"Chiudi"; stop(); $("prepmsg").textContent=""; mode="done"; $("time").textContent="0:00"; $("state").textContent=vera?"Fatto":ini?"Iniziata":"Solo guardata"; $("sensmsg").textContent=""; [].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.setAttribute("aria-pressed","false")});
   $("finebig").textContent=vera?"\uD83D\uDC4F":ini?"\uD83D\uDCAA":"\uD83D\uDC40"; $("fineh").textContent=vera?"Ben fatto!":ini?"Ti ci sei messo: bravo":"Hai guardato gli esercizi";
-  $("finep").textContent=vera?"Lezione completata.":ini?("Hai fatto "+nes+(nes===1?" esercizio":" esercizi")+" su "+EX.length+". "+(prova(SES)?"":"Nel diario resta che oggi hai cominciato. ")+"La prossima volta ritrovi questa seduta."):"La lezione non è segnata: si segna quando la fai.";
-  $("finego").hidden=!vera; $("fineno").hidden=!vera||prova(SES);
-  if(vera){ say("Ben fatto. Lezione completata."); try{ var t0=ymd(new Date()); primaDiOggi=days[t0]?JSON.parse(JSON.stringify(days[t0])):null }catch(e){primaDiOggi=null} } else if(ini){ say("Ti ci sei messo: bravo.") }
+  $("finep").textContent=vera?"Lezione completata.":ini?("Hai fatto "+nes+(nes===1?" esercizio":" esercizi")+" su "+EX.length+". "+"Nel diario resta che oggi hai cominciato. "+"La prossima volta ritrovi questa seduta."):"La lezione non è segnata: si segna quando la fai.";
+  $("finego").hidden=!vera; $("fineno").hidden=!vera;
+  if(vera){ say("Ben fatto. Lezione completata."); try{ var t0=ymd(new Date()), dd=prova(SES)?days2[parteDi(SES)]:days; primaDiOggi=dd[t0]?JSON.parse(JSON.stringify(dd[t0])):null }catch(e){primaDiOggi=null} } else if(ini){ say("Ti ci sei messo: bravo.") }
   show(); if(vera)markDone(); fatti={}; iniSalvata=false; }
 $("finego").onclick=function(){ $("fine1").hidden=true; $("fine2").hidden=false; say("Come hai trovato la lezione? Troppo facile, giusta o troppo difficile?"); };
 // "Non l'ho fatta": toglie il segno di oggi e rimette il diario com'era prima
-$("fineno").onclick=function(){ var p=primaDiOggi&&primaDiOggi.fatta?primaDiOggi:{fatta:false,seduta:"",sens:""}; fineOpen=false; if(col&&ready){ saveDay(p).then(function(){$("dstat").textContent="Tolta: la lezione di oggi non è segnata."},function(){$("dstat").textContent="Non sono riuscito a togliere il segno: riprova."}) } $("state").textContent="Non segnata"; show(); };
+$("fineno").onclick=function(){ var p=primaDiOggi&&primaDiOggi.fatta?primaDiOggi:{fatta:false,seduta:"",sens:""}; fineOpen=false; if(prova(SES)){ saveDay2(primaDiOggi&&primaDiOggi.fatta?{fatta:true,seduta:primaDiOggi.seduta,sens:primaDiOggi.sens||null}:{fatta:false,seduta:null,sens:null}).then(function(){$("dstat").textContent="Tolta: la seduta di oggi non è segnata."},function(){$("dstat").textContent="Non sono riuscito a togliere il segno: riprova."}); $("state").textContent="Non segnata"; show(); return } if(col&&ready){ saveDay(p).then(function(){$("dstat").textContent="Tolta: la lezione di oggi non è segnata."},function(){$("dstat").textContent="Non sono riuscito a togliere il segno: riprova."}) } $("state").textContent="Non segnata"; show(); };
 $("fineclose").onclick=function(){ fineOpen=false; show(); };
-[].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.onclick=function(){ var v=this.getAttribute("data-v"); [].forEach.call(document.querySelectorAll("#sensbar button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); if(prova(SES)){$("sensmsg").textContent="Seduta di prova: non la segno nel diario. Dimmi a voce com'è andata."; $("fineclose").textContent="Chiudi"; return} if(!col||!ready){$("sensmsg").textContent="Il diario non è attivo: non l'ho potuto segnare."; $("fineclose").textContent="Chiudi"; return} saveDay({fatta:true,seduta:SES,sens:v}).then(function(){$("sensmsg").textContent="Segnato nel diario: "+v+"."; $("fineclose").textContent="Chiudi"},function(){$("sensmsg").textContent="Non sono riuscito a segnarlo."}); }});
+[].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.onclick=function(){ var v=this.getAttribute("data-v"); [].forEach.call(document.querySelectorAll("#sensbar button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); if(prova(SES)){ saveDay2({fatta:true,seduta:lett(SES),sens:v}).then(function(){$("sensmsg").textContent="Segnato nel diario: "+v+"."; $("fineclose").textContent="Chiudi"},function(){$("sensmsg").textContent="Non sono riuscito a segnarlo."; $("fineclose").textContent="Chiudi"}); return } if(!col||!ready){$("sensmsg").textContent="Il diario non è attivo: non l'ho potuto segnare."; $("fineclose").textContent="Chiudi"; return} saveDay({fatta:true,seduta:SES,sens:v}).then(function(){$("sensmsg").textContent="Segnato nel diario: "+v+"."; $("fineclose").textContent="Chiudi"},function(){$("sensmsg").textContent="Non sono riuscito a segnarlo."}); }});
 $("info").onclick=function(){ var o=$("det").hidden; $("det").hidden=!o; this.setAttribute("aria-expanded",o?"true":"false"); };
 $("list").onclick=function(ev){ var r=ev.target.closest(".row"); if(!r)return; var i=+r.dataset.i;
   for(var k=0;k<SEG.length;k++)if(SEG[k][0]===i){jump(k);break}
@@ -1316,8 +1333,30 @@ function saveDay(patch){
   for(var k in patch)cur[k]=patch[k];
   return col.doc(t).set(cur);
 }
+// DIARIO DELLE PARTI NUOVE (Marco, 29 dic 2026: "perché l'equilibrio non si dovrebbe segnare sul diario?").
+// Parte superiore ed equilibrio si scrivono in rituali_sedute (una riga per giorno e parte). La parte inferiore resta in mobilita_sessioni, come prima.
+var days2={superiore:{},equilibrio:{}}, note2={}, ready2=false;
+function parteDi(n){ return equ(n)?"equilibrio":sup(n)?"superiore":"inferiore" }
+function lett(n){ return {S:"A",T:"B",P:"A",Q:"B",R:"C"}[n]||n }
+function saveDay2(patch){ if(!sb||!uid||!ready2)return Promise.reject(new Error("diario non attivo")); var p=parteDi(SES), t=back(0), o=days2[p][t]||{}, cur={user_id:uid,giorno:t,parte:p,seduta:o.seduta||null,fatta:!!o.fatta,sens:o.sens||null,aggiornato_il:new Date().toISOString()}, k; for(k in patch)cur[k]=patch[k];
+  return sb.from("rituali_sedute").upsert(cur,{onConflict:"user_id,giorno,parte"}).then(function(r){ if(r.error)throw r.error; days2[p][t]=cur; }); }
+// seduta che tocca in una parte nuova: dopo l'ultima fatta. Superiore: A, B. Equilibrio: A, B, C.
+function tocca(p){ var d=days2[p], ks=Object.keys(d).filter(function(k){return d[k]&&d[k].fatta&&d[k].seduta}).sort(), l=ks.length?d[ks[ks.length-1]].seduta:"", nx=p==="equilibrio"?(l==="A"?"B":l==="B"?"C":"A"):(l==="A"?"B":"A"); return {ultima:l,prossima:nx,codice:p==="equilibrio"?{A:"P",B:"Q",C:"R"}[nx]:{A:"S",B:"T"}[nx]}; }
+// NOTA PER ESERCIZIO, solo nell'Equilibrio (Marco: "come è andata, quanto sono riuscito a tenerla"). Una riga per giorno, seduta ed esercizio in rituali_note_esercizio.
+var notaEs=null;
+function notaApri(i){ if(!equ(SES)||!ready2){ $("notaes").hidden=true; return } var n=EX[i].n, v=note2[lett(SES)+"|"+n]; notaEs={es:n,come:null,sec:8,txt:""};
+  $("notaestit").textContent="Com'è andato \u201C"+n+"\u201D?"; $("notaessec").textContent="8 s"; $("notaestxt").value=""; $("notaesmsg").textContent=v&&v.giorno!==back(0)?("L'ultima volta: "+(v.tenuta_s!=null?v.tenuta_s+" secondi":"")+(v.come?(v.tenuta_s!=null?", ":"")+v.come:"")+"."):"Un tocco basta. Se non tocchi niente, si va avanti lo stesso.";
+  [].forEach.call(document.querySelectorAll("#notaescome button"),function(b){b.setAttribute("aria-pressed","false")});
+  var box=$("notaes"); if(i===SEG[SEG.length-1][0]&&idx===SEG.length-1)$("fine1").insertBefore(box,$("finego")); else $("prepmsg").parentNode.insertBefore(box,$("prepmsg").nextSibling); // dopo l'ultimo esercizio la nota sta nella schermata finale
+  box.hidden=false; }
+function notaSalva(){ if(!notaEs||!sb||!uid)return; var r={user_id:uid,giorno:back(0),parte:"equilibrio",seduta:lett(SES),esercizio:notaEs.es,lato:"",come:notaEs.come,tenuta_s:notaEs.sec,commento:(notaEs.txt||"").trim().slice(0,300)||null,aggiornato_il:new Date().toISOString()};
+  sb.from("rituali_note_esercizio").upsert(r,{onConflict:"user_id,giorno,parte,seduta,esercizio,lato"}).then(function(x){ if(x.error){$("notaesmsg").textContent="Non sono riuscito a salvare la nota.";return} note2[r.seduta+"|"+r.esercizio]=r; $("notaesmsg").textContent="Segnato: "+(r.come?r.come+", ":"")+r.tenuta_s+" secondi."; }); }
+[].forEach.call(document.querySelectorAll("#notaescome button"),function(b){b.onclick=function(){ if(!notaEs)return; notaEs.come=this.getAttribute("data-c"); [].forEach.call(document.querySelectorAll("#notaescome button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); notaSalva(); }});
+$("notaesmeno").onclick=function(){ if(!notaEs)return; notaEs.sec=Math.max(0,notaEs.sec-1); $("notaessec").textContent=notaEs.sec+" s"; notaSalva(); };
+$("notaespiu").onclick=function(){ if(!notaEs)return; notaEs.sec=Math.min(600,notaEs.sec+1); $("notaessec").textContent=notaEs.sec+" s"; notaSalva(); };
+$("notaestxt").onchange=function(){ if(!notaEs)return; notaEs.txt=this.value; notaSalva(); };
 function markDone(){
-  if(prova(SES)){ $("dstat").textContent="Seduta di prova: non la segno nel diario."; return }
+  if(prova(SES)){ saveDay2({fatta:true,seduta:lett(SES)}).then(function(){$("dstat").textContent="Seduta di oggi segnata."},function(){$("dstat").textContent="Non sono riuscito a segnare la seduta di oggi."}); return }
   if(!col){return} if(!ready){pendingDone=true;return} pendingDone=false;
   saveDay({fatta:true,seduta:SES}).then(function(){$("dstat").textContent="Sessione di oggi segnata."},function(){$("dstat").textContent="Non sono riuscito a segnare la sessione di oggi."});
 }
@@ -1406,6 +1445,9 @@ renderDiary();
     livello(); var nx="A", last="";
     if(ks.length){ last=days[ks[ks.length-1]].seduta||"A"; nx=last==="A"?"B":last==="B"?"C":"A"; }
     if(mode==="idle"&&idx===0)setSession(nx);
+    // diario delle parti nuove e ultime note dell'equilibrio: si caricano dopo, senza bloccare niente
+    try{ sb.from("rituali_sedute").select("giorno,parte,seduta,fatta,sens").eq("user_id",uid).order("giorno").then(function(r){ if(r.error)return; (r.data||[]).forEach(function(w){ if(days2[w.parte])days2[w.parte][w.giorno]={giorno:w.giorno,parte:w.parte,seduta:w.seduta,fatta:!!w.fatta,sens:w.sens} }); ready2=true; });
+      sb.from("rituali_note_esercizio").select("giorno,seduta,esercizio,come,tenuta_s").eq("user_id",uid).eq("parte","equilibrio").order("giorno",{ascending:false}).limit(300).then(function(r){ if(r.error)return; (r.data||[]).forEach(function(w){ var k=w.seduta+"|"+w.esercizio; if(!note2[k])note2[k]=w }) }); }catch(e){}
     var nt=$("sesnota"); nt.textContent=(last?"Oggi tocca alla seduta "+nx+": l'ultima volta hai fatto la "+last+". ":"Si comincia dalla seduta A: poi B, poi C. ")+"Sono "+EX.length+" esercizi."; window.__sesnota=nt.textContent; nt.hidden=false;
     // Quando si riapre l'applicazione dall'icona, il telefono la riprende dov'era: restava la seduta appena finita (Marco, 29 dic 2026: "mi ha ridato la A").
     // Al ritorno, se non si sta lavorando, si ripropone la seduta che tocca.
@@ -1419,7 +1461,7 @@ renderDiary();
     });
     // due parti nella stessa applicazione: inferiore (bacino e anche, sedute A B C) e superiore (collo, spalle, scapole, in prova).
     // La scelta per ora la vede solo il creator. Collegamento diretto alla parte superiore: ?parte=superiore
-    window.__nx=nx; $("parteinf").onclick=function(){ if(prova(SES))setSession(window.__nx||"A") }; $("parteequ").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&!equ(SES))setSession("P") }; ["P","Q","R"].forEach(function(q){ $("equ"+q).onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!==q)setSession(q) } }); $("partesup").onclick=function(){ if(!sup(SES))setSession("S") }; $("supA").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="S")setSession("S") }; $("supB").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="T")setSession("T") };
+    window.__nx=nx; $("parteinf").onclick=function(){ if(prova(SES))setSession(window.__nx||"A") }; $("parteequ").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&!equ(SES))setSession(ready2?tocca("equilibrio").codice:"P") }; ["P","Q","R"].forEach(function(q){ $("equ"+q).onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!==q)setSession(q) } }); $("partesup").onclick=function(){ if(!sup(SES))setSession(ready2?tocca("superiore").codice:"S") }; $("supA").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="S")setSession("S") }; $("supB").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="T")setSession("T") };
     try{ sb.from("profiles").select("role").eq("user_id",uid).maybeSingle().then(function(r){ if(r&&r.data&&r.data.role==="creator"){ $("partebar").hidden=false; if(/[?&]parte=superiore/.test(location.search)&&mode==="idle"&&idx===0)setSession("S"); if(/[?&]parte=equilibrio/.test(location.search)&&mode==="idle"&&idx===0)setSession("P") } }) }catch(e){}
     renderDiary();
   }
