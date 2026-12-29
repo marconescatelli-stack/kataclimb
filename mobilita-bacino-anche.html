@@ -159,7 +159,9 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 .back{color:var(--muted);text-decoration:none;font-size:.9rem;align-self:flex-start}
 #sesbar .label{margin-right:4px}
 #sesbar button,#latobar button{padding:8px 13px;border-radius:10px}
-#sesbar button[aria-pressed="true"],#latobar button[aria-pressed="true"],#partebar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+#sesbar button[aria-pressed="true"],#latobar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+/* il blu dice dove ti trovi: parte del corpo e seduta della parte superiore (Marco, 29 dic 2026) */
+#partebar button[aria-pressed="true"],#supbar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
 #gate>div{display:flex;flex-direction:column;gap:16px;align-items:center;max-width:380px}
 #gate h1{font-family:var(--display);font-size:1.6rem;margin:0}
@@ -183,13 +185,13 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
   <p id="sottotit" style="font-size:.85rem;line-height:1.45;color:var(--muted);margin:0">Rituali di riallineamento: rimettono in armonia articolazioni, postura e catene del movimento.</p>
   <p id="partenome" style="font-size:1rem;font-weight:700;color:var(--ink);margin:0">Parte inferiore · bacino e anche</p>
   <div id="partebar" role="group" aria-label="Scegli la parte del corpo" hidden style="display:flex;gap:8px">
-    <button type="button" id="parteinf" aria-pressed="true" style="flex:1;min-height:44px;font-size:.9rem">Parte inferiore<br><span style="font-weight:400;font-size:.82rem">bacino e anche</span></button>
-    <button type="button" id="partesup" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem">Parte superiore<br><span style="font-weight:400;font-size:.82rem">collo, spalle, scapole · in prova</span></button>
-    <button type="button" id="parteequ" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem">Equilibrio<br><span style="font-weight:400;font-size:.82rem">su una gamba · in prova</span></button>
+    <button type="button" id="parteinf" aria-pressed="true" style="flex:1;min-height:44px;font-size:.9rem;padding:0 4px">Inferiore</button>
+    <button type="button" id="partesup" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem;padding:0 4px">Superiore</button>
+    <button type="button" id="parteequ" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem;padding:0 4px">Equilibrio</button>
   </div>
   <div id="supbar" role="group" aria-label="Scegli la seduta della parte superiore" hidden style="display:flex;gap:8px;margin-top:8px">
-    <button type="button" id="supA" aria-pressed="true" style="flex:1;min-height:44px;font-size:.9rem">Seduta A<br><span style="font-weight:400;font-size:.82rem">sentire e sbloccare</span></button>
-    <button type="button" id="supB" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem">Seduta B<br><span style="font-weight:400;font-size:.82rem">le tenute</span></button>
+    <button type="button" id="supA" aria-pressed="true" style="flex:1;min-height:44px;font-size:.9rem">A · sbloccare</button>
+    <button type="button" id="supB" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem">B · tenute</button>
   </div>
   <p class="hint" id="sesnota" style="text-align:left;font-size:.9rem" hidden></p>
   <div class="pills" id="pills" aria-hidden="true"></div>
@@ -1019,8 +1021,9 @@ function setSession(n){
   stop(); SES=n; var E={A:EXA,B:EXB,C:EXC,S:EXS,T:EXT,P:EXP}[n], M={A:CMA,B:CMB,C:CMC,S:CMS,T:CMT,P:CMP}[n];
   try{ $("partenome").textContent=n==="P"?"Equilibrio · stare su una gamba":sup(n)?"Parte superiore · collo, spalle e scapole":"Parte inferiore · bacino e anche"; var gz=document.querySelector("#fotobox"); if(gz&&gz.closest("section"))gz.closest("section").hidden=prova(n);
     [].forEach.call(document.querySelectorAll("#sesbar>*"),function(x){x.hidden=prova(n)}); $("parteequ").setAttribute("aria-pressed",n==="P"?"true":"false"); $("parteinf").setAttribute("aria-pressed",prova(n)?"false":"true"); $("partesup").setAttribute("aria-pressed",sup(n)?"true":"false");
-    var nt0=$("sesnota"); if(nt0){ if(n==="P"){ nt0.textContent="Equilibrio: nove figure tenute su una gamba sola, a piedi scalzi, sui due lati. Non conta stare immobili: conta restare. In prova: la vedi solo tu, e non si segna nel diario."; nt0.hidden=false } else if(sup(n)){ nt0.textContent=(n==="T"?"Parte superiore, seduta B: le tenute. Si arriva nella posizione e ci si resta. ":"Parte superiore, seduta A: sentire e sbloccare. ")+"Sono "+EXS.length+" esercizi. In prova: la vedi solo tu, e non si segna nel diario."; nt0.hidden=false } else if(window.__sesnota)nt0.textContent=window.__sesnota; } }catch(e){}
+    var nt0=$("sesnota"); if(nt0){ if(n==="P"){ nt0.textContent="Nove figure su una gamba, a piedi scalzi. In prova: non si segna nel diario."; nt0.hidden=false } else if(sup(n)){ nt0.textContent=(n==="T"?"Le tenute":"Sentire e sbloccare")+" · "+EXS.length+" esercizi. In prova: non si segna nel diario."; nt0.hidden=false } else if(window.__sesnota)nt0.textContent=window.__sesnota; } }catch(e){}
   try{ $("supbar").hidden=!sup(n); $("supA").setAttribute("aria-pressed",n==="S"?"true":"false"); $("supB").setAttribute("aria-pressed",n==="T"?"true":"false"); }catch(e){}
+  try{ $("sottotit").hidden=prova(n) }catch(e){}
   M.forEach(function(m){ if(!(m.C>0))m.C=m.c.reduce(function(a,x){return a+x[0]},0) });
   for(var i=0;i<EX.length;i++){ EX[i]=E[i]; CM[i]=M[i]; }
   if(G)G.set(n); build(); idx=0; mode="idle"; curEx=-1; curIdx=-1; [].forEach.call(document.querySelectorAll("#sesbar button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-s")===SES?"true":"false")}); show();
@@ -1084,7 +1087,7 @@ function startSeg(how){
   var m=CM[g[0]]; lastCmd="";
   var first=idx===0||SEG[idx-1][0]!==g[0], msg=first? m.pos+(m.spi?" "+m.spi:"")+(spiega(m)?" "+spiega(m):"")+(g[1]?" Si parte con: "+g[1].toLowerCase()+".":"") : "Cambia lato. "+g[1]+".";
   // recupero e preparazione: la voce dice dove mettersi prima che l'esercizio parta
-  $("cmd").textContent=msg; $("prepmsg").textContent=msg;
+  var vista=first? m.pos+(g[1]?" Si parte con: "+g[1].toLowerCase()+".":"") : msg; $("cmd").textContent=vista; $("prepmsg").textContent=vista;
   var auto=$("auto").checked, ann="Esercizio "+(g[0]+1)+". "+e.n+". ";
   // all'inizio della seduta, una volta sola: quanti esercizi sono e che vanno eseguiti lentamente (Marco, 26 dic 2026)
   var intro=idx===0?(SES==="P"?"Equilibrio":sup(SES)?"Parte superiore, seduta "+(SES==="T"?"B":"A"):"Seduta "+SES)+". "+EX.length+" esercizi. Gli esercizi vanno eseguiti lentamente. ":""; ann=intro+ann;
