@@ -630,7 +630,7 @@ var G=null;
     function stand(){return {root:{p:[0,.885,0],r:[0,0,0]},thighL:0,thighR:0,shinL:0,shinR:0,footL:0,footR:0}}
     var P3S=[
       // 1. respiro che apre le costole, a terra
-      {cam:[-40,44,2.5,0,.18,-.3],hot:["ribs"],arr:[["sp",[.2,-.2,.06],[0,0,90]],["sp",[-.2,-.2,.06],[0,0,-90]]],nobar:1,hands:1,f:function(t){var s=supine(); s.ribs=.14*t; s.armL=[-90,-70,34]; s.armR=[-90,70,-34]; s.foreL=s.foreR=-200; return s;}},
+      {cam:[-40,44,2.5,0,.18,-.3],hot:["ribs"],arr:[["sp",[.2,-.2,.06],[0,0,90]],["sp",[-.2,-.2,.06],[0,0,-90]]],nobar:1,hands:1,band:1,f:function(t,ph){var s=supine(); s.ribs=.16*kf(ph,[[0,1],[.5,0],[.58,0],[1,1]]); /* prima si svuota, poi le costole basse spingono contro l'asciugamano (Marco, 29 dic 2026) */ s.armL=[-90,-70,34]; s.armR=[-90,70,-34]; s.foreL=s.foreR=-200; return s;}},
       // 2. sì e no con la testa, a terra
       {cam:[0,50,1.9,0,.16,-.62],hot:["neck"],nobar:1,hands:1,face:1,f:function(t,ph){var s=supine(); s.neck=[kf(ph,[[0,0],[.222,14],[.389,0],[1,0]]),kf(ph,[[0,0],[.389,0],[.611,55],[.833,-55],[1,0]]),0]; return s;}},
       // 3. angelo a terra
@@ -683,7 +683,7 @@ var G=null;
       list.forEach(function(n){ if(mir)n=n.replace(/[LR]$/,function(c){return c==="L"?"R":"L"}); (M[n]||[]).forEach(function(m){m.material=mH}); });
     }
     function frame(i,mir,ts,px){
-      var e=PP[i]; if(i!==ci||mir!==cm){ ci=i; cm=mir; daz=0; del=0; hot(e.hot,mir); musSet(i,mir); mkPath(e,TR[i],mir); bar.visible=guides&&!e.nobar; J.face.visible=!!e.face; J.handL.visible=J.handR.visible=!!e.hands; J.sarrL.visible=J.sarrR.visible=!!e.sarr; setArr(e.arr); ref.visible=guides&&!!e.lvl&&!e.circ; wall.visible=!!e.wall; if(e.wall)wall.position.z=e.wall; mat.rotation.y=e.matx?Math.PI/2:0; }
+      var e=PP[i]; if(i!==ci||mir!==cm){ ci=i; cm=mir; daz=0; del=0; hot(e.hot,mir); musSet(i,mir); mkPath(e,TR[i],mir); bar.visible=guides&&!e.nobar; J.face.visible=!!e.face; J.handL.visible=J.handR.visible=!!e.hands; J.sarrL.visible=J.sarrR.visible=!!e.sarr; setArr(e.arr); if(!J.band){ J.band=new T.Mesh(new T.TorusGeometry(SR[2]*1.02,.02,8,30),new T.MeshLambertMaterial({color:0xffd60a})); J.band.rotation.x=Math.PI/2; J.band.scale.set(1,.7,1); J.band.position.y=.044; SG[2].add(J.band); } J.band.visible=!!e.band; /* asciugamano intorno alle costole basse */ ref.visible=guides&&!!e.lvl&&!e.circ; wall.visible=!!e.wall; if(e.wall)wall.position.z=e.wall; mat.rotation.y=e.matx?Math.PI/2:0; }
       var t=ts===null?1:(1-Math.cos(ts/1700*Math.PI))/2, ph=ts===null?Math.PI:ts/1100; if(px!==undefined){ ph=px; t=(1-Math.cos(px))/2; } var s=e.f(t,ph), ar=guides&&!!s._ar, up=guides&&s._up; if(mir)s=mirror(s); apply(s); musUpd(); if(e.lvl)ref.position.set(root.position.x,root.position.y+.02,root.position.z);
       arK.visible=arH.visible=ar;
       if(up){ var pu=J["foot"+up].localToWorld(new T.Vector3(0,0,0)); arH.visible=true; arH.position.set(pu.x,pu.y+.09,pu.z); } // piede che si stacca: freccia rossa verso l'alto
@@ -809,9 +809,9 @@ if(G){ $("rotl").hidden=$("rotr").hidden=false; $("rotl").onclick=function(){G.t
 var Z={h:[160,36],l:[],ar:[]};
 function exs(o){ for(var q in Z)if(o[q]===undefined)o[q]=Z[q]; return o; }
 var EXS=[
- exs({ph:"Ricentra",n:"Respiro che apre le costole",segs:[["",72]],
-  k:"Le spalle restano lontane dalle orecchie.",
-  cue:"Sdraiato sulla schiena, ginocchia piegate, mani sulle costole basse. Prendi aria dal naso e senti le costole che si aprono di lato e dietro, contro il pavimento. Butta fuori lento e lungo. Il collo resta morbido: non è lui che respira"}),
+ exs({ph:"Ricentra",n:"Respiro contro l'asciugamano",segs:[["",72]],
+  k:"Prima svuota tutto: le costole basse si chiudono. Poi l'aria spinge di lato contro l'asciugamano, è la fascia gialla. Il petto alto resta fermo.",
+  cue:"Sdraiato sulla schiena, ginocchia piegate. Passa un asciugamano dietro la schiena, all'altezza delle costole basse, e incrocia i due capi davanti: tienili con le mani, tirati quel tanto che lo senti. Butta fuori tutta l'aria dalla bocca, lento, e stringi l'asciugamano: le costole basse si chiudono. Poi prendi aria dal naso e manda l'aria in basso e di lato, a spingere contro l'asciugamano: le mani lo lasciano allargare. Se si alza il petto alto, hai preso troppa aria: meno aria, più in basso"}),
  exs({ph:"Ricentra",n:"Sì e no con la testa, a terra",segs:[["",72]],
   k:"La nuca resta appoggiata: la testa rotola, non si stacca. La freccia rossa è dove guarda il naso.",
   cue:"Sdraiato sulla schiena, braccia lungo i fianchi. Porta il mento verso la gola, piccolo: la nuca si allunga. Torna. Poi gira la testa da una parte e dall'altra, piano, solo dove va libera. Le spalle restano a terra"}),
@@ -838,7 +838,7 @@ var EXS=[
   cue:"In piedi con la schiena al muro, piedi un passo avanti, ginocchia morbide. Nuca, schiena, gomiti e dorso delle mani a contatto con il muro. Fai salire le braccia lungo il muro. Tieni in alto tre secondi. Scendi lento, tirando i gomiti verso i fianchi"})
 ];
 var CMS=[
- {pos:"Sdraiati sulla schiena, ginocchia piegate. Appoggia le mani sulle costole basse, ai lati.",c:[[5,"Prendi aria dal naso. Senti le costole che si aprono di lato e dietro, contro il pavimento."],[7,"Butta fuori l'aria, lento e lungo. Tieni le spalle lontane dalle orecchie."]]},
+ {pos:"Sdraiati sulla schiena, ginocchia piegate. Passa un asciugamano dietro le costole basse, incrocia i capi davanti e tienili con le mani.",c:[[7,"Butta fuori tutta l'aria dalla bocca, lento. Stringi l'asciugamano: le costole basse si chiudono."],[5,"Prendi aria dal naso, in basso e di lato. Spingi contro l'asciugamano. Il petto alto resta fermo."]]},
  {pos:"Resta sulla schiena, braccia lungo i fianchi.",c:[[4,"Porta il mento verso la gola, piccolo. La nuca si allunga."],[3,"Torna."],[4,"Gira la testa a sinistra, piano, fin dove va libera."],[4,"Torna al centro, e gira a destra."],[3,"Torna al centro."]]},
  {pos:"Resta sulla schiena, ginocchia piegate. Braccia lungo i fianchi, palmi in su, verso il soffitto.",c:[[5,"Fai scivolare le braccia sul pavimento, verso l'alto, come un angelo nella neve."],[2,"Fermati dove il dorso delle mani resta a terra."],[5,"Torna giù, lento. Tieni le costole basse."]]},
  {pos:"Sdraiati sul fianco, ginocchia piegate una sull'altra. Braccia tese davanti al petto, mani unite.",c:[[5,"Apri il braccio sopra, come la pagina di un libro. Lo sguardo segue la mano."],[3,"Resta aperto e butta fuori l'aria. Tieni le ginocchia unite."],[4,"Richiudi, lento."]]},
