@@ -640,7 +640,7 @@ var G=null;
       // 5. scapole in tasca, a pancia in giù
       {cam:[150,52,2.6,0,.15,.3],hot:["shL","shR"],arr:[["handL",[0,-.06,-.03],[90,0,0]],["handR",[0,-.06,-.03],[90,0,0]]],nobar:1,hands:1,sarr:1,f:function(t,ph){var a=kf(ph,[[0,0],[.364,1],[.636,1],[1,0]]); return {root:{p:[0,.1,0],r:[90,0,0]},thighL:90,thighR:90,shinL:90,shinR:90,footL:180,footR:180,armL:[90+14*a,0,10],armR:[90+14*a,0,-10],shL:[-10*a,-14*a],shR:[-10*a,-14*a]};}},
       // 6. candelabro a pancia in giù
-      {cam:[148,42,3.0,0,.15,.25],hot:["armL","armR","foreL","foreR","shL","shR"],arr:[["handL",[0,-.06,-.03],[90,0,0]],["handR",[0,-.06,-.03],[90,0,0]]],nobar:1,hands:1,sarr:1,f:function(t,ph){var a=kf(ph,[[0,0],[.364,1],[.636,1],[1,0]]); return {root:{p:[0,.1,0],r:[90,0,0]},thighL:90,thighR:90,shinL:90,shinR:90,footL:180,footR:180,armL:[90+10*a,90,90],armR:[90+10*a,-90,-90],foreL:0+10*a,foreR:0+10*a,shL:[0,-12*a],shR:[0,-12*a],palmL:-90,palmR:90};}},
+      {cam:[148,42,3.0,0,.15,.25],hot:["armL","armR","foreL","foreR","shL","shR"],arr:[["handL",[0,-.06,-.03],[90,0,0]],["handR",[0,-.06,-.03],[90,0,0]]],nobar:1,hands:1,sarr:1,f:function(t,ph){var a=kf(ph,[[0,0],[.364,1],[.636,1],[1,0]]); return {root:{p:[0,.1,0],r:[90,0,0]},thighL:90,thighR:90,shinL:90,shinR:90,footL:180,footR:180,armL:[90+10*a,90+23*a,90],armR:[90+10*a,-90-23*a,-90],foreL:0,foreR:0, /* mani e gomiti alla stessa altezza: salgono pari e scendono pari (Marco, 29 dic 2026). Prima la mano restava a terra */ shL:[0,-12*a],shR:[0,-12*a],palmL:-90,palmR:90};}},
       // 7. spinta delle scapole in quadrupedia
       {cam:[-62,18,2.7,0,.32,.15],hot:["shL","shR"],arr:[["sp",[0,-.02,-.2],[90,0,0]]],nobar:1,hands:1,f:function(t,ph){var pr=kf(ph,[[0,2],[.444,-13],[1,2]])+ (kf(ph,[[0,0],[.444,0],[.9,13],[1,0]])), s=quad(0); s.root.p[1]=.48+.19*Math.sin(pr*D); s.shL=[0,pr]; s.shR=[0,pr]; s.wristL=s.wristR=-90; s.palmL=s.palmR=180; return s;}},
       // 8. cerchi delle spalle, in piedi
@@ -819,14 +819,14 @@ var EXS=[
   k:"Palmi in su, verso il soffitto: è il segno giallo sulla mano. Le costole restano basse.",
   cue:"Sdraiato sulla schiena, ginocchia piegate, braccia lungo i fianchi con i palmi in su, verso il soffitto. Fai scivolare le braccia sul pavimento verso l'alto, come un angelo nella neve. Fermati dove il dorso delle mani resta a terra. Torna giù lento"}),
  exs({ph:"Apri",n:"Libro aperto, sul fianco",segs:[["Mano sinistra",36],["Mano destra",36]],
-  k:"Le ginocchia restano una sull'altra.",
-  cue:"Sdraiato sul fianco, ginocchia piegate una sull'altra, braccia tese davanti al petto, mani unite. Apri il braccio sopra come la pagina di un libro, e seguilo con lo sguardo. Resta aperto e butta fuori l'aria. Richiudi lento"}),
+  k:"Qui non si cerca la tensione: si cerca il movimento che diventa più libero. Le ginocchia restano unite, a terra: sono il punto fermo.",
+  cue:"Sdraiato sul fianco, ginocchia piegate una sull'altra, braccia tese davanti al petto, mani unite. Le spalle partono una sopra l'altra. Apri il braccio sopra come la pagina di un libro, e seguilo con lo sguardo: la spalla di sopra va verso il pavimento dietro di te, lontana dall'orecchio; quella sotto resta ferma. Le ginocchia restano unite, a terra: sono il tuo punto fermo, apri solo fin dove non si staccano. Resta aperto e butta fuori l'aria. Richiudi lento. In questo esercizio non devi sentire tirare. Siamo abituati a sentire solo la tensione: qui il segno che funziona è il contrario, il braccio che si apre più libero e il respiro che scende"}),
  exs({ph:"Attiva",n:"Braccia verso i piedi, a pancia in giù",segs:[["",55]],
   k:"Testa dritta, fronte a terra: non girata di lato e non sul mento. Palmi in giù. Si staccano solo braccia e mani, di due dita.",
   cue:"Sdraiato a pancia in giù. La testa è dritta, con la fronte appoggiata a terra e il naso verso il pavimento: non girata su un fianco e non appoggiata sul mento. Sotto la fronte ci vuole un asciugamano piegato, sempre: dà spazio al naso e la faccia non si schiaccia a terra. Braccia lungo i fianchi con i palmi in giù, verso il pavimento. Stacca braccia e mani da terra, di due dita, e allungale verso i piedi. Così le scapole scendono lontano dalle orecchie e si avvicinano tra loro: sono le frecce rosse. Tieni tre secondi. Appoggia e lascia andare"}),
  exs({ph:"Attiva",n:"Candelabro a pancia in giù",segs:[["",44]],
-  k:"Testa dritta, fronte a terra. Palmi in giù. Si staccano mani e gomiti insieme, di poco.",
-  cue:"Sdraiato a pancia in giù, testa dritta con la fronte su un asciugamano piegato, così il naso ha spazio. Braccia aperte all'altezza delle spalle, gomiti piegati a squadra, mani verso la testa con i palmi in giù: un candelabro. Stacca mani e gomiti due dita, avvicinando le scapole. Tieni tre secondi. Appoggia"}),
+  k:"Mani e gomiti alla stessa altezza: salgono pari e scendono pari, fin dove senti le scapole che si chiudono dietro, verso la colonna. Senza forzare. Fronte sull'asciugamano, palmi in giù.",
+  cue:"Sdraiato a pancia in giù, testa dritta con la fronte su un asciugamano piegato, così il naso ha spazio. Braccia aperte all'altezza delle spalle, gomiti piegati a squadra, mani verso la testa con i palmi in giù: un candelabro. Alza mani e gomiti insieme, alla stessa altezza, come se portassi un vassoio: salgono pari e scendono pari. La fronte resta giù. Non conta quanti centimetri: sali fin dove senti le scapole che si chiudono dietro, una verso l'altra, verso la colonna. Lì tieni tre secondi. Senza forzare: dove arrivi, arrivi. Poi appoggia"}),
  exs({ph:"Spingi",n:"Petto giù e petto su, a quattro zampe",segs:[["",54]],
   k:"I gomiti restano tesi: non è un piegamento. Si muove solo il petto, di due dita. Mani piatte a terra, dita in avanti.",
   cue:"A quattro zampe. Mani piatte a terra sotto le spalle, dita in avanti, braccia tese. Senza piegare i gomiti, lascia scendere il petto verso il pavimento, di due dita: le scapole si avvicinano. Poi spingi le mani contro il pavimento e fai salire il petto verso il soffitto, è la freccia rossa: le scapole si allontanano. La testa resta in linea con la schiena, la schiena bassa non si muove"}),
@@ -840,15 +840,17 @@ var EXS=[
 var CMS=[
  {pos:"Sdraiati sulla schiena, ginocchia piegate. Appoggia le mani aperte sulle costole basse, ai lati.",
   // spiegazione di profondità, detta prima di partire (Marco, 29 dic 2026: "dargli più profondità a quello che devono riuscire a sentire"); piu = secondi in più di preparazione per dirla
-  spi:"Le direzioni sono due. Quando soffi, le costole basse scendono: verso il bacino e verso terra, fino a sentire la schiena sotto le scapole che tocca il pavimento. Quando l'aria entra, le costole basse si allargano di lato, contro le mani, e dietro, contro il pavimento. Il petto alto resta fermo.",piu:24,c:[[11,"Soffia dalla bocca, lungo. Le costole basse scendono verso il bacino e verso terra, fino a toccare il pavimento con la schiena."],[8,"Aria dal naso, lenta. Le costole basse si allargano di lato, contro le mani, e dietro, contro il pavimento."]]},
- {pos:"Resta sulla schiena, ginocchia piegate, braccia lungo i fianchi. Sotto la nuca metti un asciugamano piegato, alto due dita.",c:[[7,"Mento verso la gola, poco. Premi la nuca dritta in giù, contro il pavimento. Metà forza. La testa non si muove."],[9,"Lascia andare tutto. Senti il collo che pesa a terra, più lungo."]]},
- {pos:"Resta sulla schiena, ginocchia piegate. Braccia lungo i fianchi, palmi in su, verso il soffitto.",c:[[5,"Fai scivolare le braccia sul pavimento, verso l'alto, come un angelo nella neve."],[2,"Fermati dove il dorso delle mani resta a terra."],[5,"Torna giù, lento. Tieni le costole basse."]]},
- {pos:"Sdraiati sul fianco, ginocchia piegate una sull'altra. Braccia tese davanti al petto, mani unite.",c:[[5,"Apri il braccio sopra, come la pagina di un libro. Lo sguardo segue la mano."],[3,"Resta aperto e butta fuori l'aria. Tieni le ginocchia unite."],[4,"Richiudi, lento."]]},
- {pos:"Sdraiati a pancia in giù. Sotto la fronte metti un asciugamano piegato: così il naso ha spazio e la faccia non si schiaccia a terra. Testa dritta, naso verso il pavimento. Braccia lungo i fianchi, palmi in giù.",c:[[4,"Stacca braccia e mani da terra, due dita, e allungale verso i piedi. Le scapole scendono e si avvicinano."],[3,"Tieni."],[4,"Appoggia, e lascia andare."]]},
- {pos:"Resta a pancia in giù, fronte sull'asciugamano piegato, testa dritta. Apri le braccia all'altezza delle spalle, gomiti piegati a squadra, mani verso la testa, palmi in giù.",c:[[4,"Stacca mani e gomiti due dita. Avvicina le scapole."],[3,"Tieni."],[4,"Appoggia."]]},
- {pos:"Mettiti a quattro zampe. Mani piatte a terra sotto le spalle, dita in avanti, braccia tese.",c:[[4,"Gomiti tesi. Lascia scendere il petto verso il pavimento, due dita."],[5,"Ora spingi le mani contro il pavimento e fai salire il petto verso il soffitto."]]},
+  spi:"Le direzioni sono due. Quando soffi, le costole basse scendono: verso il bacino e verso terra, fino a sentire la schiena sotto le scapole che tocca il pavimento. Quando l'aria entra, le costole basse si allargano di lato, contro le mani, e dietro, contro il pavimento. Il petto alto resta fermo.",piu:24,c:[[11,"Soffia dalla bocca, lungo. Le costole basse scendono verso il bacino e verso terra, fino a toccare il pavimento con la schiena."],[8,"Aria dal naso, lenta. Le costole basse si allargano contro le mani e contro il pavimento."]]},
+ {pos:"Resta sulla schiena, ginocchia piegate, braccia lungo i fianchi. Sotto la nuca metti un asciugamano piegato, alto due dita.",c:[[7,"Premi la nuca in giù, contro il pavimento. Mento verso la gola, metà forza: la testa non si muove."],[9,"Lascia andare tutto. Senti il collo che pesa a terra, più lungo."]]},
+ {pos:"Resta sulla schiena, ginocchia piegate. Braccia lungo i fianchi, palmi in su, verso il soffitto.",c:[[5,"Fai scivolare le braccia verso l'alto, sul pavimento. Come un angelo nella neve."],[2,"Fermati. Il dorso delle mani resta a terra."],[5,"Torna giù, lento. Tieni le costole basse."]]},
+ {pos:"Sdraiati sul fianco, ginocchia piegate una sull'altra. Braccia tese davanti al petto, mani unite.",
+  // Marco, 29 dic 2026: "il disagio della persona è proprio perché non sente… per levare le tensioni bisogna anche non sentire"
+  spi:"In questo esercizio non devi sentire tirare. Siamo abituati a sentire solo la tensione: qui il segno che funziona è il contrario. Il braccio che si apre più libero, e il respiro che scende. Le ginocchia restano unite, a terra: sono il tuo punto fermo. La spalla di sopra va verso il pavimento dietro di te, lontana dall'orecchio, solo fin dove le ginocchia non si staccano.",c:[[5,"Apri il braccio sopra. Come la pagina di un libro: lo sguardo segue la mano."],[3,"Resta aperto. Butta fuori l'aria, ginocchia unite."],[4,"Richiudi, lento."]]},
+ {pos:"Sdraiati a pancia in giù. Sotto la fronte metti un asciugamano piegato: così il naso ha spazio e la faccia non si schiaccia a terra. Testa dritta, naso verso il pavimento. Braccia lungo i fianchi, palmi in giù.",c:[[4,"Stacca braccia e mani da terra. Due dita, e allungale verso i piedi: le scapole scendono e si avvicinano."],[3,"Tieni."],[4,"Appoggia, e lascia andare."]]},
+ {pos:"Resta a pancia in giù, fronte sull'asciugamano piegato, testa dritta. Apri le braccia all'altezza delle spalle, gomiti piegati a squadra, mani verso la testa, palmi in giù.",c:[[4,"Alza mani e gomiti insieme, alla stessa altezza. Sali fin dove senti le scapole che si chiudono dietro, verso la colonna. Senza forzare: dove arrivi, arrivi."],[3,"Tieni."],[4,"Scendi pari, e appoggia."]]},
+ {pos:"Mettiti a quattro zampe. Mani piatte a terra sotto le spalle, dita in avanti, braccia tese.",c:[[4,"Petto giù, due dita. Gomiti tesi: lascia scendere il petto verso il pavimento."],[5,"Spingi le mani a terra, petto su. Fai salire il petto verso il soffitto."]]},
  {pos:"Alzati in piedi. Braccia morbide lungo i fianchi.",c:[[8,"Disegna un cerchio lento con le spalle: su, indietro, giù, avanti."],[8,"Ora cambia verso: su, avanti, giù, indietro."]]},
- {pos:"Mettiti con la schiena al muro, talloni a un piede dal muro. Bacino, schiena e nuca toccano il muro. Appoggia al muro i gomiti, all'altezza delle spalle, e il dorso delle mani, dita in alto.",piu:8,c:[[5,"Fai scivolare gomiti e mani verso l'alto, lungo il muro. Fermati un attimo prima che il gomito si stacchi. Le mani restano larghe."],[3,"Tieni in alto."],[5,"Scendi lento. Tira i gomiti verso i fianchi."]]}
+ {pos:"Mettiti con la schiena al muro, talloni a un piede dal muro. Bacino, schiena e nuca toccano il muro. Appoggia al muro i gomiti, all'altezza delle spalle, e il dorso delle mani, dita in alto.",piu:8,c:[[5,"Scivola in alto, gomiti e mani al muro. Fermati un attimo prima che il gomito si stacchi: le mani restano larghe."],[3,"Tieni in alto."],[5,"Scendi lento. Tira i gomiti verso i fianchi."]]}
 ];
 CMS.forEach(function(m){m.C=m.c.reduce(function(a,x){return a+x[0]},0)});
 function post(m){ var t=m.pos; return /pancia in giù/.test(t)?"p":/sulla schiena/.test(t)?"s":/sul fianco/.test(t)?"l":/quattro zampe/.test(t)?"q":"st"; }
@@ -870,7 +872,7 @@ function livello(){ var ks=Object.keys(days).filter(function(k){return days[k]&&
   ks.forEach(function(k){ var t=new Date(k+'T12:00:00').getTime(), c=ks.filter(function(j){var u=new Date(j+'T12:00:00').getTime();return u<=t&&u>t-7*864e5}).length; if(c>=3)n++; });
   LIV=n; }
 function build(){
-  SEG=[]; EX.forEach(function(e,i){var sg=e.segs.length>1&&LATO==='d'?e.segs.map(function(g,k){return e.segs[k^1]}):e.segs; sg.forEach(function(g,k){SEG.push([i,g[0],dz(i,g[1]),k===0?(i===0?16:post(CM[i])!==post(CM[i-1])?26:22)+(CM[i].piu||0):12])})});
+  SEG=[]; EX.forEach(function(e,i){var sg=e.segs.length>1&&LATO==='d'?e.segs.map(function(g,k){return e.segs[k^1]}):e.segs; sg.forEach(function(g,k){SEG.push([i,g[0],dz(i,g[1]),k===0?(SES==="S"?Math.max(i===0?16:22,prepS(i)+(i===0?8:0)):(i===0?16:post(CM[i])!==post(CM[i-1])?26:22)+(CM[i].piu||0)):12])})});
   total=SEG.reduce(function(a,g){return a+g[2]+g[3]},0);
   $("pills").innerHTML=SEG.map(function(g,i){return '<i'+(i&&EX[g[0]].ph!==EX[SEG[i-1][0]].ph?' class="gap"':'')+'><b></b></i>'}).join("");
   PB=$("pills").querySelectorAll("b");
@@ -942,10 +944,15 @@ function anim(ts){
   requestAnimationFrame(anim);
 }
 function begin(m,secs){ mode=m; left=secs; end=Date.now()+secs*1000; lastBeep=-1; clearInterval(tick); tick=setInterval(step,200); step(); }
+// Voce senza tagli, parte superiore (Marco, 29 dic 2026: "la voce fa ancora a scatti, sembra tagliata"). La voce dice circa 12 caratteri al secondo:
+// una frase più lunga del suo tempo veniva troncata dalla successiva. Ora quella frase si dice intera prima di partire, e durante l'esercizio resta solo la sua prima frase.
+function lunga(c){ return SES==="S"&&c[1].length/12>c[0] }
+function spiega(m){ return m.c.filter(lunga).map(function(c){return c[1]}).join(" ") }
+function prepS(i){ var m=CM[i], t=("Recupera. Esercizio 9. "+EX[i].n+". "+m.pos+" "+(m.spi||"")+" "+spiega(m)).length; return Math.ceil(t/12)+8 }
 function startSeg(how){
   var g=SEG[idx], e=EX[g[0]];
   var m=CM[g[0]]; lastCmd="";
-  var first=idx===0||SEG[idx-1][0]!==g[0], msg=first? m.pos+(m.spi?" "+m.spi:"")+(g[1]?" Si parte con: "+g[1].toLowerCase()+".":"") : "Cambia lato. "+g[1]+".";
+  var first=idx===0||SEG[idx-1][0]!==g[0], msg=first? m.pos+(m.spi?" "+m.spi:"")+(spiega(m)?" "+spiega(m):"")+(g[1]?" Si parte con: "+g[1].toLowerCase()+".":"") : "Cambia lato. "+g[1]+".";
   // recupero e preparazione: la voce dice dove mettersi prima che l'esercizio parta
   $("cmd").textContent=msg; $("prepmsg").textContent=msg;
   var auto=$("auto").checked, ann="Esercizio "+(g[0]+1)+". "+e.n+". ";
@@ -995,7 +1002,7 @@ function step(){
     while(k<m.c.length-1&&cy>=acc+m.c[k][0]){acc+=m.c[k][0];k++}
     var key=Math.floor(tr/m.C)+"-"+k; if(key!==lastCmd&&left>2.5){ lastCmd=key;
       var giri=Math.floor(tr/m.C), j; for(j=0;j<idx;j++)if(SEG[j][0]===SEG[idx][0])giri+=Math.round(SEG[j][2]/m.C);
-      var frase=giri>=1?corto(m.c[k][1]):m.c[k][1]; say((tr<1.2?"Via. ":"")+frase); $("cmd").textContent=frase; } }
+      var frase=(giri>=1||lunga(m.c[k]))?corto(m.c[k][1]):m.c[k][1]; say((tr<1.2?"Via. ":"")+frase); $("cmd").textContent=frase; } }
   var _c=cyc(SEG[idx][0]), _n=Math.round(SEG[idx][2]/_c);
   $("time").textContent=mode==="run"?"Ripetizione "+Math.min(_n,Math.floor((SEG[idx][2]-left)/_c)+1)+" di "+_n+" · "+fmt(left):ripTxt(_n)+" · "+fmt(mode==="prep"?left:SEG[idx][2]); $("state").textContent=mode==="prep"?"Recupera e preparati":"Lavora";
   show();
