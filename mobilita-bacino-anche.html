@@ -185,6 +185,7 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
   <div id="partebar" role="group" aria-label="Scegli la parte del corpo" hidden style="display:flex;gap:8px">
     <button type="button" id="parteinf" aria-pressed="true" style="flex:1;min-height:44px;font-size:.9rem">Parte inferiore<br><span style="font-weight:400;font-size:.82rem">bacino e anche</span></button>
     <button type="button" id="partesup" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem">Parte superiore<br><span style="font-weight:400;font-size:.82rem">collo, spalle, scapole · in prova</span></button>
+    <button type="button" id="parteequ" aria-pressed="false" style="flex:1;min-height:44px;font-size:.9rem">Equilibrio<br><span style="font-weight:400;font-size:.82rem">su una gamba · in prova</span></button>
   </div>
   <div id="supbar" role="group" aria-label="Scegli la seduta della parte superiore" hidden style="display:flex;gap:8px;margin-top:8px">
     <button type="button" id="supA" aria-pressed="true" style="flex:1;min-height:44px;font-size:.9rem">Seduta A<br><span style="font-weight:400;font-size:.82rem">sentire e sbloccare</span></button>
@@ -721,7 +722,32 @@ var G=null;
       riusa(8,[0,.28,.72,1],[0,.385,.615,1])                            // 9. scivola sul muro e tieni in alto
     ];
     var ACTT=P3T.map(function(){return []}), OFFT=ACTT, TRT=[null,null,null,TRS[4],TRS[5],TRS[6],TRS[7],null,TRS[8]];
-    G={turn:function(d){daz+=d},cv:cv,frame:frame,th:th,set:function(n){var k=n==="B"?1:n==="C"?2:n==="S"?3:n==="T"?4:0;PP=[P3,P3B,P3C,P3S,P3T][k];AA=[ACT,ACTB,ACTC,ACTS,ACTT][k];OO=[OFF,OFFB,OFFC,OFFS,OFFT][k];TR=[TRA,TRB,TRC,TRS,TRT][k];ci=-1;G.th=mkth();},guide:function(on){guides=on;ci=-1;},skel:skel,zoom:function(d){zm=Math.max(.4,Math.min(1.4,zm*d))},musShow:musShow,mtext:mtext,snap:function(i,mir,ts){frame(i,mir,ts);return cv.toDataURL("image/jpeg",.8)}};
+    // PARTE DI EQUILIBRIO (Marco, 29 dic 2026): figure tenute su una gamba sola. "Imparare a stare": prima si sta nella figura, la si capisce, la si fa propria; poi si sceglie di andare oltre.
+    // Tutte le figure sono in appoggio sulla gamba destra; a specchio per la sinistra. e1(): in piedi su una gamba, bacino spostato sopra il piede d'appoggio.
+    function e1(){ var s=stand(); s.root.p[0]=-.085; s.armL=[0,0,10]; s.armR=[0,0,-10]; return s; }
+    function mixp(a,b,w){ var o={root:{p:[0,0,0],r:[0,0,0]}}, k, i; for(i=0;i<3;i++){o.root.p[i]=L(a.root.p[i],b.root.p[i],w); o.root.r[i]=L(a.root.r[i]||0,b.root.r[i]||0,w);} for(k in a){ if(k==="root")continue; var x=a[k], y=b[k]; if(y===undefined){o[k]=x;continue} if(typeof x==="number"&&typeof y==="number"){o[k]=L(x,y,w);continue} if(typeof x==="number")x=[x,0,0]; if(typeof y==="number")y=[y,0,0]; o[k]=[L(x[0],y[0],w),L(x[1]||0,y[1]||0,w),L(x[2]||0,y[2]||0,w)]; } for(k in b)if(o[k]===undefined)o[k]=b[k]; return o; }
+    function eGin(){ var s=e1(); s.thighL=[-90,0,0]; s.shinL=0; s.footL=0; return s; }                                    // ginocchio alto
+    function eAlb(){ var s=e1(); s.thighL=[-50,-78,0]; s.shinL=-50+128; s.footL=s.shinL; s.armL=[0,0,150]; s.armR=[0,0,-150]; return s; } // albero
+    function eQua(){ var s=e1(); s.root.p[1]=.8; s.root.r=[18,0,0]; s.thighR=-38; s.shinR=30; s.footR=0; s.thighL=[-78,-72,0]; s.shinL=-78+100; s.footL=s.shinL; s.armL=[60,0,10]; s.armR=[60,0,-10]; return s; } // il quattro
+    function eAva(){ var s=e1(); s.thighL=[-58,0,0]; s.shinL=-58; s.footL=-58; s.armL=[0,0,80]; s.armR=[0,0,-80]; return s; } // gamba tesa avanti
+    function eLat(){ var s=e1(); s.thighL=[0,0,42]; s.shinL=0; s.footL=0; s.armL=[0,0,80]; s.armR=[0,0,-80]; return s; }   // gamba tesa di lato
+    function eAng(){ var s=e1(); s.root.r=[72,0,0]; s.thighR=0; s.shinR=0; s.footR=0; s.thighL=[72,0,0]; s.shinL=72; s.footL=72; s.armL=[72,0,88]; s.armR=[72,0,-88]; return s; } // l'angelo
+    function ePun(h){ var s=e1(); s.root.p[1]=.885+.075*h; s.footR=-38*h; s.thighL=[-40,0,0]; s.shinL=30; s.footL=30; s.armL=[0,0,35]; s.armR=[0,0,-35]; return s; } // tallone alto
+    function ten(ph,P){ return mixp(e1(),P,kf(ph,[[0,0],[.25,1],[.75,1],[1,0]])); }                                         // entra, tieni, esci
+    var CE=[-25,8,4.3,0,.95,0], CL=[-78,8,4.6,0,.95,0];
+    var P3P=[
+      {cam:CE,hot:["thighL","shinR","footR"],nobar:1,hands:1,f:function(t,ph){return ten(ph,eGin());}},
+      {cam:CE,hot:["thighL","shinL","footR"],nobar:1,hands:1,f:function(t,ph){return ten(ph,eAlb());}},
+      {cam:[-50,10,4.3,0,.9,0],hot:["thighL","shinL","thighR"],nobar:1,hands:1,f:function(t,ph){return ten(ph,eQua());}},
+      {cam:CL,hot:["thighL","shinL","footR"],nobar:1,hands:1,f:function(t,ph){return ten(ph,eAva());}},
+      {cam:[-12,8,4.3,0,.95,0],hot:["thighL","shinL","footR"],nobar:1,hands:1,f:function(t,ph){return ten(ph,eLat());}},
+      {cam:CL,hot:["thighL","shinL","torso","footR"],nobar:1,hands:1,f:function(t,ph){return ten(ph,eAng());}},
+      {cam:[-60,14,4.6,0,.95,0],hot:["thighL","torso","footR"],nobar:1,hands:1,f:function(t,ph){var s=eAng(); s.root.r=[72,0,22*Math.sin(ph)]; return s;}},
+      {cam:CL,hot:["thighL","shinL","torso","footR"],nobar:1,hands:1,f:function(t,ph){return mixp(eAng(),eGin(),kf(ph,[[0,0],[.1,0],[.45,1],[.55,1],[.9,0],[1,0]]));}},
+      {cam:CE,hot:["footR","shinR"],nobar:1,hands:1,f:function(t,ph){return ePun(kf(ph,[[0,0],[.25,1],[.75,1],[1,0]]));}}
+    ];
+    var ACTP=P3P.map(function(){return []}), OFFP=ACTP, TRP=[["shinL",[0,0,0]],["shinL",[0,0,0]],["shinL",[0,0,0]],["footL",[0,0,0]],["footL",[0,0,0]],["footL",[0,0,0]],["footL",[0,0,0]],["footL",[0,0,0]],["footR",[0,0,-.04]]];
+    G={turn:function(d){daz+=d},cv:cv,frame:frame,th:th,set:function(n){var k=n==="B"?1:n==="C"?2:n==="S"?3:n==="T"?4:n==="P"?5:0;PP=[P3,P3B,P3C,P3S,P3T,P3P][k];AA=[ACT,ACTB,ACTC,ACTS,ACTT,ACTP][k];OO=[OFF,OFFB,OFFC,OFFS,OFFT,OFFP][k];TR=[TRA,TRB,TRC,TRS,TRT,TRP][k];ci=-1;G.th=mkth();},guide:function(on){guides=on;ci=-1;},skel:skel,zoom:function(d){zm=Math.max(.4,Math.min(1.4,zm*d))},musShow:musShow,mtext:mtext,snap:function(i,mir,ts){frame(i,mir,ts);return cv.toDataURL("image/jpeg",.8)}};
   }catch(err){ G=null; }
 })();
 function pic(i){return G?'<img alt="" src="'+G.th[i]+'">':draw(EX[i])}
@@ -857,6 +883,47 @@ var EXS=[
   k:"Arrivo: un attimo prima che il gomito si stacchi dal muro. Braccia a ipsilon, non tese; le mani restano larghe e non si toccano. Talloni a un piede dal muro; bacino, schiena e nuca sempre al muro.",
   cue:"In piedi con la schiena al muro. I talloni stanno a un piede dal muro, cioè la lunghezza del tuo piede, non di più: ginocchia morbide. Tre punti toccano il muro e non si staccano mai: il bacino, la schiena tra le scapole e la nuca. Poi appoggia al muro i gomiti, all'altezza delle spalle, e il dorso delle mani, con le dita verso l'alto. Da lì fai scivolare gomiti e mani verso l'alto lungo il muro: è la freccia rossa. Il punto di arrivo è il tuo: un attimo prima che il gomito si stacchi dal muro. Non serve stendere le braccia: in alto restano piegate, a forma di ipsilon. Le mani non si toccano tra loro: restano larghe, più larghe delle spalle. Tieni tre secondi. Scendi lento, tirando i gomiti verso i fianchi. Se la schiena bassa si stacca dal muro o le costole escono in avanti, sei salito troppo"})
 ];
+// PARTE DI EQUILIBRIO, seduta A — figure tenute su una gamba sola (Marco, 29 dic 2026). L'ultima delle tre parti. Da portare a tre sedute A, B, C in rotazione.
+var EXP=[
+ exs({ph:"Stai",n:"Ginocchio alto",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Coscia libera orizzontale, bacino in piano: le due creste del bacino alla stessa altezza. Tre punti del piede a terra.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Porta il ginocchio libero in alto, davanti, fino ad avere la coscia orizzontale. Il bacino resta in piano: non sale dal lato della gamba alzata. Resta lì otto secondi, respirando. Non conta stare immobile: conta restare. Se oscilli, lascia che la caviglia lavori e resta. Poi scendi lento"}),
+ exs({ph:"Stai",n:"L'albero",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Pianta del piede libero contro l'interno della coscia d'appoggio, ginocchio aperto di lato. Piede e coscia si spingono uno contro l'altra.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Appoggia la pianta del piede libero contro l'interno della coscia d'appoggio, sopra o sotto il ginocchio, mai sul ginocchio. Il ginocchio libero si apre di lato. Piede e coscia si spingono uno contro l'altra: è quella spinta che ti tiene. Braccia in alto, larghe. Otto secondi"}),
+ exs({ph:"Stai",n:"Il quattro",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"La caviglia libera sopra il ginocchio d'appoggio; ci si siede indietro di poco, schiena lunga. Il peso resta sui tre punti, non scappa sulle dita.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Appoggia la caviglia libera sopra il ginocchio d'appoggio: le gambe disegnano un quattro. Da lì siediti indietro di poco, come su uno sgabello alto, con la schiena lunga e le braccia avanti. Senti lavorare la coscia e il gluteo d'appoggio. Otto secondi"}),
+ exs({ph:"Stai",n:"Gamba tesa avanti",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Gamba libera tesa davanti, alta quanto riesci senza piegare la schiena. Il bacino non si siede indietro.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Stendi la gamba libera davanti a te, tesa, e alzala fin dove la schiena resta dritta e lunga: appena la schiena si arrotonda, sei troppo alto. Braccia aperte di lato. Lo senti davanti, nell'anca della gamba alzata, e sotto, nella caviglia che lavora. Otto secondi"}),
+ exs({ph:"Stai",n:"Gamba tesa di lato",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Gamba libera tesa di lato; il bacino resta in piano e il busto non si piega dall'altra parte.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Apri la gamba libera di lato, tesa, con la punta del piede in avanti. Sali fin dove il bacino resta in piano: se il busto si piega dall'altra parte per compensare, sei troppo alto. Braccia aperte di lato. Lo senti sul fianco, nel gluteo d'appoggio. Otto secondi"}),
+ exs({ph:"Stai",n:"L'angelo",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Testa, schiena e tallone dietro su una linea sola, parallela al pavimento. Bacino in piano: le due anche guardano terra. Braccia aperte di lato.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Inclina il busto in avanti e, insieme, porta la gamba libera indietro, tesa: salgono e scendono come un'altalena, attorno all'anca d'appoggio. Arriva fin dove testa, schiena e tallone stanno su una linea sola, se riesci parallela al pavimento. Le braccia si aprono di lato. Le due anche guardano il pavimento: quella della gamba dietro non si apre verso l'alto. Otto secondi. Il ginocchio d'appoggio resta morbido"}),
+ exs({ph:"Stai",n:"L'angelo che ruota",segs:[["In appoggio sulla destra",28],["In appoggio sulla sinistra",28]],
+  k:"Dalla posizione dell'angelo il bacino si apre verso l'esterno e si richiude, lento. Si gira attorno all'anca d'appoggio; il piede a terra non si muove.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Entra nella posizione dell'angelo. Da lì apri il bacino verso l'esterno: l'anca della gamba dietro sale verso il soffitto, e il busto la segue. Poi richiudi, fin oltre il centro. Tutto gira attorno all'anca d'appoggio: il piede a terra resta fermo sui tre punti, il ginocchio guarda sempre il secondo dito. Lento. È una delle figure più difficili: se serve, un dito sul muro"}),
+ exs({ph:"Stai",n:"Dall'angelo al ginocchio alto",segs:[["In appoggio sulla destra",28],["In appoggio sulla sinistra",28]],
+  k:"Si passa da una figura all'altra senza appoggiare il piede libero. Il cambio è lento: il difficile è il passaggio, non le due posizioni.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Parti dalla posizione dell'angelo. Senza appoggiare il piede libero, rialza il busto e porta il ginocchio in alto davanti, coscia orizzontale. Fermati un attimo. Poi torna all'angelo. Il passaggio è lento: è lì che si impara a stare, non nelle due posizioni di arrivo"}),
+ exs({ph:"Stai",n:"Tallone alto, su un piede",segs:[["In appoggio sulla destra",32],["In appoggio sulla sinistra",32]],
+  k:"Sulla base dell'alluce, tallone alto e dritto: non cade in fuori né in dentro. Come in parete.",
+  cue:"A piedi scalzi. Il piede d'appoggio tiene tre punti a terra: centro del tallone, base dell'alluce, base del mignolo. Il ginocchio d'appoggio guarda il secondo dito, morbido, non bloccato. Lo sguardo fermo su un punto davanti a te. Sali sulla base dell'alluce del piede d'appoggio, con il tallone alto. Il tallone sale dritto, sopra il secondo dito: non cade in fuori e non cade in dentro. È la posizione del piede in parete. Resta lì otto secondi. Se serve, un dito sul muro: un dito, non la mano. Poi scendi lento, e appoggia tutto il piede"})
+];
+var CMP=[
+ {pos:"Mettiti in piedi, a piedi scalzi. Senti i tre punti del piede a terra: tallone, base dell'alluce, base del mignolo.",spi:"In questa parte non conta stare immobili: conta restare. Si entra nella figura, la si capisce, e ci si sta. Se oscilli, lascia lavorare la caviglia e resta. Solo dopo si sceglie di andare oltre.",c:[[4, "Ginocchio in alto, coscia orizzontale."], [8, "Stai. Tre punti a terra, bacino in piano."], [4, "Scendi lento."]]},
+ {pos:"Resta in piedi.",c:[[4, "Pianta del piede contro l'interno della coscia. Ginocchio aperto."], [8, "Stai. Piede e coscia si spingono. Braccia in alto."], [4, "Scendi lento."]]},
+ {pos:"Resta in piedi.",c:[[4, "Caviglia sopra il ginocchio. Siediti indietro, di poco."], [8, "Stai. Schiena lunga, peso sui tre punti."], [4, "Risali, e appoggia."]]},
+ {pos:"Resta in piedi.",c:[[4, "Gamba libera tesa avanti. Schiena dritta."], [8, "Stai. Braccia aperte, sguardo fermo."], [4, "Scendi lento."]]},
+ {pos:"Resta in piedi.",c:[[4, "Gamba libera tesa di lato. Bacino in piano."], [8, "Stai. Il busto resta dritto."], [4, "Scendi lento."]]},
+ {pos:"Resta in piedi.",spi:"Busto e gamba si muovono insieme, come un'altalena attorno all'anca d'appoggio. Testa, schiena e tallone su una linea sola.",c:[[4, "Busto avanti, gamba indietro, insieme."], [8, "Stai. Una linea sola, braccia aperte. Le anche guardano terra."], [4, "Risali lento."]]},
+ {pos:"Resta in piedi. Entra nella posizione dell'angelo.",c:[[7, "Apri il bacino verso l'esterno, lento. Il piede a terra non si muove."], [7, "Richiudi, oltre il centro. Gira attorno all'anca d'appoggio."]]},
+ {pos:"Resta in piedi. Entra nella posizione dell'angelo.",c:[[5, "Rialza il busto, ginocchio in alto. Senza appoggiare."], [2, "Fermo."], [5, "Torna all'angelo, lento."], [2, "Fermo."]]},
+ {pos:"Resta in piedi. Se serve, un dito sul muro.",c:[[4, "Sali sulla base dell'alluce. Tallone dritto."], [8, "Stai. Tallone alto, come in parete."], [4, "Scendi lento, tutto il piede a terra."]]}
+];
 // PARTE SUPERIORE, SEDUTA B — le tenute. La A fa sentire e sblocca; la B insegna al corpo dove stare: si arriva nella posizione e ci si resta, con più carico.
 var EXT=[
  EXS[0],
@@ -922,14 +989,14 @@ function cyc(i){return /^Cerchi dell'anca in quadrupedia/.test(EX[i].n)?cyc0(i)/
 // ripetizioni: si parte da 4 (3 negli esercizi sul fianco), una in più per ogni lezione regolare, mai oltre 6 (5 sul fianco) né oltre quelle di prima
 // ripetizioni fissate da Marco esercizio per esercizio (prova dal telefono, 26 dic 2026)
 var RIPFISSE={"Respiro che chiude e apre le costole":4,"Nuca contro il pavimento":4,"Nuca contro il pavimento, tenuta lunga":3,"Testa staccata da terra, mento rientrato":4,"Braccia verso i piedi, tieni":4,"Candelabro, tieni":4,"Petto su a quattro zampe, tieni":5,"Gomiti contro il muro":4,"Scivola sul muro e tieni in alto":4,"Cerchi piccoli con la gamba, sul fianco":4,"Tallone al soffitto, sui gomiti":6,"Cerchi del bacino a gambe larghe":4,"Cerchi del bacino in piedi":4,"Appoggio su una gamba, braccia che camminano":6,"Cerchi dell'anca in piedi, al muro":4,"Cerchi dell'anca in quadrupedia":4,"Gamba avanti tesa e dietro piegata, sul fianco":2,"Apri e chiudi i piedi a pancia in giù":8};
-function nrip(i,sec){if(RIPFISSE[EX[i].n])return RIPFISSE[EX[i].n]; if(sup(SES))return Math.max(1,Math.round(sec/cyc(i))); var o=Math.max(1,Math.round(sec/cyc(i))), p=/fianco|alzata/i.test(EX[i].n), t=EX[i].ph==="Ricentra"?6:Math.min(p?5:6,(p?3:4)+LIV); return Math.min(o,t)}
+function nrip(i,sec){if(RIPFISSE[EX[i].n])return RIPFISSE[EX[i].n]; if(prova(SES))return Math.max(1,Math.round(sec/cyc(i))); var o=Math.max(1,Math.round(sec/cyc(i))), p=/fianco|alzata/i.test(EX[i].n), t=EX[i].ph==="Ricentra"?6:Math.min(p?5:6,(p?3:4)+LIV); return Math.min(o,t)}
 function dz(i,sec){return nrip(i,sec)*cyc(i)}
 function ripTxt(n){return n+(n===1?" ripetizione":" ripetizioni")}
 function livello(){ var ks=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort(), n=0;
   ks.forEach(function(k){ var t=new Date(k+'T12:00:00').getTime(), c=ks.filter(function(j){var u=new Date(j+'T12:00:00').getTime();return u<=t&&u>t-7*864e5}).length; if(c>=3)n++; });
   LIV=n; }
 function build(){
-  SEG=[]; EX.forEach(function(e,i){var sg=e.segs.length>1&&LATO==='d'?e.segs.map(function(g,k){return e.segs[k^1]}):e.segs; sg.forEach(function(g,k){SEG.push([i,g[0],dz(i,g[1]),k===0?(sup(SES)?Math.max(i===0?16:22,prepS(i)+(i===0?8:0)):(i===0?16:post(CM[i])!==post(CM[i-1])?26:22)+(CM[i].piu||0)):12])})});
+  SEG=[]; EX.forEach(function(e,i){var sg=e.segs.length>1&&LATO==='d'?e.segs.map(function(g,k){return e.segs[k^1]}):e.segs; sg.forEach(function(g,k){SEG.push([i,g[0],dz(i,g[1]),k===0?(prova(SES)?Math.max(i===0?16:22,prepS(i)+(i===0?8:0)):(i===0?16:post(CM[i])!==post(CM[i-1])?26:22)+(CM[i].piu||0)):12])})});
   total=SEG.reduce(function(a,g){return a+g[2]+g[3]},0);
   $("pills").innerHTML=SEG.map(function(g,i){return '<i'+(i&&EX[g[0]].ph!==EX[SEG[i-1][0]].ph?' class="gap"':'')+'><b></b></i>'}).join("");
   PB=$("pills").querySelectorAll("b");
@@ -944,12 +1011,13 @@ function build(){
   $("list").innerHTML=html+"</div>";
 }
 build();
-function sup(n){return n==="S"||n==="T"}  // parte superiore: S = seduta A (sentire e sbloccare), T = seduta B (tenute)
+function sup(n){return n==="S"||n==="T"}
+function prova(n){return sup(n)||n==="P"}  // parti in prova: le vede solo il creator, non si segnano nel diario. P = equilibrio  // parte superiore: S = seduta A (sentire e sbloccare), T = seduta B (tenute)
 function setSession(n){
-  stop(); SES=n; var E={A:EXA,B:EXB,C:EXC,S:EXS,T:EXT}[n], M={A:CMA,B:CMB,C:CMC,S:CMS,T:CMT}[n];
-  try{ $("partenome").textContent=sup(n)?"Parte superiore · collo, spalle e scapole":"Parte inferiore · bacino e anche"; var gz=document.querySelector("#fotobox"); if(gz&&gz.closest("section"))gz.closest("section").hidden=sup(n);
-    [].forEach.call(document.querySelectorAll("#sesbar>*"),function(x){x.hidden=sup(n)}); $("parteinf").setAttribute("aria-pressed",sup(n)?"false":"true"); $("partesup").setAttribute("aria-pressed",sup(n)?"true":"false");
-    var nt0=$("sesnota"); if(nt0){ if(sup(n)){ nt0.textContent=(n==="T"?"Parte superiore, seduta B: le tenute. Si arriva nella posizione e ci si resta. ":"Parte superiore, seduta A: sentire e sbloccare. ")+"Sono "+EXS.length+" esercizi. In prova: la vedi solo tu, e non si segna nel diario."; nt0.hidden=false } else if(window.__sesnota)nt0.textContent=window.__sesnota; } }catch(e){}
+  stop(); SES=n; var E={A:EXA,B:EXB,C:EXC,S:EXS,T:EXT,P:EXP}[n], M={A:CMA,B:CMB,C:CMC,S:CMS,T:CMT,P:CMP}[n];
+  try{ $("partenome").textContent=n==="P"?"Equilibrio · stare su una gamba":sup(n)?"Parte superiore · collo, spalle e scapole":"Parte inferiore · bacino e anche"; var gz=document.querySelector("#fotobox"); if(gz&&gz.closest("section"))gz.closest("section").hidden=prova(n);
+    [].forEach.call(document.querySelectorAll("#sesbar>*"),function(x){x.hidden=prova(n)}); $("parteequ").setAttribute("aria-pressed",n==="P"?"true":"false"); $("parteinf").setAttribute("aria-pressed",prova(n)?"false":"true"); $("partesup").setAttribute("aria-pressed",sup(n)?"true":"false");
+    var nt0=$("sesnota"); if(nt0){ if(n==="P"){ nt0.textContent="Equilibrio: nove figure tenute su una gamba sola, a piedi scalzi, sui due lati. Non conta stare immobili: conta restare. In prova: la vedi solo tu, e non si segna nel diario."; nt0.hidden=false } else if(sup(n)){ nt0.textContent=(n==="T"?"Parte superiore, seduta B: le tenute. Si arriva nella posizione e ci si resta. ":"Parte superiore, seduta A: sentire e sbloccare. ")+"Sono "+EXS.length+" esercizi. In prova: la vedi solo tu, e non si segna nel diario."; nt0.hidden=false } else if(window.__sesnota)nt0.textContent=window.__sesnota; } }catch(e){}
   try{ $("supbar").hidden=!sup(n); $("supA").setAttribute("aria-pressed",n==="S"?"true":"false"); $("supB").setAttribute("aria-pressed",n==="T"?"true":"false"); }catch(e){}
   for(var i=0;i<EX.length;i++){ EX[i]=E[i]; CM[i]=M[i]; }
   if(G)G.set(n); build(); idx=0; mode="idle"; curEx=-1; curIdx=-1; [].forEach.call(document.querySelectorAll("#sesbar button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-s")===SES?"true":"false")}); show();
@@ -1005,7 +1073,7 @@ function anim(ts){
 function begin(m,secs){ mode=m; left=secs; end=Date.now()+secs*1000; lastBeep=-1; clearInterval(tick); tick=setInterval(step,200); step(); }
 // Voce senza tagli, parte superiore (Marco, 29 dic 2026: "la voce fa ancora a scatti, sembra tagliata"). La voce dice circa 12 caratteri al secondo:
 // una frase più lunga del suo tempo veniva troncata dalla successiva. Ora quella frase si dice intera prima di partire, e durante l'esercizio resta solo la sua prima frase.
-function lunga(c){ return sup(SES)&&c[1].length/12>c[0] }
+function lunga(c){ return prova(SES)&&c[1].length/12>c[0] }
 function spiega(m){ return m.c.filter(lunga).map(function(c){return c[1]}).join(" ") }
 function prepS(i){ var m=CM[i], t=("Recupera. Esercizio 9. "+EX[i].n+". "+m.pos+" "+(m.spi||"")+" "+spiega(m)).length; return Math.ceil(t/12)+8 }
 function startSeg(how){
@@ -1016,7 +1084,7 @@ function startSeg(how){
   $("cmd").textContent=msg; $("prepmsg").textContent=msg;
   var auto=$("auto").checked, ann="Esercizio "+(g[0]+1)+". "+e.n+". ";
   // all'inizio della seduta, una volta sola: quanti esercizi sono e che vanno eseguiti lentamente (Marco, 26 dic 2026)
-  var intro=idx===0?(sup(SES)?"Parte superiore, seduta "+(SES==="T"?"B":"A"):"Seduta "+SES)+". "+EX.length+" esercizi. Gli esercizi vanno eseguiti lentamente. ":""; ann=intro+ann;
+  var intro=idx===0?(SES==="P"?"Equilibrio":sup(SES)?"Parte superiore, seduta "+(SES==="T"?"B":"A"):"Seduta "+SES)+". "+EX.length+" esercizi. Gli esercizi vanno eseguiti lentamente. ":""; ann=intro+ann;
   if(!first){ say(msg); begin("prep",g[3]); return; }                       // cambio lato: sempre da solo
   if(auto){ say((idx>0?"Recupera. ":"")+ann+msg); begin("prep",g[3]+(intro?6:0)); return; } // automatico: preparazione a tempo
   if(how==="go"){ say(ann); begin("prep",intro?14:8.4); return; }                   // manuale, hai toccato Avvia: annuncio breve e conto alla rovescia
@@ -1084,7 +1152,7 @@ var fineOpen=false;
 function finish(){ fineOpen=true; $("fine1").hidden=false; $("fine2").hidden=true; $("fineclose").textContent="Salta"; stop(); $("prepmsg").textContent=""; mode="done"; $("time").textContent="0:00"; $("state").textContent="Fatto"; $("sensmsg").textContent=""; [].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.setAttribute("aria-pressed","false")}); say("Ben fatto. Lezione completata."); show(); markDone(); }
 $("fine1").onclick=function(){ $("fine1").hidden=true; $("fine2").hidden=false; say("Come hai trovato la lezione? Troppo facile, giusta o troppo difficile?"); };
 $("fineclose").onclick=function(){ fineOpen=false; show(); };
-[].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.onclick=function(){ var v=this.getAttribute("data-v"); [].forEach.call(document.querySelectorAll("#sensbar button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); if(sup(SES)){$("sensmsg").textContent="Seduta di prova: non la segno nel diario. Dimmi a voce com'è andata."; $("fineclose").textContent="Chiudi"; return} if(!col||!ready){$("sensmsg").textContent="Il diario non è attivo: non l'ho potuto segnare."; $("fineclose").textContent="Chiudi"; return} saveDay({fatta:true,seduta:SES,sens:v}).then(function(){$("sensmsg").textContent="Segnato nel diario: "+v+"."; $("fineclose").textContent="Chiudi"},function(){$("sensmsg").textContent="Non sono riuscito a segnarlo."}); }});
+[].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.onclick=function(){ var v=this.getAttribute("data-v"); [].forEach.call(document.querySelectorAll("#sensbar button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); if(prova(SES)){$("sensmsg").textContent="Seduta di prova: non la segno nel diario. Dimmi a voce com'è andata."; $("fineclose").textContent="Chiudi"; return} if(!col||!ready){$("sensmsg").textContent="Il diario non è attivo: non l'ho potuto segnare."; $("fineclose").textContent="Chiudi"; return} saveDay({fatta:true,seduta:SES,sens:v}).then(function(){$("sensmsg").textContent="Segnato nel diario: "+v+"."; $("fineclose").textContent="Chiudi"},function(){$("sensmsg").textContent="Non sono riuscito a segnarlo."}); }});
 $("info").onclick=function(){ var o=$("det").hidden; $("det").hidden=!o; this.setAttribute("aria-expanded",o?"true":"false"); };
 $("list").onclick=function(ev){ var r=ev.target.closest(".row"); if(!r)return; var i=+r.dataset.i;
   for(var k=0;k<SEG.length;k++)if(SEG[k][0]===i){jump(k);break}
@@ -1117,7 +1185,7 @@ function saveDay(patch){
   return col.doc(t).set(cur);
 }
 function markDone(){
-  if(sup(SES)){ $("dstat").textContent="Seduta di prova: non la segno nel diario."; return }
+  if(prova(SES)){ $("dstat").textContent="Seduta di prova: non la segno nel diario."; return }
   if(!col){return} if(!ready){pendingDone=true;return} pendingDone=false;
   saveDay({fatta:true,seduta:SES}).then(function(){$("dstat").textContent="Sessione di oggi segnata."},function(){$("dstat").textContent="Non sono riuscito a segnare la sessione di oggi."});
 }
@@ -1219,8 +1287,8 @@ renderDiary();
     });
     // due parti nella stessa applicazione: inferiore (bacino e anche, sedute A B C) e superiore (collo, spalle, scapole, in prova).
     // La scelta per ora la vede solo il creator. Collegamento diretto alla parte superiore: ?parte=superiore
-    window.__nx=nx; $("parteinf").onclick=function(){ if(sup(SES))setSession(window.__nx||"A") }; $("partesup").onclick=function(){ if(!sup(SES))setSession("S") }; $("supA").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="S")setSession("S") }; $("supB").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="T")setSession("T") };
-    try{ sb.from("profiles").select("role").eq("user_id",uid).maybeSingle().then(function(r){ if(r&&r.data&&r.data.role==="creator"){ $("partebar").hidden=false; if(/[?&]parte=superiore/.test(location.search)&&mode==="idle"&&idx===0)setSession("S") } }) }catch(e){}
+    window.__nx=nx; $("parteinf").onclick=function(){ if(prova(SES))setSession(window.__nx||"A") }; $("parteequ").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="P")setSession("P") }; $("partesup").onclick=function(){ if(!sup(SES))setSession("S") }; $("supA").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="S")setSession("S") }; $("supB").onclick=function(){ if(mode!=="prep"&&mode!=="run"&&SES!=="T")setSession("T") };
+    try{ sb.from("profiles").select("role").eq("user_id",uid).maybeSingle().then(function(r){ if(r&&r.data&&r.data.role==="creator"){ $("partebar").hidden=false; if(/[?&]parte=superiore/.test(location.search)&&mode==="idle"&&idx===0)setSession("S"); if(/[?&]parte=equilibrio/.test(location.search)&&mode==="idle"&&idx===0)setSession("P") } }) }catch(e){}
     renderDiary();
   }
 })();
