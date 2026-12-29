@@ -637,7 +637,7 @@ var G=null;
       // 1. respiro che apre le costole, a terra
       {cam:[-40,44,2.5,0,.18,-.3],hot:["ribs"],arr:[["sp",[.2,-.2,.06],[0,0,90]],["sp",[-.2,-.2,.06],[0,0,-90]],["sp",[.09,-.2,.16],[0,0,0]],["sp",[-.09,-.2,.16],[0,0,0]]],nobar:1,hands:1,f:function(t,ph){var s=supine(); s.ribs=.16*kf(ph,[[0,1],[.52,0],[.58,0],[.95,1],[1,1]]); /* 11 secondi per soffiare, 8 per l'aria: ritmo che calma (Marco, 29 dic 2026) */ /* prima si soffia fuori tutto e le costole si chiudono sotto le mani, poi si aprono (Marco, 29 dic 2026). L'asciugamano è stato scartato da Marco lo stesso giorno */ s.armL=[-90,-70,34]; s.armR=[-90,70,-34]; s.foreL=s.foreR=-200; return s;}},
       // 2. nuca contro il pavimento (isometria). Il "sì e no con la testa" è stato tolto: Marco non lo percepiva (29 dic 2026)
-      {cam:[-58,30,2.3,0,.16,-.45],hot:["neck"],arr:[["neck",[0,.14,.27],[90,0,0]]],nobar:1,hands:1,f:function(t,ph){var s=supine(); s.neck=[kf(ph,[[0,0],[.12,9],[.44,9],[.56,0],[1,0]]),0,0]; return s;}},
+      {cam:[-52,32,2.1,0,.16,-.66],hot:["neck"],arr:[["neck",[0,.14,.27],[90,0,0]]],nobar:1,hands:1,f:function(t,ph){var s=supine(); s.neck=[kf(ph,[[0,0],[.12,9],[.44,9],[.56,0],[1,0]]),0,0]; return s;}},
       // 3. angelo a terra
       {cam:[0,78,3.6,0,.1,-.3],hot:["armL","armR","foreL","foreR"],nobar:1,hands:1,f:function(t,ph){var a=kf(ph,[[0,18],[.417,150],[.583,150],[1,18]]), s=supine(); s.armL=[-90,0,a]; s.armR=[-90,0,-a]; return s;}},
       // 4. libro aperto, sul fianco
@@ -713,7 +713,7 @@ var G=null;
     var P3T=[
       riusa(0),                                                        // 1. respiro che chiude e apre le costole
       riusa(1,[0,.06,.56,.64,1],[0,.12,.44,.56,1]),                    // 2. nuca contro il pavimento, tenuta lunga
-      {cam:[-58,30,2.3,0,.16,-.45],hot:["neck"],arr:[["neck",[0,.14,.27],[-90,0,0]]],nobar:1,hands:1,f:function(t,ph){var s=supine(), a=kf(ph,[[0,0],[.14,1],[.5,1],[.62,0],[1,0]]); s.neck=[24*a,0,0]; return s;}}, // 3. testa staccata da terra, mento rientrato
+      {cam:[-52,32,2.1,0,.16,-.66],hot:["neck"],arr:[["neck",[0,.14,.27],[-90,0,0]]],nobar:1,hands:1,f:function(t,ph){var s=supine(), a=kf(ph,[[0,0],[.14,1],[.5,1],[.62,0],[1,0]]); s.neck=[24*a,0,0]; return s;}}, // 3. testa staccata da terra, mento rientrato
       riusa(4,[0,.25,.75,1],[0,.364,.636,1]),                           // 4. braccia verso i piedi, tieni
       riusa(5,[0,.25,.75,1],[0,.364,.636,1]),                           // 5. candelabro, tieni
       riusa(6,[0,.25,.5,.95,1],[0,.444,.9,.9,1]),                       // 6. petto su a quattro zampe, tieni
