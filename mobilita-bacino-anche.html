@@ -977,6 +977,8 @@ var CMT=[
  {pos:"Resta con la schiena al muro, gomiti e dorso delle mani al muro.",c:[[5,"Scivola in alto, gomiti e mani al muro. Fermati un attimo prima che il gomito si stacchi."],[8,"Tieni, premendo contro il muro. Costole basse."],[5,"Scendi lento. Gomiti verso i fianchi."]]}
 ];
 CMS.forEach(function(m){m.C=m.c.reduce(function(a,x){return a+x[0]},0)});
+// ERRORE DEL 29 DIC 2026, da non ripetere: le liste nuove (seduta B della parte superiore, Equilibrio) erano senza questa durata del ciclo. Senza, la fase della figura non è un numero e l'omino sparisce: restavano solo il piano e le frecce.
+[CMT,CMP].forEach(function(l){l.forEach(function(m){m.C=m.c.reduce(function(a,x){return a+x[0]},0)})});
 function post(m){ var t=m.pos; return /pancia in giù/.test(t)?"p":/sulla schiena/.test(t)?"s":/sul fianco/.test(t)?"l":/quattro zampe/.test(t)?"q":"st"; }
 var LATO='s'; try{ if(localStorage.getItem('lato')==='d')LATO='d' }catch(e){}
 /* Progressione (Marco, 26 dic 2026): si parte con meno ripetizioni. Si aggiunge un passo solo per le lezioni fatte con regolarità
@@ -1019,6 +1021,7 @@ function setSession(n){
     [].forEach.call(document.querySelectorAll("#sesbar>*"),function(x){x.hidden=prova(n)}); $("parteequ").setAttribute("aria-pressed",n==="P"?"true":"false"); $("parteinf").setAttribute("aria-pressed",prova(n)?"false":"true"); $("partesup").setAttribute("aria-pressed",sup(n)?"true":"false");
     var nt0=$("sesnota"); if(nt0){ if(n==="P"){ nt0.textContent="Equilibrio: nove figure tenute su una gamba sola, a piedi scalzi, sui due lati. Non conta stare immobili: conta restare. In prova: la vedi solo tu, e non si segna nel diario."; nt0.hidden=false } else if(sup(n)){ nt0.textContent=(n==="T"?"Parte superiore, seduta B: le tenute. Si arriva nella posizione e ci si resta. ":"Parte superiore, seduta A: sentire e sbloccare. ")+"Sono "+EXS.length+" esercizi. In prova: la vedi solo tu, e non si segna nel diario."; nt0.hidden=false } else if(window.__sesnota)nt0.textContent=window.__sesnota; } }catch(e){}
   try{ $("supbar").hidden=!sup(n); $("supA").setAttribute("aria-pressed",n==="S"?"true":"false"); $("supB").setAttribute("aria-pressed",n==="T"?"true":"false"); }catch(e){}
+  M.forEach(function(m){ if(!(m.C>0))m.C=m.c.reduce(function(a,x){return a+x[0]},0) });
   for(var i=0;i<EX.length;i++){ EX[i]=E[i]; CM[i]=M[i]; }
   if(G)G.set(n); build(); idx=0; mode="idle"; curEx=-1; curIdx=-1; [].forEach.call(document.querySelectorAll("#sesbar button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-s")===SES?"true":"false")}); show();
 }
