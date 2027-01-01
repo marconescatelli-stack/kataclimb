@@ -58,6 +58,11 @@
     <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required>
     <button id="invia" type="submit">Mandami l’accesso</button>
     <div class="msg err" id="err" hidden></div>
+    <!-- 1 gen 2027: a chi ha già un accesso (caso Pierluca) il servizio a volte non lo riconosce e fallisce. Qui trova la strada. -->
+    <div id="gia" hidden>
+      <p class="msg" style="font-size:1rem;line-height:1.5">Se hai già avuto un accesso a KataClimb con questa mail, non serve crearne uno nuovo: entra da qui e tocca “Password dimenticata?”. Ti arriva una mail per scegliere la password.</p>
+      <a class="btn" href="/entra.html">Vai alla pagina di accesso</a>
+    </div>
     <p class="nota">Ti arriva una mail con le istruzioni per entrare. I tuoi dati servono solo per il tuo accesso a KataClimb.</p>
   </form>
 
@@ -76,11 +81,11 @@
 (function(){
   // Lo stesso servizio che usa la segreteria dal portale per creare un profilo (portale.html, PROVISION_ENDPOINT)
   var ENDPOINT='https://kc-inserisci-contatto.marconescatelli.workers.dev/';
-  var frm=document.getElementById('frm'), btn=document.getElementById('invia'), err=document.getElementById('err');
+  var frm=document.getElementById('frm'), btn=document.getElementById('invia'), err=document.getElementById('err'), gia=document.getElementById('gia');
   function errore(t){ err.textContent=t; err.hidden=false; }
   var inCorso=false;
   frm.addEventListener('submit',function(ev){
-    ev.preventDefault(); if(inCorso) return; err.hidden=true;
+    ev.preventDefault(); if(inCorso) return; err.hidden=true; gia.hidden=true;
     var nome=document.getElementById('nome').value.trim(), cognome=document.getElementById('cognome').value.trim(), email=document.getElementById('email').value.trim().toLowerCase();
     if(!nome||!cognome){ errore('Scrivi nome e cognome.'); return; }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ errore('Controlla l’indirizzo email: non sembra completo.'); return; }
@@ -95,7 +100,7 @@
         }
         frm.hidden=true; document.getElementById('fatto').hidden=false; window.scrollTo(0,0);
       })
-      .catch(function(){ errore('Non sono riuscito a creare l’accesso. Riprova tra un minuto; se non va, scrivi a Marco.'); })
+      .catch(function(){ errore('Non sono riuscito a creare l’accesso.'); gia.hidden=false; })
       .then(function(){ inCorso=false; btn.disabled=false; btn.textContent='Mandami l’accesso'; });
   });
 })();
