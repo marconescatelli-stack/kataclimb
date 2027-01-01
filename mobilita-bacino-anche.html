@@ -1160,7 +1160,9 @@ var fineOpen=false;
 function finish(){ fineOpen=true; $("fine1").hidden=false; $("fine2").hidden=true; $("fineclose").textContent="Salta"; stop(); $("prepmsg").textContent=""; mode="done"; $("time").textContent="0:00"; $("state").textContent="Fatto"; $("sensmsg").textContent=""; [].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.setAttribute("aria-pressed","false")}); say("Ben fatto. Lezione completata."); show(); markDone(); }
 $("fine1").onclick=function(){ $("fine1").hidden=true; $("fine2").hidden=false; say("Come hai trovato la lezione? Troppo facile, giusta o troppo difficile?"); };
 $("fineclose").onclick=function(){ fineOpen=false; show(); };
-[].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.onclick=function(){ var v=this.getAttribute("data-v"); [].forEach.call(document.querySelectorAll("#sensbar button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); if(prova(SES)){$("sensmsg").textContent="Seduta di prova: non la segno nel diario. Dimmi a voce com'è andata."; $("fineclose").textContent="Chiudi"; return} if(!col||!ready){$("sensmsg").textContent="Il diario non è attivo: non l'ho potuto segnare."; $("fineclose").textContent="Chiudi"; return} saveDay({fatta:true,seduta:SES,sens:v}).then(function(){$("sensmsg").textContent="Segnato nel diario: "+v+"."; $("fineclose").textContent="Chiudi"},function(){$("sensmsg").textContent="Non sono riuscito a segnarlo."}); }});
+[].forEach.call(document.querySelectorAll("#sensbar button"),function(b){b.onclick=function(){ var v=this.getAttribute("data-v"); [].forEach.call(document.querySelectorAll("#sensbar button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")}); if(prova(SES)){$("sensmsg").textContent="Seduta di prova: non la segno nel diario. Dimmi a voce com'è andata."; $("fineclose").textContent="Chiudi"; return} if(!col||!ready){ fineVia("Il diario non è attivo in questo momento: non l'ho potuto segnare."); return} $("sensmsg").textContent="Un attimo…"; saveDay({fatta:true,seduta:SES,sens:v}).then(function(){fineVia("Segnato nel diario: "+v+".")},function(){fineVia(NONSALVATA)}); }});
+// Dopo la faccina la schermata mostra la conferma e si chiude da sola (Marco: "ho cliccato ma non andava avanti").
+function fineVia(msg){ $("sensmsg").textContent=msg; $("fineclose").textContent="Chiudi"; setTimeout(function(){ if(fineOpen){ fineOpen=false; show(); } },2200); }
 $("info").onclick=function(){ var o=$("det").hidden; $("det").hidden=!o; this.setAttribute("aria-expanded",o?"true":"false"); };
 $("list").onclick=function(ev){ var r=ev.target.closest(".row"); if(!r)return; var i=+r.dataset.i;
   for(var k=0;k<SEG.length;k++)if(SEG[k][0]===i){jump(k);break}
@@ -1195,7 +1197,7 @@ function saveDay(patch){
 function markDone(){
   if(prova(SES)){ $("dstat").textContent="Seduta di prova: non la segno nel diario."; return }
   if(!col){return} if(!ready){pendingDone=true;return} pendingDone=false;
-  saveDay({fatta:true,seduta:SES}).then(function(){$("dstat").textContent="Sessione di oggi segnata."},function(){$("dstat").textContent="Non sono riuscito a segnare la sessione di oggi."});
+  saveDay({fatta:true,seduta:SES}).then(function(){$("dstat").textContent="Sessione di oggi segnata."},function(){$("dstat").textContent=NONSALVATA});
 }
 $("wprev").onclick=function(){weekOff--;renderDiary()}; $("wnext").onclick=function(){if(weekOff<0)weekOff++;renderDiary()};
 $("salva").onclick=function(){
@@ -1205,8 +1207,21 @@ $("salva").onclick=function(){
 var SBU="https://wbtougychlhnlcnonqge.supabase.co", SBK="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndidG91Z3ljaGxobmxjbm9ucWdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0MTQ0MTUsImV4cCI6MjA5MDk5MDQxNX0.QwYWbaOkquJCwOHV6e9w38bLGEO-iNzuH7mwBVgTa9E";
 var sb=null, uid=null;
 function gate(on,msg){ $("gate").hidden=!on; document.querySelector(".wrap").hidden=on; if(msg){ $("gatemsg").textContent=msg; $("gatego").hidden=false; $("gatehint").hidden=false; } }
+// SALVATAGGIO CHE NON SI PERDE (30 dic 2026 – 1 gen 2027). A Marco, su iPhone, la lezione finita non si salvava: "Non sono riuscito a segnarlo", e al database non arrivava nessuna richiesta.
+// Causa più probabile: dopo 25 minuti di seduta il collegamento con il database è fermo da troppo tempo; l'iPhone ripete da solo le letture su un collegamento caduto, ma non le scritture, che falliscono al primo colpo.
+// Rimedio: ogni scrittura si riprova fino a tre volte (la seconda apre un collegamento nuovo); se non va, la riga resta da parte sul telefono e si riprova all'avvio, al ritorno in primo piano e al ritorno della rete.
+function conTempo(p,ms){ return new Promise(function(ok,no){ var fin=false, t=setTimeout(function(){ if(!fin){fin=true;no(new Error("tempo scaduto"))} },ms); Promise.resolve(p).then(function(v){ if(!fin){fin=true;clearTimeout(t);ok(v)} },function(e){ if(!fin){fin=true;clearTimeout(t);no(e)} }); }); }
+function pendLeggi(){ try{ return JSON.parse(localStorage.getItem("rituali_pendenti")||"[]")||[] }catch(e){ return [] } }
+function pendScrivi(l){ try{ localStorage.setItem("rituali_pendenti",JSON.stringify(l.slice(-40))) }catch(e){} }
+function pendMetti(tab,row,chiave){ var l=pendLeggi().filter(function(x){ return !(x.tab===tab&&x.row.giorno===row.giorno&&(x.row.parte||"")===(row.parte||"")&&(x.row.esercizio||"")===(row.esercizio||"")) }); l.push({tab:tab,row:row,chiave:chiave}); pendScrivi(l); }
+function pendTogli(tab,row){ pendScrivi(pendLeggi().filter(function(x){ return !(x.tab===tab&&x.row.giorno===row.giorno&&(x.row.parte||"")===(row.parte||"")&&(x.row.esercizio||"")===(row.esercizio||"")) })); }
+function unaVolta(tab,row,chiave){ return conTempo(sb.from(tab).upsert(row,{onConflict:chiave}),8000).then(function(r){ if(r&&r.error)throw r.error; return r }); }
+function scrivi(tab,row,chiave){ var n=0; function prova1(){ n++; return unaVolta(tab,row,chiave).then(function(r){ pendTogli(tab,row); return r },function(e){ if(n<3)return new Promise(function(ok){setTimeout(ok,n===1?500:1500)}).then(prova1); pendMetti(tab,row,chiave); throw e }); } return prova1(); }
+function pendRiprova(){ if(!sb||!uid)return; pendLeggi().forEach(function(x){ if(x.row.user_id!==uid)return; unaVolta(x.tab,x.row,x.chiave).then(function(){ pendTogli(x.tab,x.row); if(x.tab==="mobilita_sessioni"){ var v=days[x.row.giorno]; if(!v||!v.fatta||x.row.fatta){ days[x.row.giorno]={giorno:x.row.giorno,fatta:!!x.row.fatta,seduta:x.row.seduta||"",sens:x.row.sens||"",nota:x.row.nota||""}; try{renderDiary()}catch(e){} } try{$("dstat").textContent="Ho salvato adesso la lezione che era rimasta da parte."}catch(e){} } },function(){}); }); }
+try{ window.addEventListener("online",pendRiprova); document.addEventListener("visibilitychange",function(){ if(!document.hidden)pendRiprova() }); }catch(e){}
+var NONSALVATA="Non sono riuscito a salvare adesso. L'ho tenuta da parte sul telefono e riprovo da solo.";
 col={doc:function(t){return {set:function(o){ if(!sb||!uid)return Promise.reject(new Error("senza accesso"));
-  return sb.from("mobilita_sessioni").upsert({user_id:uid,giorno:t,fatta:!!o.fatta,seduta:/^[ABC]$/.test(String(o.seduta||""))?String(o.seduta):null,sens:o.sens||null,nota:o.nota||null,aggiornato_il:new Date().toISOString()},{onConflict:"user_id,giorno"}).then(function(r){ if(r.error)throw r.error; days[t]=o; renderDiary(); }); }}}};
+  return scrivi("mobilita_sessioni",{user_id:uid,giorno:t,fatta:!!o.fatta,seduta:/^[ABC]$/.test(String(o.seduta||""))?String(o.seduta):null,sens:o.sens||null,nota:o.nota||null,aggiornato_il:new Date().toISOString()},"user_id,giorno").then(function(r){ days[t]=o; renderDiary(); }); }}}};
 try{ if(navigator.standalone||matchMedia("(display-mode: standalone)").matches){
   if(/[?&]app=1/.test(location.search))$("homebox").hidden=true;
   else $("homebox").innerHTML='<h2>Per avere l\'icona sulla Home</h2><p>Da qui non si può: questa pagina è aperta dentro l\'app del portale, che non ha il tasto per aggiungerla. Va aperta nel browser del telefono. Se invece la stai già aprendo dalla sua icona con l\'omino, sei a posto.</p><ol><li>Apri <strong>Safari</strong> (iPhone) o <strong>Chrome</strong> (Android).</li><li>Scrivi in alto questo indirizzo: <strong style="user-select:all;-webkit-user-select:all">kataclimb.com/mobilita-bacino-anche.html</strong></li><li><strong>iPhone:</strong> tasto Condividi, il quadrato con la freccia in su, poi "Aggiungi alla schermata Home". <strong>Android:</strong> i tre puntini in alto, poi "Aggiungi a schermata Home".</li></ol><button type="button" id="homecopia">Copia l\'indirizzo</button><p id="homemsg" class="hint" style="text-align:left"></p>';
@@ -1276,7 +1291,7 @@ renderDiary();
     var q=await sb.from("mobilita_sessioni").select("giorno,fatta,seduta,sens,nota").eq("user_id",uid).order("giorno");
     if(q.error){ $("dstat").textContent="Il diario non risponde adesso. La sequenza funziona lo stesso."; return; }
     days={}; (q.data||[]).forEach(function(w){ days[w.giorno]={giorno:w.giorno,fatta:!!w.fatta,seduta:w.seduta||"",sens:w.sens||"",nota:w.nota||""}; });
-    ready=true; $("salva").disabled=false; if(pendingDone)markDone();
+    ready=true; $("salva").disabled=false; if(pendingDone)markDone(); pendRiprova();
     try{ $("go").addEventListener("click",function(){ document.querySelector(".stage").scrollIntoView({block:"start",behavior:"smooth"}) }) }catch(e){}
     var ks=Object.keys(days).filter(function(k){return days[k]&&days[k].fatta}).sort();
     livello(); var nx="A", last="";
