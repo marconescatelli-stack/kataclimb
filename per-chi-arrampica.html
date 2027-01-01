@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<!-- KC-BUILD: per-chi-arrampica v1.0 · 2027-01-01 · PAGINA NUOVA (Marco, 1 gen 2027: «Sì» a fare di «Arrampichi già» una pagina a sé). Contiene tutto il discorso per chi arrampica già, con le parole di Marco (Bussola «Dare voce»): paura, farsi bello, il «devo», demoni, ti diverti ancora?, il ragno e la postura primaria, dal «devo» allo «scelgo», meno lezioni, le due strade. Stile e menu presi da index.html. Nessun modulo, nessuna chiamata al database. La pagina arrampichi-gia.html (questionario) non è toccata né collegata da qui. -->
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<script>if(location.hash&&location.hash.includes('access_token'))location.replace('/portale.html'+location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arrampichi già? KataClimb è nato per te. — KataClimb</title>
+<meta name="description" content="Per chi arrampica già: dalla paura al corpo, dal «devo» allo «scelgo». Perché l'alto livello è la disinvoltura, e come KataClimb ti riporta a esprimerti.">
+<meta name="keywords" content="KataClimb, arrampicata, palestra di arrampicata Roma, palestra arrampicata La Storta, Marco Nescatelli, 33 Kata, metodo arrampicata, Accademia RCC, Syncrolink">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="canonical" href="https://kataclimb.com/per-chi-arrampica.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kataclimb.com/per-chi-arrampica.html">
+<meta property="og:title" content="Arrampichi già? KataClimb è nato per te.">
+<meta property="og:description" content="Per chi arrampica già: dalla paura al corpo, dal «devo» allo «scelgo». Perché l'alto livello è la disinvoltura, e come KataClimb ti riporta a esprimerti.">
+<meta property="og:image" content="https://kataclimb.com/hero-photo.jpg">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="KataClimb">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arrampichi già? KataClimb è nato per te.">
+<meta name="twitter:description" content="Per chi arrampica già: dalla paura al corpo, dal «devo» allo «scelgo». Perché l'alto livello è la disinvoltura, e come KataClimb ti riporta a esprimerti.">
+<meta name="twitter:image" content="https://kataclimb.com/hero-photo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --chalk: #F5F0E8;
+    --rope: #D4A03C;
+    --rope-light: #E8C97A;
+    --sky: #4AADE0;
+    --sky-bg: #1B6FA0;
+    --sky-dark: #14537A;
+    --void: #0E3B54;
+    --deep: #0B2E42;
+    --rock: #8B7D6B;
+    --rock-light: #A89B8C;
+    --summit: #C45D3E;
+    --moss: #5A7A5E;
+    --sincrono: #9B7CB8;
+    --white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--chalk);
+    color: var(--void);
+    overflow-x: hidden;
+  }
+
+  /* Grain */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* === NAV === */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.25rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.4s ease;
+  }
+
+  nav.scrolled {
+    background: rgba(14,59,84,0.95);
+    backdrop-filter: blur(12px);
+    padding: 0.75rem 2rem;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+  }
+
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: var(--chalk);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-logo span { color: var(--sky); }
+
+  .nav-links {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+    align-items: center;
+  }
+
+  .nav-links a {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.7);
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .nav-links a:hover { color: var(--rope); }
+
+  .nav-links .nav-cta {
+    background: var(--rope);
+    color: var(--void);
+    padding: 0.5rem 1.2rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .nav-links .nav-cta:hover {
+    background: var(--rope-light);
+    transform: translateY(-1px);
+  }
+
+  /* Nav dropdown */
+  .nav-dropdown {
+    position: relative;
+  }
+
+  .nav-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.5rem;
+    background: rgba(14,59,84,0.97);
+    backdrop-filter: blur(12px);
+    min-width: 200px;
+    padding: 0.5rem 0;
+    border: 1px solid rgba(212,160,60,0.15);
+  }
+
+  .nav-dropdown:hover .nav-dropdown-menu {
+    display: block;
+  }
+
+  .nav-dropdown-menu a {
+    display: block;
+    padding: 0.65rem 1.2rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--chalk);
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .nav-dropdown-menu a:hover {
+    background: rgba(212,160,60,0.1);
+    color: var(--rope);
+  }
+
+  .nav-dropdown-menu a span {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--rock-light);
+    margin-top: 0.15rem;
+  }
+
+  .nav-burger {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--chalk);
+    cursor: pointer;
+    padding: 0.5rem;
+    z-index: 101;
+  }
+
+  .nav-burger svg { width: 24px; height: 24px; }
+
+  .nav-mobile {
+    display: none;
+  }
+
+  @media (max-width: 700px) {
+    .nav-links { display: none; }
+    .nav-logo { font-size: 1.1rem; }
+    nav { padding: 1rem 1.25rem; }
+    nav.scrolled { padding: 0.6rem 1.25rem; }
+
+    .nav-burger { display: flex; }
+
+    .nav-mobile {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(14,59,84,0.98);
+      backdrop-filter: blur(16px);
+      z-index: 99;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+    }
+
+    .nav-mobile.open { display: flex; }
+
+    .nav-mobile a {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--chalk);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .nav-mobile a:hover { color: var(--rope); }
+
+    .nav-mobile .mobile-cta {
+      margin-top: 1rem;
+      padding: 0.8rem 2rem;
+      background: var(--rope);
+      color: var(--void);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .nav-mobile .mobile-close {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      background: none;
+      border: none;
+      color: var(--chalk);
+      cursor: pointer;
+      padding: 0.5rem;
+    }
+  }
+
+  /* === ANIMATIONS === */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(212,160,60,0.4); }
+    50% { opacity: 0.8; box-shadow: 0 0 0 10px rgba(212,160,60,0); }
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: all 0.8s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* === HERO (HOME) === */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 5rem 2rem 2rem;
+    position: relative;
+    background: var(--void);
+    color: var(--chalk);
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('hero-photo.jpg');
+    background-size: cover;
+    background-position: center center;
+    z-index: 0;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 25% 85%, rgba(212,160,60,0.1) 0%, transparent 55%),
+      linear-gradient(180deg, rgba(11,46,66,0.82) 0%, rgba(14,59,84,0.85) 40%, rgba(20,83,122,0.8) 100%);
+    z-index: 1;
+  }
+
+  .hero-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0.04;
+  }
+
+  .hero-lines span {
+    position: absolute;
+    width: 1px;
+    background: var(--chalk);
+    top: 0;
+    height: 100%;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+  }
+
+  .hero-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--rope);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+
+  .hero-domanda {
+    font-family: 'DM Serif Display', serif;
+    font-style: normal;
+    font-size: clamp(1.6rem, 4.2vw, 2.6rem);
+    line-height: 1.3;
+    color: var(--chalk);
+    max-width: 760px;
+    margin: 0 auto 1.75rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.45s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.6rem, 6.5vw, 5rem);
+    line-height: 1.05;
+    font-weight: 400;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.6s forwards;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--rope);
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    font-weight: 300;
+    line-height: 1.75;
+    color: var(--rock-light);
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.9s forwards;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.2s forwards;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1rem 2.2rem;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary {
+    background: var(--rope);
+    color: var(--void);
+  }
+
+  .btn-primary:hover {
+    background: var(--rope-light);
+    transform: translateY(-2px);
+  }
+
+  .btn-ghost {
+    background: rgba(255,255,255,0.08);
+    color: var(--chalk);
+    border: 1px solid rgba(245,240,232,0.4);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--sky);
+    color: var(--sky);
+    transform: translateY(-2px);
+  }
+
+  .btn svg { width: 16px; height: 16px; }
+
+  /* === SECTION COMMONS === */
+  section { padding: 6rem 2rem; }
+  .container { max-width: 1060px; margin: 0 auto; }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--rope);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-desc {
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--rock);
+    max-width: 620px;
+    margin-bottom: 3rem;
+  }
+
+  /* === HOME: WHAT IS KATACLIMB === */
+  .what {
+    background: var(--chalk);
+  }
+
+  .what-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .what-numbers {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 2rem;
+  }
+
+  .what-number strong {
+    display: block;
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.5rem;
+    color: var(--rope);
+  }
+
+  .what-number span {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rock);
+  }
+
+  .what-visual {
+    min-height: 380px;
+    height: auto;
+    background: linear-gradient(160deg, var(--void) 0%, var(--sky-dark) 100%);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .what-visual::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .mode-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    border-left: 2px solid transparent;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 2;
+  }
+
+  .mode-item:hover {
+    border-left-color: var(--rope);
+    background: rgba(255,255,255,0.04);
+  }
+
+  .mode-icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    color: var(--rope);
+    opacity: 0.8;
+  }
+
+  .mode-item h4 {
+    font-size: 0.95rem;
+    color: var(--chalk);
+    font-weight: 500;
+    margin-bottom: 0.15rem;
+  }
+
+  .mode-item p {
+    font-size: 0.75rem;
+    color: var(--rock-light);
+    font-weight: 300;
+  }
+
+  /* === ESSENCE 2.0 EVENT === */
+  .essence-event {
+    background: var(--void);
+    color: var(--chalk);
+    position: relative;
+    overflow: hidden;
+    padding: 7rem 2rem;
+  }
+
+  .essence-event::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 10% 90%, rgba(212,160,60,0.1) 0%, transparent 50%),
+      radial-gradient(circle at 90% 10%, rgba(74,173,224,0.06) 0%, transparent 40%),
+      linear-gradient(180deg, var(--deep) 0%, var(--void) 100%);
+  }
+
+  .essence-event .container { position: relative; z-index: 2; }
+  .essence-event .section-title { color: var(--chalk); }
+  .essence-event .section-desc { color: var(--rock-light); }
+
+  .event-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3rem;
+    align-items: start;
+    margin-bottom: 3rem;
+  }
+
+  .event-date-box {
+    background: rgba(212,160,60,0.1);
+    border: 1px solid rgba(212,160,60,0.25);
+    padding: 2rem;
+    text-align: center;
+    min-width: 200px;
+    animation: breathe 4s ease infinite;
+  }
+
+  .event-date-box .month {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--rope);
+    margin-bottom: 0.25rem;
+  }
+
+  .event-date-box .days {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3rem;
+    color: var(--rope);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  .event-date-box .year {
+    font-size: 0.85rem;
+    color: var(--rock-light);
+    font-weight: 300;
+  }
+
+  .event-date-box .type {
+    margin-top: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sky);
+    padding: 0.3rem 0.6rem;
+    border: 1px solid rgba(74,173,224,0.3);
+    display: inline-block;
+  }
+
+  .event-what {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .event-card {
+    padding: 1.8rem;
+    background: rgba(255,255,255,0.03);
+    border-left: 2px solid var(--rope);
+    transition: all 0.3s ease;
+  }
+
+  .event-card:hover {
+    background: rgba(255,255,255,0.06);
+  }
+
+  .event-card h4 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+    color: var(--chalk);
+  }
+
+  .event-card p {
+    font-size: 0.9rem;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--rock-light);
+  }
+
+  /* Form */
+  .event-form {
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .event-form-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .event-form input, .event-form select {
+    padding: 0.9rem 1.2rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--chalk);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 300;
+    outline: none;
+    transition: border-color 0.3s ease;
+    -webkit-appearance: none;
+  }
+
+  .event-form input::placeholder { color: var(--rock-light); }
+  .event-form input:focus, .event-form select:focus { border-color: var(--rope); }
+
+  .event-form select {
+    color: var(--rock-light);
+    cursor: pointer;
+  }
+
+  .event-form select option {
+    background: var(--void);
+    color: var(--chalk);
+  }
+
+  .event-form button {
+    padding: 1rem 2rem;
+    background: var(--rope);
+    color: var(--void);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .event-form button:hover {
+    background: var(--rope-light);
+    transform: translateY(-2px);
+  }
+
+  .event-form .form-note {
+    font-size: 0.75rem;
+    color: var(--rock);
+  }
+
+  .live-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--summit);
+    border-radius: 50%;
+    margin-right: 0.5rem;
+    animation: pulse 2s ease infinite;
+  }
+
+  /* === IL PERCORSO === */
+  .percorso {
+    background: var(--chalk);
+    padding: 7rem 2rem;
+  }
+
+  .percorso-intro {
+    max-width: 620px;
+    margin-bottom: 4rem;
+  }
+
+  /* Phase timeline */
+  .phase-timeline {
+    position: relative;
+    padding-left: 60px;
+  }
+
+  .phase-timeline::before {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(
+      to bottom,
+      var(--rope) 0%,
+      var(--sky) 25%,
+      var(--moss) 45%,
+      var(--summit) 65%,
+      var(--sincrono) 82%,
+      var(--rope-light) 100%
+    );
+    opacity: 0.5;
+  }
+
+  .phase-item {
+    position: relative;
+    margin-bottom: 3rem;
+    padding-bottom: 1rem;
+  }
+
+  .phase-item:last-child { margin-bottom: 0; }
+
+  .phase-dot {
+    position: absolute;
+    left: -46px;
+    top: 4px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    font-weight: 700;
+    color: var(--void);
+  }
+
+  .phase-range {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rock);
+    margin-bottom: 0.3rem;
+  }
+
+  .phase-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem;
+    margin-bottom: 0.3rem;
+    color: var(--void);
+  }
+
+  .phase-quality {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid;
+    margin-bottom: 0.75rem;
+  }
+
+  .phase-desc {
+    font-weight: 300;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--rock);
+    max-width: 520px;
+  }
+
+  /* Portale teaser */
+  .portale-teaser {
+    margin-top: 4rem;
+    padding: 3rem;
+    background: var(--void);
+    color: var(--chalk);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .portale-teaser::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--void) 0%, var(--sky-dark) 100%);
+  }
+
+  .portale-teaser-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .portale-teaser h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .portale-teaser p {
+    font-size: 0.95rem;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--rock-light);
+    max-width: 550px;
+    margin-bottom: 0.5rem;
+  }
+
+  .portale-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .portale-feature {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rope);
+    padding: 0.4rem 0.8rem;
+    border: 1px solid rgba(212,160,60,0.2);
+  }
+
+  .portale-feature svg {
+    width: 14px; height: 14px;
+    opacity: 0.7;
+  }
+
+  /* === QUOTE === */
+  .quote-section {
+    background: var(--sky-bg);
+    color: var(--chalk);
+    padding: 5.5rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quote-section::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('quote-bg.jpg');
+    background-size: cover;
+    background-position: center 30%;
+    opacity: 0.25;
+    z-index: 0;
+  }
+
+  .quote-section .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .quote-section blockquote {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    line-height: 1.5;
+    max-width: 700px;
+    margin: 0 auto;
+    font-style: italic;
+  }
+
+  .quote-section blockquote em {
+    color: var(--rope);
+    font-style: normal;
+  }
+
+  /* === ORIGINE === */
+  .origine {
+    background: var(--deep);
+    color: var(--chalk);
+    padding: 7rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .origine::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 80% 20%, rgba(196,93,62,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 15% 80%, rgba(212,160,60,0.06) 0%, transparent 45%);
+  }
+
+  .origine .container { position: relative; z-index: 2; }
+  .origine .section-title { color: var(--chalk); }
+
+  .origine .container {
+    position: relative;
+  }
+
+  .origine-intro {
+    max-width: 620px;
+    margin-bottom: 3.5rem;
+  }
+
+  .origine-intro-text {
+    max-width: 620px;
+  }
+
+  .origine-portrait {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding-top: 1rem;
+  }
+
+  .origine-portrait img {
+    width: 180px;
+    border-radius: 8px;
+    border: 2px solid rgba(212,160,60,0.25);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+
+  @media (max-width: 900px) {
+    .origine-portrait {
+      position: static;
+      margin-bottom: 2rem;
+    }
+    .origine-portrait img {
+      width: 140px;
+    }
+  }
+
+  .origine-intro .section-desc { color: var(--rock-light); }
+
+  .origine-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(255,255,255,0.06);
+    margin-bottom: 3.5rem;
+  }
+
+  .origine-item {
+    background: var(--deep);
+    padding: 1.5rem 1.3rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    transition: all 0.3s ease;
+  }
+
+  .origine-item:hover {
+    background: rgba(255,255,255,0.03);
+  }
+
+  .origine-item svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--rope);
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+
+  .origine-item p {
+    font-size: 0.88rem;
+    font-weight: 300;
+    line-height: 1.55;
+    color: var(--rock-light);
+  }
+
+  .origine-chiusura {
+    max-width: 680px;
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.15rem, 2.8vw, 1.5rem);
+    line-height: 1.5;
+    font-style: italic;
+    color: var(--chalk);
+    border-left: 3px solid var(--rope);
+    padding-left: 1.5rem;
+  }
+
+  .origine-chiusura em {
+    font-style: normal;
+    color: var(--rope);
+  }
+
+  .origine-nome {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--rock-light);
+    margin-bottom: 1.5rem;
+    opacity: 0.7;
+  }
+
+  /* Photo strip */
+  .photo-strip {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+
+  .photo-circle {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    object-fit: cover;
+    border: 2px solid rgba(212,160,60,0.25);
+    opacity: 0.85;
+    transition: all 0.3s ease;
+  }
+
+  .photo-circle:hover {
+    opacity: 1;
+    border-color: var(--rope);
+    transform: scale(1.08);
+  }
+
+  /* Light border for light bg sections */
+  .photo-strip-light .photo-circle {
+    border-color: rgba(14,59,84,0.15);
+  }
+  .photo-strip-light .photo-circle:hover {
+    border-color: var(--rope);
+  }
+
+  @media (min-width: 900px) {
+    .photo-circle { width: 110px; height: 110px; }
+  }
+
+  @media (min-width: 1200px) {
+    .photo-circle { width: 130px; height: 130px; }
+  }
+
+  /* === SCIENZA === */
+  .scienza {
+    background: var(--chalk);
+    padding: 7rem 2rem;
+  }
+
+  .scienza-intro {
+    max-width: 620px;
+    margin-bottom: 3.5rem;
+  }
+
+  .scienza-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .scienza-item {
+    padding: 1.5rem 1.4rem;
+    border-left: 2px solid var(--rope);
+    background: rgba(14,59,84,0.03);
+    transition: all 0.3s ease;
+  }
+
+  .scienza-item:hover {
+    background: rgba(14,59,84,0.06);
+  }
+
+  .scienza-item h4 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.05rem;
+    color: var(--void);
+    margin-bottom: 0.35rem;
+  }
+
+  .scienza-item p {
+    font-size: 0.85rem;
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--rock);
+  }
+
+  .scienza-prove {
+    display: flex;
+    gap: 3rem;
+    margin-bottom: 3.5rem;
+    padding: 2rem 0;
+    border-top: 1px solid rgba(14,59,84,0.1);
+    border-bottom: 1px solid rgba(14,59,84,0.1);
+  }
+
+  .scienza-prova {
+    text-align: center;
+  }
+
+  .scienza-prova strong {
+    display: block;
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.5rem;
+    color: var(--rope);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+
+  .scienza-prova span {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rock);
+  }
+
+  .scienza-promessa {
+    background: linear-gradient(135deg, var(--void) 0%, var(--sky-dark) 100%);
+    padding: 3rem;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scienza-promessa::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('promessa-bg.jpg');
+    background-size: cover;
+    background-position: center center;
+    opacity: 0.2;
+  }
+
+  .scienza-promessa-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .scienza-promessa p {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+    line-height: 1.6;
+    color: var(--chalk);
+    font-style: italic;
+    max-width: 600px;
+  }
+
+  .scienza-promessa p em {
+    font-style: normal;
+    color: var(--rope);
+  }
+
+  .scienza-promessa .promessa-firma {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rope);
+    margin-top: 1.5rem;
+    font-style: normal;
+    display: block;
+  }
+
+  @media (max-width: 900px) {
+    .origine-grid { grid-template-columns: repeat(2, 1fr); }
+    .scienza-grid { grid-template-columns: 1fr; }
+    .scienza-prove { gap: 2rem; flex-wrap: wrap; }
+  }
+
+  @media (max-width: 600px) {
+    .origine { padding: 5rem 1.25rem; }
+    .scienza { padding: 5rem 1.25rem; }
+    .origine-grid { grid-template-columns: 1fr; }
+    .scienza-prove { gap: 1.5rem; }
+    .scienza-promessa { padding: 2rem 1.5rem; }
+  }
+
+  /* === PERCEZIONE BLOCK === */
+  .percezione-block {
+    margin-bottom: 3.5rem;
+    padding: 2.5rem 2.5rem;
+    border: 1px solid rgba(14,59,84,0.12);
+    background: rgba(14,59,84,0.03);
+    position: relative;
+  }
+
+  .percezione-block::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--rope), var(--sky));
+  }
+
+  .percezione-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--rope);
+    margin-bottom: 0.6rem;
+  }
+
+  .percezione-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.3rem, 3vw, 1.7rem);
+    color: var(--void);
+    margin-bottom: 1.5rem;
+  }
+
+  .percezione-body p {
+    font-size: 1rem;
+    font-weight: 300;
+    line-height: 1.85;
+    color: var(--rock);
+    max-width: 620px;
+    margin-bottom: 1rem;
+  }
+
+  .percezione-body p em {
+    font-style: normal;
+    color: var(--void);
+    font-weight: 500;
+  }
+
+  .percezione-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+
+  .percezione-keywords span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sky-dark);
+    padding: 0.35rem 0.8rem;
+    border: 1px solid rgba(20,83,122,0.2);
+    background: rgba(20,83,122,0.04);
+  }
+
+  @media (max-width: 600px) {
+    .percezione-block { padding: 1.8rem 1.4rem; }
+  }
+
+  /* === CTA BOTTOM === */
+  .cta-bottom {
+    background: linear-gradient(135deg, var(--void) 0%, var(--sky-dark) 100%);
+    color: var(--chalk);
+    padding: 5rem 2rem;
+    text-align: center;
+  }
+
+  .cta-bottom .section-title { color: var(--chalk); text-align: center; }
+
+  .cta-bottom-form {
+    max-width: 460px;
+    margin: 2rem auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .cta-bottom-form input, .cta-bottom-form select {
+    padding: 0.9rem 1.2rem;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--chalk);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 300;
+    outline: none;
+    transition: border-color 0.3s ease;
+  }
+
+  .cta-bottom-form input::placeholder { color: var(--rock-light); }
+  .cta-bottom-form input:focus, .cta-bottom-form select:focus { border-color: var(--rope); }
+
+  .phone-row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .phone-row select {
+    width: 100px;
+    flex-shrink: 0;
+    font-size: 0.85rem;
+  }
+
+  .phone-row input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cta-bottom-form select {
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .cta-bottom-form select option {
+    background: var(--void);
+    color: var(--chalk);
+  }
+
+  .cta-bottom-form button {
+    padding: 1rem;
+    background: var(--rope);
+    color: var(--void);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .cta-bottom-form button:hover {
+    background: var(--rope-light);
+    transform: translateY(-2px);
+  }
+
+  .cta-bottom-note {
+    font-size: 0.75rem;
+    color: var(--rock-light);
+    margin-top: 0.5rem;
+  }
+
+  .cta-bottom-note a { color: var(--rope); text-decoration: none; }
+
+  /* === STRUTTURE TEASER === */
+  .strutture-teaser {
+    background: var(--chalk);
+    padding: 4rem 2rem;
+    border-top: 1px solid rgba(14,59,84,0.08);
+  }
+
+  .strutture-inner {
+    max-width: 580px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .strutture-inner .section-label {
+    text-align: center;
+    color: var(--rock);
+  }
+
+  .strutture-inner h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.3rem, 3vw, 1.7rem);
+    color: var(--void);
+    margin-bottom: 0.75rem;
+  }
+
+  .strutture-inner p {
+    font-size: 0.92rem;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--rock);
+    margin-bottom: 1.5rem;
+  }
+
+  .strutture-form {
+    display: flex;
+    gap: 0.6rem;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .strutture-form input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.88rem;
+    background: rgba(14,59,84,0.05);
+    border: 1px solid rgba(14,59,84,0.12);
+    color: var(--void);
+    transition: border-color 0.3s ease;
+  }
+
+  .strutture-form input::placeholder {
+    color: var(--rock-light);
+  }
+
+  .strutture-form input:focus {
+    outline: none;
+    border-color: var(--rope);
+  }
+
+  .strutture-form button {
+    padding: 0.75rem 1.4rem;
+    background: var(--void);
+    color: var(--chalk);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+  }
+
+  .strutture-form button:hover {
+    background: var(--sky-dark);
+    transform: translateY(-1px);
+  }
+
+  .strutture-note {
+    font-size: 0.7rem;
+    color: var(--rock-light);
+    margin-top: 0.6rem;
+  }
+
+  @media (max-width: 600px) {
+    .strutture-teaser { padding: 3rem 1.25rem; }
+    .strutture-form { flex-direction: column; }
+    .strutture-form button { padding: 0.85rem; }
+  }
+
+  /* === FOOTER === */
+  footer {
+    background: var(--deep);
+    color: var(--rock-light);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 300;
+  }
+
+  footer a { color: var(--rope); text-decoration: none; }
+
+  .footer-links {
+    margin-top: 0.75rem;
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    font-size: 0.78rem;
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 900px) {
+    .what-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .what-visual { min-height: 320px; height: auto; }
+    .event-header { grid-template-columns: 1fr; }
+    .event-date-box { max-width: 220px; }
+    .event-what { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    section { padding: 4rem 1.25rem; }
+    .essence-event { padding: 5rem 1.25rem; }
+    .percorso { padding: 5rem 1.25rem; }
+    .what-numbers { gap: 1.5rem; }
+    .hero { padding: 5rem 1.5rem 2rem; }
+    .hero h1 { font-size: 2.3rem; }
+    .hero-domanda { font-size: 1.55rem; margin-bottom: 1.25rem; }
+    .hero-badge { 
+      font-size: 0.6rem; 
+      letter-spacing: 0.15em;
+      margin-bottom: 1.5rem;
+    }
+    .hero-sub { font-size: 0.95rem; margin-bottom: 2rem; }
+    .hero-actions { flex-direction: column; align-items: center; gap: 0.75rem; }
+    .btn { width: 100%; max-width: 320px; justify-content: center; }
+    .phase-timeline { padding-left: 50px; }
+    .phase-dot { left: -36px; width: 24px; height: 24px; font-size: 0.5rem; }
+    .phase-timeline::before { left: 18px; }
+    .portale-teaser { padding: 2rem 1.5rem; }
+    .portale-features { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+
+<!-- ═══════════════════════════════════ NAV ═══════════════════════════════════ -->
+<nav id="nav">
+  <a href="index.html#home" class="nav-logo">Kata<span>Climb</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html#metodo">Metodo</a></li>
+    <li><a href="index.html#origine">Origine</a></li>
+    <li><a href="index.html#percorso">Percorso</a></li>
+    <li><a href="libro.html">Libro</a></li>
+    <li><a href="portale.html">Portale</a></li>
+    <li class="nav-dropdown">
+      <a href="index.html#inizia" class="nav-cta">Inizia</a>
+      <div class="nav-dropdown-menu">
+        <a href="index.html#inizia">Persona <span>Percorso completo in Accademia</span></a>
+        <a href="index.html#inizia">Prodotti esclusivi <span>Per chi vuole massimizzare il tempo</span></a>
+        <a href="index.html#inizia">Azienda <span>Team building e leadership</span></a>
+        <a href="index.html#inizia">Scuole ed enti <span>Scuole, associazioni, enti</span></a>
+      </div>
+    </li>
+  </ul>
+  <button class="nav-burger" onclick="document.getElementById('mobile-menu').classList.add('open')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+  </button>
+</nav>
+
+<!-- Mobile menu -->
+<div class="nav-mobile" id="mobile-menu">
+  <button class="mobile-close" onclick="document.getElementById('mobile-menu').classList.remove('open')">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
+  <a href="index.html#home">Home</a>
+  <a href="index.html#metodo">Metodo</a>
+  <a href="index.html#origine">Origine</a>
+  <a href="index.html#percorso">Percorso</a>
+  <a href="libro.html">Libro</a>
+  <a href="portale.html">Portale</a>
+  <a href="index.html#inizia" class="mobile-cta">Persona</a>
+  <a href="index.html#inizia" class="mobile-cta" style="background:var(--sky); color:var(--void);">Prodotti esclusivi</a>
+  <a href="index.html#inizia" class="mobile-cta" style="background:var(--moss); color:var(--chalk);">Azienda</a>
+</div>
+
+
+<!-- PER CHI ARRAMPICA GIÀ -->
+<section class="scienza" id="arrampichi-gia" style="padding-top:8rem;">
+  <div class="container">
+    <div class="percezione-block fade-in" style="margin-bottom:0;">
+      <div class="percezione-label">Per chi arrampica già</div>
+      <h1 class="percezione-title">Arrampichi già? KataClimb è nato per te.</h1>
+      <div class="percezione-body">
+        <p>
+          Tu arrampichi già, ed è proprio per questo che è nato KataClimb.
+          Capita a chi arrampica da anni: sai muoverti, eppure a un certo punto
+          ti fermi e ti dici che hai solo paura di volare.
+        </p>
+        <p>
+          KataClimb è nato proprio per capire che cosa succede agli arrampicatori che non riescono più a crescere:
+          che cos'è che interrompe il loro percorso, e che cosa può farli arrampicare con disinvoltura.
+          Perché l'alto livello è questo: la disinvoltura.
+        </p>
+        <p>
+          All'inizio, per chi arrampica, il problema è la paura. Poi diventa il corpo.
+        </p>
+        <p>
+          Si comincia a pensare che la soluzione sia avere più forza. Poi pesare meno.
+          Poi sviluppare certi muscoli più di altri. Senza accorgersene, si cerca di trasformare il corpo
+          perché faccia quella cosa lì. È come voler diventare un ragno.
+        </p>
+        <p>
+          E il corpo lo dice. Le spalle crescono e si incurvano, i muscoli si squilibrano.
+          Arrivano l'ossessione del peso, e le infiammazioni che tornano, ai muscoli e ai tendini.
+          In tanti anni lo abbiamo visto succedere molte volte. Nasce da qui: usare il corpo
+          non come un corpo umano, ma come un corpo fatto per arrampicare.
+          E quello che fai al corpo è il riflesso di qualcosa di più profondo.
+        </p>
+        <p>
+          È il conflitto di base: stai combattendo la tua essenza. KataClimb fa il contrario.
+          Non trasforma il corpo per l'arrampicata: usa l'arrampicata perché il corpo diventi più corpo,
+          più umano, più in equilibrio. Arrampichi secondo la tua postura primaria, e la rafforzi.
+        </p>
+        <p>
+          Per questo l'arrampicatore fortissimo dovrebbe essere la persona più dritta al mondo. Non la più storta.
+          La soluzione non è la forza: è la conoscenza profonda di te stesso.
+        </p>
+        <p>
+          Il ragno è questo: non ti senti all'altezza, e allora cerchi di cambiarti.
+          <em>Ma tu non ti devi cambiare. Devi imparare a esprimerti.</em>
+        </p>
+        <p>
+          È il processo che offre KataClimb: lasciare andare l'idea che hai di te,
+          e lasciarti esprimere liberamente. È libertà vera.
+        </p>
+        <p>
+          E questo non vuol dire restare nel disagio, bloccato, senza divertirti.
+          Quando lo affronti e ti esprimi liberamente, ti sblocchi. Perché torni a farlo per gioco: torni a partecipare.
+          Anche il livello sale, e le difficoltà si smorzano. Non le combatti più: cominci a comprenderle.
+          Perché torni a giocare, attraversandole e divertendoti.
+          E ti diverti perché percepisci quello che stai facendo, e lo scegli.
+        </p>
+        <p>
+          Non lo devi più fare: lo scegli. E non scegli di arrampicare: scegli di esprimerti.
+          Scegli di divertirti, di gioire di ciò che fai, di comprendere ciò che fai.
+          Gioisci perché ti senti parte di quello che fai. Non è un obbligo.
+        </p>
+        <p>
+          Quella paura ha tanti nomi: farsi male, non essere abbastanza,
+          non essere all'altezza, essere rifiutati. E poi c'è <em>il farsi bello</em>,
+          cioè il dover essere quello forte, il vincitore, quello che la porta in catena
+          senza mai cadere e che non può sbagliare.
+        </p>
+        <p>
+          Il problema è proprio quel «devo», perché lì dentro la debolezza non è prevista.
+          Sotto ci sono domande che restano aperte, e che spesso non sappiamo nemmeno di farci:
+          <em>se io cado, chi mi può sostenere?</em> E come? Sarà in grado di farlo?
+          Saprà accettarmi per quello che sono?
+        </p>
+        <p>
+          Così il movimento si irrigidisce e si perde il godimento di quello che si fa.
+          L'arrampicata diventa frustrante: non è più «vado a giocare»,
+          è «devo andare ad arrampicare, e devo portare a casa dei risultati».
+        </p>
+        <p>
+          Chiediti una cosa: quando arrampichi, ti sei mai divertito? E se sì, ti diverti ancora?
+          O stai solo cercando di salire di livello? Lo fai per divertirti, o perché lo devi fare,
+          perché devi riuscirci, perché senti questa necessità di arrampicare?
+          Magari ti dici che ti fa bene. Ma quel «farti bene» che cos'è:
+          un rapporto di dipendenza, o un rapporto equilibrato, di armonia?
+        </p>
+        <p>
+          Noi questi li chiamiamo <em>demoni</em>. Sono la riprova sociale e quello che pensi di te:
+          il sentirsi in difetto, il non avere valore, il non sentirsi visti,
+          il bisogno di farsi vedere, la paura del rifiuto. In parete escono fuori tutti,
+          perché l'arrampicata li fa vedere a chi sa guardare.
+        </p>
+        <p>
+          Li puoi nascondere dietro la competizione, ma è una forzatura.
+          E a forza di nascondere, per paura di non apparire giusto,
+          finisci per nasconderti a te stesso, e non vedi più quali sono le tue difficoltà.
+          Lì non c'è più armonia: stai solo producendo, come dentro una catena di montaggio,
+          e di poetico e di romantico resta poco. Sono loro che alla fine
+          ti fanno vivere male la tua passione.
+        </p>
+        <p>
+          Così si consuma l'essenza stessa, perché resta una direzione sola: migliorare, sempre.
+          Ma quel miglioramento da dove nasce? E verso dove va?
+        </p>
+        <p>
+          Noi non parliamo più di una direzione. Il miglioramento c'è, ma smette di essere
+          una linea e diventa una sfera: si espande in tutte le direzioni, e comprende tutto.
+          Vuol dire cogliere tutto ciò che esce, e accettare tutto ciò che fa parte del gioco.
+          <em>Perché tutto è gioco.</em>
+        </p>
+        <p>
+          KataClimb è per chi vuole andarci davvero, e affrontarli.
+          La forza ce l'hai già. Quello che ti serve è un'alfabetizzazione profonda,
+          un linguaggio per sentirti. Per questo lavoriamo sui Kata: diamo valore a ciò che sei,
+          perché è quello che porti in alto. Dov'è la tua vetta?
+        </p>
+        <p>
+          <em>Da lì ti liberi, godi di quello che compi e procedi con disinvoltura.</em>
+        </p>
+        <p>
+          Tu arrampichi già: bravo, perfetto. Hai una coscienza corporea più espansa,
+          e quello che ti proponiamo lo interiorizzi più in fretta.
+          Per questo avrai bisogno di meno lezioni rispetto agli altri: di solito la metà.
+          Se serve, se ne fanno di più. Quello che resta da fare è alfabetizzarla:
+          dare a quella coscienza il linguaggio di KataClimb.
+        </p>
+        <p>
+          Lo puoi fare in due modi. Con gli intensivi KataClimb, tenuti da Marco Nescatelli.
+          Oppure, se sei di Roma, all'Accademia RCC, con gli istruttori dell'Accademia.
+        </p>
+        <p style="margin-top:1.5rem;">
+          <a href="index.html" style="color:inherit;">← Torna alla home di KataClimb</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>KataClimb® è un brand di <a href="https://syncrolink.co/" target="_blank" style="color:var(--rock-light); text-decoration:none;">Syncrolink Ltd</a> · London, UK · Company N. 16800382</p>
+  <div class="footer-links">
+    <a href="https://www.instagram.com/marco_nescatelli/" target="_blank">Instagram</a>
+    <a href="libro.html">Il Libro</a>
+    <a href="portale.html">Portale</a>
+    <a href="https://syncrolink.co/" target="_blank">Syncrolink</a>
+    <a href="index.html#strutture">Porta KataClimb nella tua struttura</a>
+  </div>
+</footer>
+
+<script>
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Mobile menu
+  function closeMobile() {
+    document.getElementById('mobile-menu').classList.remove('open');
+  }
+
+  // Fade-in on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.05 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
