@@ -91,6 +91,7 @@ Regola attiva dal 9/11/2026 (`monitor_regola_dal()`); prima vale lo storico (fog
 - Testi mai sotto i 13px.
 - Mai `var(--text3)` (grigio chiaro) su dati operativi.
 - Bottoni di azione primaria scuri, mai grigi.
+- **Guida, non parole generiche (Marco, 29 dic 2026).** In KataClimb ogni indicazione data a una persona che pratica (testi, voce, figure degli esercizi) dice la **direzione**, il **verso** e il **punto di riferimento esatto**, e dice **cosa si deve sentire** quando ci si è. Mai parole larghe come "espansione della cassa toracica": si dice "le costole basse scendono verso il bacino e verso terra, fino a toccare il pavimento con la schiena". Nelle figure la parte che si muove è sempre evidenziata, con frecce o cerchi rossi; le mani si vedono sempre, aperte e con il pollice. Il ritmo è quello che calma: mai mettere fretta, piuttosto meno ripetizioni. Lo scopo è sviluppare la percezione e stare vicino alla persona nella pratica.
 - Tono dei testi: diretto, caldo, mai da guru. Metafore verticali (volare, vetta, cordata) benvenute. Il cliente è l'eroe, mai promesse miracolose. Niente CTA basate su paura o scarsità.
 
 ## Come lavorare
@@ -99,6 +100,7 @@ Regola attiva dal 9/11/2026 (`monitor_regola_dal()`); prima vale lo storico (fog
 - Nella descrizione della PR: cosa è stato modificato, quali file, cosa verificare sull'anteprima.
 - Non toccare file fuori dal perimetro del task.
 - Documentazione di dettaglio (quando presente) in `/docs`: consultarla prima di lavorare su portale, DB o infrastruttura.
+- **Rituali a corpo libero** (`mobilita-bacino-anche.html`, `invito-rituali.html`): il documento di riferimento è `docs/MASTER-RITUALI.md`. Leggerlo prima di toccare l'app e aggiornarlo nella stessa PR a ogni modifica (cosa è cambiato, cosa è online e cosa solo su dev, errori e rimedi).
 
 ## Pagine che non si toccano
 
