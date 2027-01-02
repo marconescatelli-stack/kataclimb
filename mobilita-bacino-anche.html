@@ -48,7 +48,9 @@ p{margin:0}
 .fig svg{display:block;width:100%;height:auto}
 .fig canvas{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab;border-radius:12px}
 .thumb img{display:block;width:100%;border-radius:12px}
-.figbox{position:relative}
+.figbox{position:relative;touch-action:pan-y}
+html,body{touch-action:manipulation}
+.rot,.tools button,.ctl button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .rot{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:52px;padding:0;border-radius:12px;font-size:1.7rem;line-height:1;background:rgba(42,43,48,.72);color:var(--ink);border:1px solid var(--line)}
 #rotl{left:4px}#rotr{right:4px}
 #draghint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--btn);color:var(--btn-ink);font-size:.85rem;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;animation:sway 1.6s ease-in-out infinite}
@@ -396,7 +398,7 @@ var RIT=(window.RIT_LANG&&window.RIT_LANG!=="it"&&window.RIT_L)||null, T=functio
     if(D[s]!==undefined)r=D[s]; else if(D[c]!==undefined)r=a+D[c]+z;
     else{ for(j=0;j<P.length&&r===null;j++){ m=P[j][0].exec(c); if(m)r=a+P[j][1](m,T)+z } if(r===null)r=a+seg(c)+z }
     MEMO[s]=r; OUT[r]=1; return r };
-  Tfatto=function(s){ OUT[s]=1; return s }; Tgia=function(s){ return OUT[s]===1 };
+  Tfatto=function(s){ OUT[s]=1; delete MISS[s]; return s }; Tgia=function(s){ return OUT[s]===1 };
   var ATT=["aria-label","placeholder","title","alt"], GG=RIT.giorni;
   function salta(el){ return !el||/^(SCRIPT|STYLE|TEXTAREA)$/.test(el.nodeName)||(el.nodeName==="OPTION"&&!!el.parentNode&&el.parentNode.id==="vsel") }
   function testo(nd){ var p=nd.parentNode; if(!p||salta(p))return; var v=nd.data, r;
@@ -1230,7 +1232,7 @@ function beep(f,d){ if(!voiceOn())return; try{ ac=ac||new (window.AudioContext||
 function show(){
   var g=SEG[idx], e=EX[g[0]];
   if(curEx!==g[0]){ curEx=g[0]; if(!G)$("fig").innerHTML=draw(e); $("name").textContent=(g[0]+1)+". "+e.n; if(G)$("musc").textContent=G.mtext(g[0]); $("check").textContent=e.k;
-    $("steps").innerHTML=T(e.cue).split(". ").map(function(s,i){return '<li><b>0'+(i+1)+'</b><span>'+s.replace(/\.$/,"")+'.</span></li>'}).join("");
+    $("steps").innerHTML=T(e.cue).split(". ").map(function(s,i){return '<li><b>0'+(i+1)+'</b><span>'+Tfatto(s.replace(/\.$/,"")+'.')+'</span></li>'}).join("");
     $("phase").textContent="Esercizio "+(g[0]+1)+" di "+EX.length+" · "+e.ph;
     EX.forEach(function(_,i){$("row"+i).setAttribute("aria-current",i===g[0]?"true":"false")}); }
   if(curIdx!==idx){ curIdx=idx; var n=SEG[idx+1];
@@ -1544,6 +1546,10 @@ renderDiary();
   }
 })();
 loadV();
+// Niente ingrandimento della pagina mentre si usa la figura (Marco, 2 gen 2027: "quando clicchi sulle frecce tende a ingrandire l'immagine").
+// Il doppio tocco sulle frecce e sui tasti non ingrandisce più, e il pizzico a due dita sulla figura non sposta la pagina: la figura si ingrandisce con + e −.
+try{ [].forEach.call(document.querySelectorAll(".rot,.tools button,.ctl button"),function(b){ var t0=0; b.addEventListener("touchend",function(ev){ var n=Date.now(); if(n-t0<450){ ev.preventDefault(); b.click() } t0=n },{passive:false}) });
+  ["gesturestart","gesturechange"].forEach(function(g){ document.querySelector(".figbox").addEventListener(g,function(ev){ ev.preventDefault() },{passive:false}) }); }catch(e){}
 try{ if(localStorage.getItem("auto")==="1")$("auto").checked=true }catch(e){}
 $("auto").onchange=function(){ try{localStorage.setItem("auto",this.checked?"1":"0")}catch(e){} };
 $("vsel").onchange=function(){ try{localStorage.setItem(RIT?"voceNome_"+RIT.lingua:"voceNome",VL[+this.value]?VL[+this.value].name:"")}catch(e){} say("Questa è la voce dei comandi."); };
