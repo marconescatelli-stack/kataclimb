@@ -34,7 +34,7 @@ Questo repository contiene **solo le pagine web**. Worker e database stanno altr
 Le pagine pubbliche restano nella radice: spostarle cambia l'indirizzo su kataclimb.com.
 
 ## Infrastruttura esterna (NON in questo repo)
-- **Cloudflare Workers**: `stripe-worker`, `kataclimb-notifiche`, `kc-lead`, ecc.
+- **Cloudflare Workers**: `stripe-worker`, `kataclimb-notifiche`, `kc-lead`, `kc-inserisci-contatto` (crea gli accessi: segreteria e invito ai Rituali; v1.7 dal 1 gen 2027), ecc.
   (funnel pagamenti, notifiche, lead). Deploy separato su Cloudflare.
 - **Supabase** (`wbtougychlhnlcnonqge`): database, RPC, auth. Gestito via SQL/MCP.
 
