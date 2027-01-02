@@ -108,7 +108,7 @@ Regola della rotazione: fatta la A si propone la B, poi la C, poi di nuovo la A.
 - Equilibrio: figure da rivedere (albero, braccia dell'angelo); tempi di tenuta da provare.
 - Vista ridotta del Profilo per chi entra dall'invito (solo app e profilo; i corsi si accendono dopo): serve un modo per riconoscerli senza toccare gli altri iscritti.
 - Diario settimanale: oggi mostra solo la parte inferiore.
-- Abbonamento a pagamento. **Deciso da Marco il 2 gen 2027: 20 € l'anno, senza mese di prova, per chi si iscrive da quel giorno in poi.** Da fare: chi vende (quale delle quattro entità incassa), pagina d'iscrizione e pagamento, cosa succede a chi oggi la usa in prova. Finché il pagamento non esiste, in pagina resta la riga "Area di prova".
+- Abbonamento a pagamento. **Deciso da Marco il 2 gen 2027: 20 € l'anno, senza mese di prova, per chi si iscrive da quel giorno in poi.** Si vende dal sito, non dagli store: le campagne portano direttamente alla pagina di vendita. Pagamento con Stripe, incassa Syncrolink (come per gli intensivi), prodotto annuale nuovo con la sua etichetta. Da fare, in ordine: traduzione, prodotto su Stripe, pagina di vendita (prima in spagnolo), video per le campagne. Da decidere: cosa succede a chi oggi la usa in prova. Finché il pagamento non esiste, in pagina resta la riga "Area di prova".
 - Applicazione indipendente dal portale: indirizzo suo, tasto "Installa" (Android), uso senza rete, accesso e abbonamento suoi. Per App Store e Google Play servono in più un involucro e gli account da sviluppatore.
 - Spagnolo: parte superiore ed equilibrio, pagina d'invito, mail della password, nome dell'icona sulla Home. Poi inglese.
 - Video di presentazione in italiano, inglese e spagnolo (Marco, 2 gen 2027).
