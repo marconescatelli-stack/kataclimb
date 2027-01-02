@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rituali">
-<!-- Lingua: ?lang=es (o it) nell'indirizzo, poi resta scelta sul telefono. Senza scelta: italiano. -->
-<script>(function(){var l="it";try{var m=/[?&]lang=(it|es)(&|$)/.exec(location.search);if(m){l=m[1];localStorage.setItem("lingua",l)}else l=localStorage.getItem("lingua")||"it"}catch(e){}if(l!=="es")l="it";window.RIT_LANG=l;if(l!=="it"){document.documentElement.lang=l;document.write('<style id="ritwait">body{visibility:hidden}</style><script src="rituali-'+l+'.js?v=1"><\/script>');setTimeout(function(){var w=document.getElementById("ritwait");if(w&&w.parentNode)w.parentNode.removeChild(w)},4000)}})();</script>
+<!-- Lingua: 1) ?lang=es (o it) nell'indirizzo; 2) la scelta fatta con i bottoni, che resta sul telefono; 3) senza scelta, la lingua del telefono: spagnolo se il telefono è in spagnolo (Spagna, Sud America…), altrimenti italiano. (Marco, 2 gen 2027) -->
+<script>(function(){var l="it";try{var m=/[?&]lang=(it|es)(&|$)/.exec(location.search);if(m){l=m[1];localStorage.setItem("lingua",l)}else l=localStorage.getItem("lingua")||""}catch(e){}if(!l){try{var n=((navigator.languages&&navigator.languages[0])||navigator.language||"it").slice(0,2).toLowerCase();l=n==="es"?"es":"it"}catch(e){l="it"}}if(l!=="es")l="it";window.RIT_LANG=l;if(l!=="it"){document.documentElement.lang=l;document.write('<style id="ritwait">body{visibility:hidden}</style><script src="rituali-'+l+'.js?v=1"><\/script>');setTimeout(function(){var w=document.getElementById("ritwait");if(w&&w.parentNode)w.parentNode.removeChild(w)},4000)}})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Rituali a corpo libero</title>
