@@ -9,7 +9,7 @@ Pratica guidata a corpo libero dentro il portale KataClimb: una figura 3D mostra
 
 - È un'applicazione **KataClimb** (il metodo). Non è un corso dell'Accademia RCC.
 - Oggi è in **area di prova**: chi la usa è invitato, non paga, e sarà avvisato prima che diventi a pagamento. Nessun pagamento parte in automatico (decisione di Marco, 1 gen 2027).
-- Lingue: italiano e, su dev, spagnolo (parte inferiore e tutta l'interfaccia). Inglese più avanti. Vedi §11.
+- Lingue: italiano e spagnolo (parte inferiore e tutta l'interfaccia). Inglese più avanti. Vedi §11.
 
 ## 2. File
 
@@ -68,21 +68,22 @@ Regola della rotazione: fatta la A si propone la B, poi la C, poi di nuovo la A.
 - Chi entra dall'invito è un normale `allievo` senza corsi: oggi non si distingue dagli altri iscritti.
 - Il codice del servizio **non sta in questo repo**: sta su Cloudflare. Versione online: **v1.7**. Si controlla aprendo `/health` sull'indirizzo del servizio.
 
-## 7. Cosa è online e cosa no (1 gen 2027)
+## 7. Cosa è online e cosa no (2 gen 2027)
 
-**In produzione (kataclimb.com):**
+**In produzione (kataclimb.com), dal 2 gen 2027 con il sì di Marco:**
 - le tre parti, con superiore ed equilibrio visibili solo al creator;
-- equilibrio in una seduta sola (con l'angelo);
-- salvataggio del diario che si riprova fino a tre volte, tiene da parte la lezione sul telefono se non passa e la salva alla riapertura; schermata finale che si chiude da sola;
-- riga "Area di prova";
-- pagina d'invito con la strada per chi ha già un accesso.
-
-**Solo su dev (da pubblicare con il sì di Marco):**
 - seduta segnata come fatta solo se almeno il 60% è stato eseguito davvero; stato "iniziata"; bottone "Non l'ho fatta, stavo solo guardando";
 - equilibrio in tre sedute A/B/C con il muro disegnato;
 - diario delle parti nuove e nota per esercizio dell'equilibrio;
 - seduta B del bacino: cerchi sul fianco che cambiano verso a ogni giro; appoggio su una gamba con primo giro più corto (30 s, poi 60 s);
-- spagnolo (2 gen 2027): scelta Italiano / Español in alto, parte inferiore A, B, C e interfaccia tradotte, voce spagnola. Vedi §11.
+- spagnolo: scelta Italiano / Español in alto, parte inferiore A, B, C e interfaccia tradotte, voce spagnola (§11);
+- salvataggio del diario che si riprova fino a tre volte, tiene da parte la lezione sul telefono se non passa e la salva alla riapertura; schermata finale che si chiude da sola;
+- riga "Area di prova";
+- pagina d'invito con la strada per chi ha già un accesso.
+
+**Solo su dev:** niente.
+
+**Come si pubblica:** dev e main hanno storie diverse e una richiesta diretta da dev a main va in conflitto. Si apre un ramo da main (`claude/prod-…`), ci si portano i file da dev, e si unisce quello in main.
 
 ## 8. Errori incontrati e rimedi
 
@@ -103,12 +104,12 @@ Regola della rotazione: fatta la A si propone la B, poi la C, poi di nuovo la A.
 
 ## 10. Aperti
 
-- Pubblicare le modifiche ferme su dev (§7).
 - Parte superiore, seduta B: tre tenute del collo contro la mano (davanti, destra, sinistra).
 - Equilibrio: figure da rivedere (albero, braccia dell'angelo); tempi di tenuta da provare.
 - Vista ridotta del Profilo per chi entra dall'invito (solo app e profilo; i corsi si accendono dopo): serve un modo per riconoscerli senza toccare gli altri iscritti.
 - Diario settimanale: oggi mostra solo la parte inferiore.
 - Abbonamento a pagamento. **Deciso da Marco il 2 gen 2027: 20 € l'anno, senza mese di prova, per chi si iscrive da quel giorno in poi.** Si vende dal sito, non dagli store: le campagne portano direttamente alla pagina di vendita. Pagamento con Stripe, incassa Syncrolink (come per gli intensivi), prodotto annuale nuovo con la sua etichetta. Da fare, in ordine: traduzione, prodotto su Stripe, pagina di vendita (prima in spagnolo), video per le campagne. Da decidere: cosa succede a chi oggi la usa in prova. Finché il pagamento non esiste, in pagina resta la riga "Area di prova".
+- Nome dell'applicazione da vendere, uguale nelle tre lingue: **KataUp** (Marco, 2 gen 2027). Sotto il nome, una riga tradotta che dice cosa fa. Sul portale resta "Rituali a corpo libero" finché non si decide altro.
 - Applicazione indipendente dal portale: indirizzo suo, tasto "Installa" (Android), uso senza rete, accesso e abbonamento suoi. Per App Store e Google Play servono in più un involucro e gli account da sviluppatore.
 - Spagnolo: parte superiore ed equilibrio, pagina d'invito, mail della password, nome dell'icona sulla Home. Poi inglese.
 - Video di presentazione in italiano, inglese e spagnolo (Marco, 2 gen 2027).
