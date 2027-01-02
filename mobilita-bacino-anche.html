@@ -13,6 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rituali">
+<!-- Lingua: ?lang=es (o it) nell'indirizzo, poi resta scelta sul telefono. Senza scelta: italiano. -->
+<script>(function(){var l="it";try{var m=/[?&]lang=(it|es)(&|$)/.exec(location.search);if(m){l=m[1];localStorage.setItem("lingua",l)}else l=localStorage.getItem("lingua")||"it"}catch(e){}if(l!=="es")l="it";window.RIT_LANG=l;if(l!=="it"){document.documentElement.lang=l;document.write('<style id="ritwait">body{visibility:hidden}</style><script src="rituali-'+l+'.js?v=1"><\/script>');setTimeout(function(){var w=document.getElementById("ritwait");if(w&&w.parentNode)w.parentNode.removeChild(w)},4000)}})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Rituali a corpo libero</title>
@@ -160,7 +162,7 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 .back{color:var(--muted);text-decoration:none;font-size:.9rem;align-self:flex-start}
 #sesbar .label{margin-right:4px}
 #sesbar button,#latobar button{padding:8px 13px;border-radius:10px}
-#sesbar button[aria-pressed="true"],#latobar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+#sesbar button[aria-pressed="true"],#latobar button[aria-pressed="true"],#linguabar button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 /* il blu dice dove ti trovi: parte del corpo e seduta della parte superiore (Marco, 29 dic 2026) */
 #partebar button[aria-pressed="true"],#supbar button[aria-pressed="true"],#equbar button[aria-pressed="true"],#notaescome button[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
@@ -178,7 +180,8 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 <body>
 <div id="gate"><div><h1 id="gateh">Rituali a corpo libero</h1><p id="gatemsg">Controllo l'accesso…</p><form id="gatego" hidden><label for="gmail">Email</label><input id="gmail" type="email" autocomplete="username" required><label for="gpw">Password</label><input id="gpw" type="password" autocomplete="current-password" required><button type="submit" class="gbtn" id="gbtn">Entra</button><p id="gerr" role="alert"></p></form><p id="gatehint" hidden>Entri con Google o hai dimenticato la password? <a href="portale.html">Entra dal portale</a>, poi torna su questa pagina: ti riconosce da sola.</p></div></div>
 <div class="wrap" hidden>
-  <a class="back" href="portale.html">&#8249; Torna al portale</a>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><a class="back" href="portale.html">&#8249; Torna al portale</a>
+  <span id="linguabar" role="group" aria-label="Lingua" style="display:flex;gap:6px"><button type="button" data-l="it" aria-pressed="true" style="min-height:44px;padding:0 12px;font-size:.85rem">Italiano</button><button type="button" data-l="es" aria-pressed="false" style="min-height:44px;padding:0 12px;font-size:.85rem">Español</button></span></div>
   <header class="top">
     <h1>Rituali a corpo libero</h1>
     <span style="display:flex;gap:8px;align-items:center"><span id="sesbar" role="group" aria-label="Scegli la seduta"><span class="label">Seduta</span><button type="button" data-s="A" aria-pressed="true">A</button><button type="button" data-s="B" aria-pressed="false">B</button><button type="button" data-s="C" aria-pressed="false">C</button></span><span class="chip" id="rest" title="Tempo che resta">0:00</span></span>
@@ -362,6 +365,59 @@ select{font:500 .92rem var(--body);background:var(--surface);color:var(--ink);bo
 </div>
 
 <script>try{ if(/[?&]parte=superiore/.test(location.search))document.getElementById("gateh").textContent="Rituali a corpo libero · parte superiore" }catch(e){}</script>
+<script>
+/* LINGUE (2 gen 2027). I testi e i dati della pagina restano in italiano: sono anche chiavi (nomi degli esercizi nel diario, ripetizioni fissate, posizioni).
+   La traduzione si fa in uscita: quello che va a schermo e quello che dice la voce passa da T(). Il dizionario di ogni lingua sta in un file suo (rituali-es.js).
+   Senza dizionario, o con lingua "it", T() restituisce il testo com'è. Una frase che manca nel dizionario resta in italiano: non si rompe niente. */
+var RIT=(window.RIT_LANG&&window.RIT_LANG!=="it"&&window.RIT_L)||null, T=function(s){return s}, Tfatto=function(s){return s}, Tgia=function(){return false}, Tmanca=function(s){ return !!(RIT&&window.__ritMiss&&window.__ritMiss[s]) };
+(function(){
+  function via(){ var w=document.getElementById("ritwait"); if(w&&w.parentNode)w.parentNode.removeChild(w) }
+  try{ var lb=document.getElementById("linguabar"); if(lb)[].forEach.call(lb.querySelectorAll("button"),function(b){ b.setAttribute("aria-pressed",b.getAttribute("data-l")===(window.RIT_LANG||"it")?"true":"false"); b.onclick=function(){ try{localStorage.setItem("lingua",b.getAttribute("data-l"))}catch(e){} location.replace(location.pathname+location.search.replace(/([?&])lang=[a-z]+&?/,"$1").replace(/[?&]$/,"")) } }) }catch(e){}
+  if(!RIT){ via(); return }
+  try{
+  var D=Object.create(null), P=RIT.p||[], Q=RIT.q||[], OUT=Object.create(null), MEMO=Object.create(null), IDX=Object.create(null), LET=/[A-Za-zÀ-ÿ]/, MISS=window.__ritMiss={};
+  Object.keys(RIT.d).forEach(function(k){ D[k]=RIT.d[k] });
+  Object.keys(D).forEach(function(k){ var c=k.charAt(0); (IDX[c]=IDX[c]||[]).push(k) });
+  Object.keys(IDX).forEach(function(c){ IDX[c].sort(function(a,b){return b.length-a.length}) });
+  function una(k){ return k.indexOf(" ")<0 }
+  function seg(s){ var o="", i=0, n=s.length, cop="";
+    while(i<n){ var ch=s.charAt(i), hit=null, j, m;
+      if(i===0||!LET.test(s.charAt(i-1))){
+        for(j=0;j<Q.length&&!hit;j++){ Q[j][0].lastIndex=i; m=Q[j][0].exec(s); if(m&&m.index===i)hit=[m[0].length,Q[j][1](m,T)] }
+        var L=IDX[ch]; if(!hit&&L)for(j=0;j<L.length;j++){ var k=L[j]; if(s.substr(i,k.length)!==k)continue; var dopo=s.charAt(i+k.length);
+          if(LET.test(dopo)&&LET.test(k.charAt(k.length-1)))continue;
+          if(una(k)){ var pre=s.slice(Math.max(0,i-2),i); if(!(i===0||/(\. |· |: |, |“)$/.test(pre))||!(dopo===""||/[.,:·”?!]/.test(dopo)||s.substr(i+k.length,2)===" ·"))continue }
+          hit=[k.length,D[k]]; break } }
+      if(hit){ o+=hit[1]; i+=hit[0] } else { o+=ch; cop+=ch; i++ } }
+    if(/[A-Za-zÀ-ÿ]{3}/.test(cop))MISS[s]=cop;
+    return o }
+  T=function(s){ if(typeof s!=="string"||!s||!LET.test(s))return s; if(OUT[s]===1)return s; if(MEMO[s]!==undefined)return MEMO[s];
+    var a=/^\s*/.exec(s)[0], z=/\s*$/.exec(s)[0], c=s.slice(a.length,s.length-z.length), r=null, j, m;
+    if(D[s]!==undefined)r=D[s]; else if(D[c]!==undefined)r=a+D[c]+z;
+    else{ for(j=0;j<P.length&&r===null;j++){ m=P[j][0].exec(c); if(m)r=a+P[j][1](m,T)+z } if(r===null)r=a+seg(c)+z }
+    MEMO[s]=r; OUT[r]=1; return r };
+  Tfatto=function(s){ OUT[s]=1; return s }; Tgia=function(s){ return OUT[s]===1 };
+  var ATT=["aria-label","placeholder","title","alt"], GG=RIT.giorni;
+  function salta(el){ return !el||/^(SCRIPT|STYLE|TEXTAREA)$/.test(el.nodeName)||(el.nodeName==="OPTION"&&!!el.parentNode&&el.parentNode.id==="vsel") }
+  function testo(nd){ var p=nd.parentNode; if(!p||salta(p))return; var v=nd.data, r;
+    if(GG&&p.nodeName==="SMALL"&&p.parentNode&&p.parentNode.parentNode&&p.parentNode.parentNode.id==="ddots"){ r=GG[[].indexOf.call(p.parentNode.parentNode.children,p.parentNode)]||v }
+    else if(p.closest&&p.closest("#dlist")){ m=/^Lezione (troppo facile|giusta|troppo difficile)\. /.exec(v); r=m?T("Lezione "+m[1]+". ")+v.slice(m[0].length):v }
+    else r=T(v);
+    if(r!==v)nd.data=r }
+  var m;
+  function elem(el){ if(el.nodeType===3){testo(el);return} if(el.nodeType!==1||/^(SCRIPT|STYLE)$/.test(el.nodeName))return;
+    ATT.forEach(function(a){ var v=el.getAttribute&&el.getAttribute(a); if(v){ var r=T(v); if(r!==v)el.setAttribute(a,r) } });
+    if(salta(el))return; for(var c=el.firstChild;c;c=c.nextSibling)elem(c) }
+  try{ document.title=T(document.title) }catch(e){}
+  elem(document.body);
+  new MutationObserver(function(ms){ ms.forEach(function(x){
+    if(x.type==="characterData")testo(x.target);
+    else if(x.type==="attributes"){ var v=x.target.getAttribute(x.attributeName); if(v){ var r=T(v); if(r!==v)x.target.setAttribute(x.attributeName,r) } }
+    else [].forEach.call(x.addedNodes,elem) }) }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATT});
+  }catch(e){ RIT=null; T=function(s){return s}; Tfatto=T; Tgia=function(){return false} }
+  via();
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 var F=170; // linea del pavimento
@@ -1163,10 +1219,10 @@ function girato(){ $("draghint").hidden=true; try{localStorage.setItem("girato",
 function voiceOn(){return $("voice").checked}
 // Voce del telefono, rallentata. Nessun'altra voce: quella naturale toglieva l'audio alla pagina.
 var VL=[];
-function say(t){ if(!voiceOn())return; try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang="it-IT"; u.rate=.85; var v=VL[+$("vsel").value]; if(v)try{u.voice=v}catch(x){} speechSynthesis.speak(u);}catch(e){} }
+function say(t){ if(!voiceOn())return; try{ speechSynthesis.cancel(); var tt=T(t), es=!!RIT&&(tt!==t||Tgia(t)||!/[A-Za-zÀ-ÿ]{3}/.test(t)); if(Tmanca(t)){ tt=t; es=false } /* una frase non ancora tradotta, anche solo in parte, si dice intera in italiano con la voce italiana */ var u=new SpeechSynthesisUtterance(tt); u.lang=es?RIT.voce:"it-IT"; u.rate=.85; var v=VL[+$("vsel").value]; if(v&&(es||!RIT))try{u.voice=v}catch(x){} speechSynthesis.speak(u);}catch(e){} }
 // Scelta della voce tra quelle italiane del telefono, e della velocità
-function loadV(){ try{ var seen={}, vs=speechSynthesis.getVoices().filter(function(v){ if(!/^it/i.test(v.lang)||seen[v.name])return false; seen[v.name]=1; return true; }), sel=$("vsel"), want=""; if(!vs.length)return;
-  try{want=localStorage.getItem("voceNome")||""}catch(e){} VL=vs; sel.textContent="";
+function loadV(){ try{ var seen={}, vs=speechSynthesis.getVoices().filter(function(v){ if(v.lang.slice(0,2).toLowerCase()!==(RIT?RIT.lingua:"it")||seen[v.name])return false; seen[v.name]=1; return true; }), sel=$("vsel"), want=""; if(!vs.length)return;
+  try{want=localStorage.getItem(RIT?"voceNome_"+RIT.lingua:"voceNome")||""}catch(e){} VL=vs; sel.textContent="";
   vs.forEach(function(v,i){ var o=document.createElement("option"); o.value=i; o.textContent=v.name; if(v.name===want)o.selected=true; sel.appendChild(o); });
   $("vrow").hidden=vs.length<2; }catch(e){} }
 try{ speechSynthesis.onvoiceschanged=loadV; }catch(e){}
@@ -1174,7 +1230,7 @@ function beep(f,d){ if(!voiceOn())return; try{ ac=ac||new (window.AudioContext||
 function show(){
   var g=SEG[idx], e=EX[g[0]];
   if(curEx!==g[0]){ curEx=g[0]; if(!G)$("fig").innerHTML=draw(e); $("name").textContent=(g[0]+1)+". "+e.n; if(G)$("musc").textContent=G.mtext(g[0]); $("check").textContent=e.k;
-    $("steps").innerHTML=e.cue.split(". ").map(function(s,i){return '<li><b>0'+(i+1)+'</b><span>'+s.replace(/\.$/,"")+'.</span></li>'}).join("");
+    $("steps").innerHTML=T(e.cue).split(". ").map(function(s,i){return '<li><b>0'+(i+1)+'</b><span>'+s.replace(/\.$/,"")+'.</span></li>'}).join("");
     $("phase").textContent="Esercizio "+(g[0]+1)+" di "+EX.length+" · "+e.ph;
     EX.forEach(function(_,i){$("row"+i).setAttribute("aria-current",i===g[0]?"true":"false")}); }
   if(curIdx!==idx){ curIdx=idx; var n=SEG[idx+1];
@@ -1208,9 +1264,9 @@ function anim(ts){
 function begin(m,secs){ mode=m; left=secs; end=Date.now()+secs*1000; lastBeep=-1; clearInterval(tick); tick=setInterval(step,200); step(); }
 // Voce senza tagli, parte superiore (Marco, 29 dic 2026: "la voce fa ancora a scatti, sembra tagliata"). La voce dice circa 12 caratteri al secondo:
 // una frase più lunga del suo tempo veniva troncata dalla successiva. Ora quella frase si dice intera prima di partire, e durante l'esercizio resta solo la sua prima frase.
-function lunga(c){ return prova(SES)&&c[1].length/12>c[0] }
+function lunga(c){ return prova(SES)&&T(c[1]).length/12>c[0] }
 function spiega(m){ return m.c.filter(lunga).map(function(c){return c[1]}).join(" ") }
-function prepS(i){ var m=CM[i], t=("Recupera. Esercizio 9. "+EX[i].n+". "+m.pos+" "+(m.spi||"")+" "+spiega(m)).length; return Math.ceil(t/12)+8 }
+function prepS(i){ var m=CM[i], t=T("Recupera. Esercizio 9. "+EX[i].n+". "+m.pos+" "+(m.spi||"")+" "+spiega(m)).length; return Math.ceil(t/12)+8 }
 function startSeg(how){
   var g=SEG[idx], e=EX[g[0]];
   var m=CM[g[0]]; lastCmd="";
@@ -1246,9 +1302,9 @@ var CORTI={"Cambia braccia, piano. Ginocchio d'appoggio morbido, un po' piegato:
  "Alza la gamba, poco. Tieni la punta del piede in avanti. Lascia allungare l'interno coscia.":"Alza, e tieni.",
  "Scendi lento, non appoggiare. Senti il lavoro di lato, sul sedere.":"Abbassa, senza appoggiare."};
 var CORTI2=/^(Butta fuori l'aria\.|Prendi aria\.|Gamba sinistra\.|Gamba destra\.|Appoggia\.)$/;
-function corto(t){ if(CORTI[t])return CORTI[t];
-  var p=t.match(/[^.!?]+[.!?]+/g); if(!p||p.length<2)return t; var a=p[0].trim();
-  return CORTI2.test(a)?a+" "+p[1].trim():a; }
+function corto(t){ if(CORTI[t])return T(CORTI[t]);
+  var t0=t, it=!RIT||(T(t),Tmanca(t0)); if(!it)t=T(t); var p=t.match(/[^.!?]+[.!?]+/g); if(!p||p.length<2)return t; var a=p[0].trim(), r=(it?CORTI2:RIT.corti2||CORTI2).test(a)?a+" "+p[1].trim():a;
+  return it?r:Tfatto(r); } // il richiamo corto si taglia sulla frase già tradotta
 function step(){
   left=(end-Date.now())/1000;
   var s=Math.ceil(left);
@@ -1266,7 +1322,7 @@ function step(){
     while(k<m.c.length-1&&cy>=acc+m.c[k][0]){acc+=m.c[k][0];k++}
     var key=Math.floor(tr/m.C)+"-"+k; if(key!==lastCmd&&left>2.5){ lastCmd=key;
       var giri=Math.floor(tr/m.C), j; for(j=0;j<idx;j++)if(SEG[j][0]===SEG[idx][0])giri+=Math.round(SEG[j][2]/m.C);
-      var frase=(giri>=1||lunga(m.c[k]))?corto(m.c[k][1]):m.c[k][1]; say((tr<1.2?"Via. ":"")+frase); $("cmd").textContent=frase; } }
+      var frase=(giri>=1||lunga(m.c[k]))?corto(m.c[k][1]):m.c[k][1]; var f0=frase; frase=T(frase); say(Tmanca(f0)?(tr<1.2?"Via. ":"")+f0:Tfatto((tr<1.2?T("Via. "):"")+frase)); $("cmd").textContent=frase; } }
   var _c=cyc(SEG[idx][0]), _n=Math.round(SEG[idx][2]/_c);
   $("time").textContent=mode==="run"?"Ripetizione "+Math.min(_n,Math.floor((SEG[idx][2]-left)/_c)+1)+" di "+_n+" · "+fmt(left):ripTxt(_n)+" · "+fmt(mode==="prep"?left:SEG[idx][2]); $("state").textContent=mode==="prep"?"Recupera e preparati":"Lavora";
   show();
@@ -1490,7 +1546,7 @@ renderDiary();
 loadV();
 try{ if(localStorage.getItem("auto")==="1")$("auto").checked=true }catch(e){}
 $("auto").onchange=function(){ try{localStorage.setItem("auto",this.checked?"1":"0")}catch(e){} };
-$("vsel").onchange=function(){ try{localStorage.setItem("voceNome",VL[+this.value]?VL[+this.value].name:"")}catch(e){} say("Questa è la voce dei comandi."); };
+$("vsel").onchange=function(){ try{localStorage.setItem(RIT?"voceNome_"+RIT.lingua:"voceNome",VL[+this.value]?VL[+this.value].name:"")}catch(e){} say("Questa è la voce dei comandi."); };
 show(); requestAnimationFrame(anim);
 </script>
 

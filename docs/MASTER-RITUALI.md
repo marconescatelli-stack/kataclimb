@@ -1,6 +1,6 @@
 # MASTER — Rituali a corpo libero
 
-Documento di riferimento unico per l'applicazione "Rituali a corpo libero". Stato al **1 gennaio 2027**.
+Documento di riferimento unico per l'applicazione "Rituali a corpo libero". Stato al **2 gennaio 2027**.
 Si aggiorna a ogni modifica dell'app: cosa è cambiato, dove, cosa è online e cosa no. Qui non vanno nomi, mail o dati delle persone che la usano.
 
 ## 1. Cos'è
@@ -9,13 +9,14 @@ Pratica guidata a corpo libero dentro il portale KataClimb: una figura 3D mostra
 
 - È un'applicazione **KataClimb** (il metodo). Non è un corso dell'Accademia RCC.
 - Oggi è in **area di prova**: chi la usa è invitato, non paga, e sarà avvisato prima che diventi a pagamento. Nessun pagamento parte in automatico (decisione di Marco, 1 gen 2027).
-- Lingua: italiano. Spagnolo e inglese più avanti.
+- Lingue: italiano e, su dev, spagnolo (parte inferiore e tutta l'interfaccia). Inglese più avanti. Vedi §11.
 
 ## 2. File
 
 | File | Cosa fa |
 |---|---|
 | `mobilita-bacino-anche.html` | L'applicazione: figura, voce, sedute, diario. Richiede l'accesso. |
+| `rituali-es.js` | Dizionario spagnolo: testo italiano della pagina → testo spagnolo, più le frasi composte con i numeri. Lo carica l'applicazione solo quando la lingua è "es". |
 | `invito-rituali.html` | Pagina d'invito per chi non è nel portale: nome, cognome, mail → crea l'accesso. Senza login. |
 | `profilo.html` | Riquadro "Rituali a corpo libero" nel Profilo (da lì si entra). |
 | `entra.html`, `imposta-password.html` | Accesso e scelta della password (condivise con il portale). |
@@ -80,7 +81,8 @@ Regola della rotazione: fatta la A si propone la B, poi la C, poi di nuovo la A.
 - seduta segnata come fatta solo se almeno il 60% è stato eseguito davvero; stato "iniziata"; bottone "Non l'ho fatta, stavo solo guardando";
 - equilibrio in tre sedute A/B/C con il muro disegnato;
 - diario delle parti nuove e nota per esercizio dell'equilibrio;
-- seduta B del bacino: cerchi sul fianco che cambiano verso a ogni giro; appoggio su una gamba con primo giro più corto (30 s, poi 60 s).
+- seduta B del bacino: cerchi sul fianco che cambiano verso a ogni giro; appoggio su una gamba con primo giro più corto (30 s, poi 60 s);
+- spagnolo (2 gen 2027): scelta Italiano / Español in alto, parte inferiore A, B, C e interfaccia tradotte, voce spagnola. Vedi §11.
 
 ## 8. Errori incontrati e rimedi
 
@@ -106,6 +108,24 @@ Regola della rotazione: fatta la A si propone la B, poi la C, poi di nuovo la A.
 - Equilibrio: figure da rivedere (albero, braccia dell'angelo); tempi di tenuta da provare.
 - Vista ridotta del Profilo per chi entra dall'invito (solo app e profilo; i corsi si accendono dopo): serve un modo per riconoscerli senza toccare gli altri iscritti.
 - Diario settimanale: oggi mostra solo la parte inferiore.
-- Abbonamento a pagamento (italiano, inglese, spagnolo), applicazione indipendente dal portale: prezzo, chi vende, durata della prova da decidere con il commercialista.
-- Traduzione in spagnolo, poi inglese.
+- Abbonamento a pagamento. **Deciso da Marco il 2 gen 2027: 20 € l'anno, senza mese di prova, per chi si iscrive da quel giorno in poi.** Si vende dal sito, non dagli store: le campagne portano direttamente alla pagina di vendita. Pagamento con Stripe, incassa Syncrolink (come per gli intensivi), prodotto annuale nuovo con la sua etichetta. Da fare, in ordine: traduzione, prodotto su Stripe, pagina di vendita (prima in spagnolo), video per le campagne. Da decidere: cosa succede a chi oggi la usa in prova. Finché il pagamento non esiste, in pagina resta la riga "Area di prova".
+- Applicazione indipendente dal portale: indirizzo suo, tasto "Installa" (Android), uso senza rete, accesso e abbonamento suoi. Per App Store e Google Play servono in più un involucro e gli account da sviluppatore.
+- Spagnolo: parte superiore ed equilibrio, pagina d'invito, mail della password, nome dell'icona sulla Home. Poi inglese.
+- Video di presentazione in italiano, inglese e spagnolo (Marco, 2 gen 2027).
 - Idea: tenere nel repo una copia del codice dei servizi Cloudflare, per non dipendere dal solo pannello.
+
+## 11. Lingue (2 gen 2027)
+
+**Come funziona.** I testi e i dati della pagina restano in italiano: sono anche chiavi (nomi degli esercizi salvati nel diario, ripetizioni fissate, posizione letta dal testo). La traduzione si fa in uscita: tutto quello che va a schermo e tutto quello che dice la voce passa dalla funzione `T()`, che cerca il testo italiano nel dizionario della lingua scelta. Un osservatore della pagina traduce da solo ogni testo che compare, quindi il codice dell'app non va toccato frase per frase.
+
+- **Scelta della lingua:** bottoni Italiano / Español in alto; oppure `?lang=es` nell'indirizzo (utile per i link d'invito). La scelta resta sul telefono. Senza scelta: italiano. Non si guarda la lingua del telefono.
+- **Dizionario:** `rituali-es.js`. Chiave = frase italiana esatta. **Se si cambia una frase italiana nella pagina, va cambiata uguale anche nel dizionario**, altrimenti quella frase torna in italiano (non si rompe niente).
+- **Frasi con i numeri** ("Esercizio 3 di 9", "4 ripetizioni", "Oggi tocca alla seduta B…"): stanno in fondo al dizionario, liste `p` (frase intera) e `q` (pezzo dentro una frase).
+- **Voce:** in spagnolo usa le voci spagnole del telefono (`es-ES`), con la sua scelta della voce salvata a parte. Una frase non ancora tradotta, anche solo in parte, si dice intera in italiano con la voce italiana: mai frasi metà e metà.
+- **Tempi:** dove l'app calcola i secondi dalla lunghezza della frase, conta la frase tradotta. I comandi spagnoli più lunghi dell'italiano sono stati accorciati.
+- **Cosa è tradotto:** interfaccia, diario, messaggi, parte inferiore (sedute A, B, C: nomi, "Controlla", spiegazioni, comandi a voce, richiami corti, muscoli). **Non ancora:** parte superiore ed equilibrio (le vede solo il creator, sono in revisione), pagina d'invito, mail, nome sull'icona.
+- **Parole scelte:** seduta e lezione = "sesión"; bacino = "pelvis"; anca = "cadera"; "sul fianco" = "de lado"; "a pancia in giù" = "boca abajo"; "sulla schiena" = "boca arriba"; "a quattro zampe" = "a cuatro patas"; sedere = "trasero" per la posizione e "glúteos" per stringere; "schiaccia la schiena" = "aplasta la espalda"; "il sesso verso l'ombelico" = "el sexo hacia el ombligo"; "Tieni" = "Mantén"; Avvia = "Empezar". Da far rileggere a una persona di madrelingua.
+
+**Come si verifica una lingua.** Pagina vera in un browser di prova con il database finto, lingua `es`: si passano tutte le sedute e tutti gli esercizi, fine seduta, diario, accesso. La pagina tiene l'elenco delle frasi rimaste in italiano in `window.__ritMiss`: deve essere vuoto per le parti tradotte. Poi la stessa prova in italiano, confrontata con la versione di prima: testi e voce devono essere identici.
+
+Verifica del 2 gen 2027: spagnolo, parte inferiore, 0 frasi rimaste in italiano a schermo e 0 nella voce (770 frasi dette); italiano identico a prima (1.768 frasi dette, stessi testi, più i due bottoni della lingua). Non provato su un telefono vero: le voci spagnole dipendono dal telefono.
